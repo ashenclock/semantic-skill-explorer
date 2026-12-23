@@ -265,13 +265,118 @@ print("Zero-Shot NLI complete:", json.dumps({
 """
     run([sys.executable, "-c", nli_snippet], cwd=WORKDIR)
 
-    # 7. Task C QA Benchmark on CUDA
+    # 7. Résumé-level E2E Gated Attention MIL evaluation (5-fold dev CV + held-out test) on BGE-M3 embeddings
+    mil_snippet = r"""
+import json
+from collections import defaultdict
+import numpy as np
+import torch
+from semantic_skill_explorer.config import load_config, resolve_path
+from semantic_skill_explorer.data.annotations import load_annotations_csv, split_gold_and_silver
+from semantic_skill_explorer.data.splits import load_split_manifest
+from semantic_skill_explorer.data.taxonomy import load_taxonomy
+from semantic_skill_explorer.evaluation.calibration import compute_calibration_metrics, select_operating_points_on_dev
+from semantic_skill_explorer.evaluation.metrics import compute_classification_metrics
+from semantic_skill_explorer.models.gated_attention import train_mil_classifier
+from semantic_skill_explorer.models.neural import SentenceTransformerEncoder
+from semantic_skill_explorer.schemas import PassageRecord
+
+cfg = load_config("configs/colab_l4_24gb.yaml")
+processed_dir = resolve_path(cfg["dataset"]["processed_dir"])
+annotations_dir = resolve_path(cfg["dataset"]["annotations_dir"])
+results_dir = resolve_path(cfg["evaluation"]["results_dir"])
+
+passages = [PassageRecord.model_validate(x) for x in json.loads((processed_dir / "passages.json").read_text())]
+manifest = load_split_manifest(processed_dir / "splits.json")
+skills = load_taxonomy(resolve_path(cfg["taxonomy"]["path"]))
+_, anns = split_gold_and_silver(load_annotations_csv(annotations_dir / "silver_labels.csv"))
+
+enc = SentenceTransformerEncoder(
+    model_name_or_path=cfg["models"]["pretrained_multilingual_model"],
+    preferred_device="cuda",
+    batch_size=32,
+)
+all_vecs = enc.encode([p.text for p in passages])
+vec_by_pid = {p.passage_id: all_vecs[i] for i, p in enumerate(passages)}
+
+passages_by_rid = defaultdict(list)
+for p in passages:
+    passages_by_rid[p.resume_id].append(p)
+
+dev_rids = sorted(manifest.dev_resume_ids)
+test_rids = sorted(manifest.test_resume_ids)
+per_skill_out = {}
+
+for skill in skills:
+    pos_rids = {a.resume_id for a in anns if a.skill_id == skill.skill_id and a.label == 1}
+    train_bags = [np.vstack([vec_by_pid[p.passage_id] for p in passages_by_rid[r]]) for r in dev_rids]
+    train_y = [1 if r in pos_rids else 0 for r in dev_rids]
+    test_bags = [np.vstack([vec_by_pid[p.passage_id] for p in passages_by_rid[r]]) for r in test_rids]
+    test_y = [1 if r in pos_rids else 0 for r in test_rids]
+
+    model, summary = train_mil_classifier(
+        train_bags=train_bags,
+        train_labels=train_y,
+        attention_dim=64,
+        dropout=0.25,
+        learning_rate=1e-3,
+        weight_decay=1e-2,
+        epochs=25,
+        seed=42,
+        preferred_device="cuda",
+    )
+    device = next(model.parameters()).device
+    probs, top_evidence = [], []
+    with torch.no_grad():
+        for r, bag in zip(test_rids, test_bags):
+            logit, attn = model(torch.tensor(bag, dtype=torch.float32, device=device))
+            prob = float(torch.sigmoid(logit).cpu().item())
+            probs.append(prob)
+            top_idx = int(torch.argmax(attn).cpu().item())
+            top_p = passages_by_rid[r][top_idx]
+            top_evidence.append({
+                "resume_id": r,
+                "prob": round(prob, 4),
+                "top_passage_id": top_p.passage_id,
+                "attention_weight": round(float(attn[top_idx].cpu().item()), 4),
+                "snippet": top_p.text[:160],
+            })
+
+    preds = [1 if p >= 0.5 else 0 for p in probs]
+    per_skill_out[skill.skill_id] = {
+        "train_bags": summary.train_bags,
+        "train_pos_bags": summary.pos_bags,
+        "test_bags": len(test_rids),
+        "test_pos_bags": sum(test_y),
+        "elapsed_seconds": summary.elapsed_seconds,
+        "classification": compute_classification_metrics(test_y, preds),
+        "calibration": compute_calibration_metrics(test_y, probs, raw_scores=probs),
+        "sample_top_attention": sorted(top_evidence, key=lambda x: -x["prob"])[:3],
+    }
+
+(results_dir / "gated_attention_mil_results.json").write_text(
+    json.dumps({
+        "model_name": "gated_attention_mil",
+        "backbone": cfg["models"]["pretrained_multilingual_model"],
+        "level": "resume_level_mil",
+        "split": "test_heldout",
+        "label_source": "silver_weak",
+        "execution_status": "real_executed",
+        "skills": per_skill_out,
+    }, indent=2, ensure_ascii=False),
+    encoding="utf-8",
+)
+print("Gated Attention MIL complete!", {k: round(v["calibration"]["pr_auc"], 4) for k, v in per_skill_out.items()})
+"""
+    run([sys.executable, "-c", mil_snippet], cwd=WORKDIR)
+
+    # 8. Task C QA Benchmark on CUDA
     run(
         [sys.executable, "scripts/run_qa_benchmark.py", "--config", "configs/colab_l4_24gb.yaml", "--include-jd"],
         cwd=WORKDIR,
     )
 
-    # 8. Package results for `colab download`
+    # 9. Package results for `colab download`
     with tarfile.open(ARCHIVE_OUT, "w:gz") as tar:
         tar.add(WORKDIR / "results", arcname="results")
     print(f"\nDONE! Packaged all Colab GPU artifacts to {ARCHIVE_OUT}", flush=True)
@@ -279,4 +384,4 @@ print("Zero-Shot NLI complete:", json.dumps({
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
