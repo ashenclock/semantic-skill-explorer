@@ -1,0 +1,192 @@
+{
+  "total_qa_examples": 581,
+  "unique_resume_ids": 105,
+  "unique_resume_text_hashes": 105,
+  "duplicate_resume_hash_groups": {},
+  "unique_jd_ids": 101,
+  "unique_jd_text_hashes": 103,
+  "jd_id_hash_anomalies": {
+    "14301": 2,
+    "9073": 2
+  },
+  "shared_jd_ids": {
+    "243376": [
+      "01283",
+      "01346"
+    ],
+    "33914": [
+      "01336",
+      "01373"
+    ],
+    "4176": [
+      "01354",
+      "01378"
+    ],
+    "65176": [
+      "01291",
+      "01362"
+    ]
+  },
+  "connected_components_count": 101,
+  "multi_resume_groups_count": 4,
+  "multi_resume_groups": {
+    "grp_015": [
+      "01283",
+      "01346"
+    ],
+    "grp_022": [
+      "01291",
+      "01362"
+    ],
+    "grp_060": [
+      "01336",
+      "01373"
+    ],
+    "grp_076": [
+      "01354",
+      "01378"
+    ]
+  },
+  "complexity_counts": {
+    "Basic": 154,
+    "Complex": 214,
+    "Intermediate": 213
+  },
+  "language_counts": {
+    "it": 581
+  },
+  "examples_per_resume": {
+    "min": 3,
+    "max": 8,
+    "mean": 5.53,
+    "median": 6.0
+  },
+  "resume_char_length": {
+    "min": 1724,
+    "max": 8509,
+    "mean": 4094.99,
+    "median": 3927.0
+  },
+  "resume_word_count": {
+    "min": 222,
+    "max": 1132,
+    "mean": 523.65,
+    "median": 500.0
+  },
+  "placeholder_total_occurrences": 2220,
+  "placeholder_unique_types": 42,
+  "placeholder_top_frequencies": {
+    "[CITTÀ]": 465,
+    "[AZIENDA]": 397,
+    "[STATO]": 357,
+    "[SCUOLA]": 199,
+    "[PAESE]": 170,
+    "[NOME]": 155,
+    "[TELEFONO]": 109,
+    "[EMAIL]": 109,
+    "[CODICE_POSTALE]": 79,
+    "[INDIRIZZO]": 61,
+    "[UNIVERSITÀ]": 24,
+    "[ORGANIZZAZIONE]": 24,
+    "[PROFILO_LINKEDIN]": 9,
+    "[ISTITUZIONE]": 7,
+    "[DATA_NASCITA]": 7,
+    "[UBICAZIONE]": 6,
+    "[NAZIONALITÀ]": 5,
+    "[COLLEGIO]": 3,
+    "[PIATTAFORMA]": 3,
+    "[APPARTAMENTO]": 3,
+    "[STATO_CIVILE]": 3,
+    "[DATA]": 3,
+    "[URL_GITHUB]": 2,
+    "[CERTIFICAZIONE]": 2,
+    "[ID_SKYPE]": 1
+  },
+  "anomalies_summary": [
+    "JD ID vs text hash mismatch: 101 unique jd_ids map to 103 unique JD text SHA-256 hashes (jd_ids with multiple distinct texts: {'14301': 2, '9073': 2}).",
+    "Shared Job Descriptions across résumés: 4 jd_ids are linked to multiple résumés ({'243376': ['01283', '01346'], '33914': ['01336', '01373'], '4176': ['01354', '01378'], '65176': ['01291', '01362']}), grouped into connected components to prevent leakage."
+  ],
+  "passage_stats": {
+    "total_passages": 3342,
+    "passages_per_resume": {
+      "min": 11,
+      "max": 101,
+      "mean": 31.83,
+      "median": 30.0
+    },
+    "passage_word_count": {
+      "min": 1,
+      "max": 120,
+      "mean": 15.83,
+      "median": 13.0
+    },
+    "section_distribution": {
+      "ESPERIENZA": 1575,
+      "COMPETENZE": 384,
+      "ISTRUZIONE": 269,
+      "GENERALE": 251,
+      "PROGETTI": 129,
+      "CERTIFICAZIONI": 120,
+      "SINTESI": 99,
+      "LINGUE": 94,
+      "REFERENZE": 93,
+      "INTERESSI": 93,
+      "VOLONTARIATO": 86,
+      "RICONOSCIMENTI": 84,
+      "CONTATTI": 45,
+      "PUBBLICAZIONI": 17,
+      "AFFILIAZIONI": 3
+    }
+  },
+  "split_verification": {
+    "passed": true,
+    "dev_resumes": 80,
+    "test_resumes": 25,
+    "dev_groups": 78,
+    "test_groups": 23,
+    "dev_jds": 78,
+    "test_jds": 23,
+    "dev_passages": 2640,
+    "test_passages": 702,
+    "n_folds": 5,
+    "fold_resume_counts": {
+      "0": 16,
+      "1": 16,
+      "2": 16,
+      "3": 16,
+      "4": 16
+    },
+    "overlaps": {
+      "dev_test_resumes": 0,
+      "dev_test_groups": 0,
+      "dev_test_jds": 0,
+      "dev_test_resume_hashes": 0,
+      "dev_test_passages": 0,
+      "cross_fold_groups": 0,
+      "cross_fold_jds": 0
+    }
+  },
+  "silver_annotation_summary": {
+    "leadership": {
+      "total": 3342,
+      "positive": 194,
+      "explicit": 96,
+      "implicit": 98,
+      "none": 3148
+    },
+    "teamwork": {
+      "total": 3342,
+      "positive": 110,
+      "explicit": 10,
+      "implicit": 100,
+      "none": 3232
+    },
+    "problem_solving": {
+      "total": 3342,
+      "positive": 122,
+      "explicit": 44,
+      "implicit": 78,
+      "none": 3220
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Profile optimized for Apple Silicon M1/M2/M3 (8 GB unified memory, MLX + MPS)
+inherits: default.yaml
+
+training:
+  preferred_device: auto  # Resolves to mps for PyTorch, mlx for MLX embedding backend
+  mixed_precision: fp16
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  max_seq_length: 192
+  gradient_checkpointing: true
+  learning_rate: 2.0e-5
+  epochs: 2
+  early_stopping_patience: 1
+  seeds: [42]
+  smoke_test_max_steps: 4

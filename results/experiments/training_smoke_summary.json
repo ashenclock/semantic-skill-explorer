@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-23T12:00:05.675157+00:00",
+  "label_source": "silver_weak",
+  "smoke_test_run": {
+    "run_id": "contrastive_1a25aeeb",
+    "status": "smoke_test",
+    "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+    "device": "mps",
+    "mixed_precision": "fp16",
+    "seed": 42,
+    "train_pairs_count": 798,
+    "val_pairs_count": 64,
+    "batch_size": 4,
+    "gradient_accumulation_steps": 2,
+    "max_seq_length": 192,
+    "gradient_checkpointing": true,
+    "epochs_completed": 1,
+    "steps_completed": 4,
+    "elapsed_seconds": 56.7112,
+    "peak_vram_mb": 1270.44,
+    "peak_rss_mb": 912.67,
+    "loss_history": [
+      0.04508
+    ],
+    "val_metric_history": [
+      0.205794
+    ],
+    "checkpoint_path": "/Users/antonio/Desktop/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_smoke",
+    "notes": "Verified-pair contrastive fine-tuning (smoke_test) on mps (fp16); train_pairs=798, val_pairs=64, steps=4."
+  },
+  "full_rtx4060_5seed_run": {
+    "status": "pending",
+    "config_profile": "configs/rtx4060_8gb.yaml",
+    "planned_seeds": [
+      42,
+      101,
+      202,
+      303,
+      404
+    ],
+    "checkpoint_path": null,
+    "notes": "Pending execution on NVIDIA RTX 4060 8 GB (5 seeds); smoke test measures local pipeline feasibility only."
+  }
+}

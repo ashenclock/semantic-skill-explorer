@@ -1,0 +1,5 @@
+# NVIDIA RTX 4060 (8 GB VRAM) CUDA PyTorch environment
+# Install PyTorch CUDA wheel first:
+#   uv pip install torch --index-url https://download.pytorch.org/whl/cu124
+-r requirements.txt
+accelerate>=0.34.0

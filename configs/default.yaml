@@ -1,0 +1,70 @@
+project:
+  name: semantic-skill-explorer
+  language: it
+  disclaimer: >
+    This research platform identifies textual evidence of behavioral skill indicators in Italian
+    résumés. It does NOT measure actual psychological competence and MUST NOT be used for automated
+    hiring or rejection decisions.
+
+dataset:
+  source_url: https://raw.githubusercontent.com/Avature/jobresqa-benchmark/refs/heads/main/data/jobresqa.it.tsv
+  raw_path: data/raw/jobresqa.it.tsv
+  processed_dir: data/processed
+  annotations_dir: data/annotations
+  test_resume_count: 25
+  dev_folds: 5
+  split_seed: 42
+
+taxonomy:
+  path: configs/esco_taxonomy_it.json
+  esco_version: v1.2.0
+  esco_api_base: https://ec.europa.eu/esco/api
+
+models:
+  university_track:
+    - exact_keyword
+    - tfidf_cosine
+    - word2vec_cbow
+    - word2vec_skipgram
+  research_track:
+    - bm25
+    - italian_biencoder
+    - multilingual_biencoder
+    - finetuned_italian_biencoder
+    - hybrid_rrf
+    - hybrid_rrf_rerank
+    - mlx_embedding
+  pretrained_italian_model: nickprock/sentence-bert-base-italian-xxl-uncased
+  pretrained_multilingual_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  pretrained_reranker_model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+  mlx_embedding_model: mlx-community/multilingual-e5-small-mlx
+  word2vec:
+    vector_size: 100
+    window: 5
+    min_count: 2
+    epochs: 15
+    pretrained_vectors_path: null
+    external_italian_corpus_path: null
+
+training:
+  seeds: [42, 101, 202, 303, 404]
+  preferred_device: auto
+  mixed_precision: auto
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  max_seq_length: 256
+  gradient_checkpointing: true
+  learning_rate: 2.0e-5
+  epochs: 3
+  early_stopping_patience: 2
+  checkpoint_dir: models/checkpoints
+  smoke_test_max_steps: 6
+
+evaluation:
+  top_k_values: [1, 3, 5, 10]
+  bootstrap_resamples: 1000
+  bootstrap_ci_level: 0.95
+  rrf_k: 60
+  results_dir: results/experiments
+  figures_dir: results/figures
+  screenshots_dir: results/screenshots

@@ -1,0 +1,4 @@
+# Apple Silicon (M1/M2/M3/M4) native MLX acceleration layer
+-r requirements.txt
+mlx>=0.20.0
+mlx-embeddings>=0.0.4

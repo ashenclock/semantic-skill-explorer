@@ -1,0 +1,14 @@
+# Profile optimized for NVIDIA GeForce RTX 4060 (8 GB VRAM, Ada Lovelace)
+inherits: default.yaml
+
+training:
+  preferred_device: cuda
+  mixed_precision: bf16  # Supported natively on Ada Lovelace (fallback to fp16 if needed)
+  batch_size: 16
+  gradient_accumulation_steps: 2
+  max_seq_length: 256
+  gradient_checkpointing: true
+  learning_rate: 2.0e-5
+  epochs: 5
+  early_stopping_patience: 2
+  seeds: [42, 101, 202, 303, 404]

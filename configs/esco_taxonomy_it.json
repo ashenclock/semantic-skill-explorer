@@ -1,0 +1,341 @@
+[
+  {
+    "skill_id": "leadership",
+    "esco_uri": "http://data.europa.eu/esco/skill/75d8e5d9-bef3-418b-9011-01bff9f27207",
+    "esco_version": "v1.2.0",
+    "preferred_label_it": "dirigere gli altri",
+    "preferred_label_en": "lead others",
+    "esco_description_it": "Guidare, assistere e indirizzare altre persone verso un obiettivo comune, assumendo un ruolo di leadership, spesso in gruppo o in team. Compiere azioni e assumere comportamenti che ispirino i collaboratori a seguire l'esempio dato dai loro dirigenti.",
+    "alternative_labels_it": [],
+    "synonyms_it": [
+      "leadership",
+      "guida di team",
+      "gestione del team",
+      "direzione del personale",
+      "coordinamento del personale",
+      "supervisione del team",
+      "team leader",
+      "capo squadra",
+      "responsabile di team",
+      "mentoring e coaching",
+      "direzione operativa"
+    ],
+    "psychological_construct": "Behavioral Leadership & People Direction (Yukl Taxonomy / ESCO T4.3)",
+    "custom_psychological_definition_it": "Insieme di comportamenti lavorativi osservabili e descritti nel testo con cui la persona indirizza, coordina, delega, forma o motiva altri individui o gruppi verso obiettivi organizzativi o progettuali condivisi. L'evidenza testuale rileva indicatori comportamentali dichiarati nel CV e non misura un tratto psicometrico o una competenza effettiva.",
+    "behavioral_indicators": [
+      {
+        "indicator_id": "lead_explicit_role",
+        "label": "Dichiarazione esplicita di leadership o direzione",
+        "description": "Riferimento diretto a responsabilità di leadership, guida di team o direzione di persone in contesti lavorativi o associativi.",
+        "cue_phrases_it": [
+          "dirigere gli altri",
+          "leadership di team",
+          "ruolo di leadership",
+          "team leader",
+          "capo squadra",
+          "guida di team",
+          "direzione del personale"
+        ],
+        "evidence_type": "explicit"
+      },
+      {
+        "indicator_id": "lead_people_coordination",
+        "label": "Coordinamento operativo di persone e gruppi",
+        "description": "Organizzazione di turni, attività, priorità o risorse umane coordinando colleghi, collaboratori, studenti o volontari.",
+        "cue_phrases_it": [
+          "coordinamento di un team",
+          "coordinamento del personale",
+          "coordinamento di volontari",
+          "coordinamento di orari del personale",
+          "gestione di team di progetto",
+          "coordinato un gruppo"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "lead_mentoring_coaching",
+        "label": "Mentoring, affiancamento e formazione di altri",
+        "description": "Trasferimento strutturato di competenze, onboarding, coaching o supervisione formativa di colleghi junior, tirocinanti o studenti.",
+        "cue_phrases_it": [
+          "mentoring di",
+          "programma di mentoring",
+          "formazione di nuovi dipendenti",
+          "addestramento del personale",
+          "affiancamento di risorse junior",
+          "orientamento e mentoring"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "lead_direction_delegation",
+        "label": "Delega, supervisione e responsabilizzazione",
+        "description": "Assegnazione di compiti, supervisione dell'operato di collaboratori e definizione della direzione strategica o progettuale.",
+        "cue_phrases_it": [
+          "supervisione del personale",
+          "supervisionato un team",
+          "delegato attività",
+          "direzione di un progetto",
+          "guidato un team interfunzionale",
+          "responsabile del team"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "lead_decision_ownership",
+        "label": "Conduzione di iniziative e gestione di risorse",
+        "description": "Assunzione della responsabilità decisionale per l'esecuzione di programmi, progetti complessi o reparti operativi.",
+        "cue_phrases_it": [
+          "conduzione e coordinamento",
+          "guidato l'implementazione",
+          "responsabile di reparto",
+          "direzione operativa",
+          "presieduto il comitato"
+        ],
+        "evidence_type": "implicit"
+      }
+    ],
+    "positive_examples_it": [
+      "Comprovata esperienza nella leadership di team operativi e nella direzione del personale in ambienti ad alta intensità.",
+      "Gestione di team di progetto composti da sei professionisti e mentoring continuo di avvocati junior.",
+      "Coordinamento degli orari del personale, delega delle attività quotidiane e formazione dei nuovi assunti nel punto vendita.",
+      "Guidato un team interfunzionale per progettare una strategia di allocazione delle risorse che ha ridotto gli sprechi del 15%.",
+      "Responsabile del programma di mentoring e coordinamento di volontari per iniziative locali di orientamento scolastico."
+    ],
+    "negative_examples_it": [
+      "Ho operato presso un'azienda leader nel settore farmaceutico seguendo le direttive del responsabile di turno.",
+      "Supervisione delle consegne di merci e controllo automatico dei livelli di giacenza nel magazzino.",
+      "Beneficiario di Borsa di Studio Leadership durante il percorso universitario triennale.",
+      "Redazione autonoma di report finanziari settimanali su indicazione del team leader di area."
+    ],
+    "validated_by_researcher": false,
+    "researcher_notes": "Initial ESCO v1.2.0 Italian definition enriched with organizational psychology behavioral indicators; pending formal psychologist validation.",
+    "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+    "skill_id": "teamwork",
+    "esco_uri": "http://data.europa.eu/esco/skill/60c78287-22eb-4103-9c8c-28deaa460da0",
+    "esco_version": "v1.2.0",
+    "preferred_label_it": "lavorare in gruppo",
+    "preferred_label_en": "work in teams",
+    "esco_description_it": "Lavorare con fiducia all'interno di un gruppo e fare la propria parte al servizio di tutti.",
+    "alternative_labels_it": [],
+    "synonyms_it": [
+      "lavoro di squadra",
+      "lavoro in team",
+      "teamwork",
+      "collaborazione in team",
+      "spirito di squadra",
+      "cooperazione interfunzionale",
+      "lavoro collaborativo",
+      "team interfunzionale",
+      "collaborazione multidisciplinare",
+      "collaborazione con i colleghi"
+    ],
+    "psychological_construct": "Interpersonal Cooperation & Team Coordination Behavior (Salas et al. / ESCO T4.2)",
+    "custom_psychological_definition_it": "Comportamenti collaborativi osservabili nel testo che indicano cooperazione reciproca, integrazione di contributi all'interno di gruppi o team interfunzionali, supporto tra pari e allineamento operativo con colleghi e stakeholder per il raggiungimento di risultati comuni.",
+    "behavioral_indicators": [
+      {
+        "indicator_id": "team_explicit_label",
+        "label": "Dichiarazione esplicita di lavoro in gruppo o squadra",
+        "description": "Menzione esplicita della capacità o pratica di lavorare in gruppo, in squadra o in modo collaborativo.",
+        "cue_phrases_it": [
+          "lavorare in gruppo",
+          "lavoro di squadra",
+          "lavoro in team",
+          "spirito di squadra",
+          "capacità di collaborazione",
+          "teamwork"
+        ],
+        "evidence_type": "explicit"
+      },
+      {
+        "indicator_id": "team_cross_functional",
+        "label": "Collaborazione in team interfunzionali o multidisciplinari",
+        "description": "Integrazione attiva con professionisti di reparti, discipline o funzioni diverse per consegnare un prodotto o servizio comune.",
+        "cue_phrases_it": [
+          "team interfunzionali",
+          "gruppo multidisciplinare",
+          "collaborazione interfunzionale",
+          "tra diversi dipartimenti",
+          "con reparti diversi",
+          "team multidisciplinari"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "team_joint_delivery",
+        "label": "Progettazione ed esecuzione congiunta con altri",
+        "description": "Realizzazione condivisa di progetti, analisi, sistemi o eventi lavorando fianco a fianco con colleghi o partner.",
+        "cue_phrases_it": [
+          "collaborazione con un team",
+          "collaborato con",
+          "lavorato a stretto contatto con",
+          "insieme al team",
+          "in collaborazione con",
+          "in sinergia con"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "team_stakeholder_alignment",
+        "label": "Allineamento e comunicazione con stakeholder interni ed esterni",
+        "description": "Facilitazione del dialogo, della condivisione informativa e del coordinamento operativo tra parti coinvolte.",
+        "cue_phrases_it": [
+          "facilitare la comunicazione tra stakeholder",
+          "collaborazione con i supervisori",
+          "collaborazione con analisti",
+          "condivisione di obiettivi",
+          "allineamento con il team"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "team_peer_support",
+        "label": "Supporto reciproco e contributo attivo al gruppo",
+        "description": "Disponibilità operativa a sostenere i colleghi, condividere conoscenze e contribuire all'efficacia collettiva della squadra.",
+        "cue_phrases_it": [
+          "supporto ai colleghi",
+          "condivisione delle conoscenze",
+          "cooperato con i colleghi",
+          "miglioramento dell'efficienza del team",
+          "affiancato i colleghi"
+        ],
+        "evidence_type": "implicit"
+      }
+    ],
+    "positive_examples_it": [
+      "Competente nel lavoro di squadra e nel facilitare la comunicazione tra stakeholder diversi per garantire il successo del progetto.",
+      "Collaborazione con un team di ingegneri per progettare un sistema di attraversamento ferroviario efficiente e funzionale.",
+      "Collaborazione con analisti medici e consulenti esterni per preparare relazioni probatorie in cause collettive complesse.",
+      "Lavorato a stretto contatto con i colleghi di produzione e controllo qualità in team interfunzionali per rispettare le scadenze.",
+      "Cooperazione quotidiana con il personale infermieristico e medico multidisciplinare per coordinare i piani di assistenza."
+    ],
+    "negative_examples_it": [
+      "Gestione completamente autonoma e indipendente della contabilità generale senza interazione con altri uffici.",
+      "Collaboratore editoriale, Approfondimenti Chiave sulla Regolamentazione Finanziaria, Rivista Giuridica, 2019.",
+      "Utilizzo quotidiano di Microsoft Teams e Zoom per partecipare a webinar formativi aziendali.",
+      "Assegnato a postazione individuale per l'inserimento dati su fogli di calcolo locali."
+    ],
+    "validated_by_researcher": false,
+    "researcher_notes": "Initial ESCO v1.2.0 Italian definition enriched with interpersonal cooperation indicators; pending formal psychologist validation.",
+    "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+    "skill_id": "problem_solving",
+    "esco_uri": "http://data.europa.eu/esco/skill/adc6dc11-3376-467b-96c5-9b0a21edc869",
+    "esco_version": "v1.2.0",
+    "preferred_label_it": "risolvere problemi",
+    "preferred_label_en": "solve problems",
+    "esco_description_it": "Trovare soluzioni a problemi di ordine pratico, operativo o concettuale in una vasta gamma di contesti.",
+    "alternative_labels_it": [
+      "agire in modo intuitivo",
+      "sviluppare strategie per risolvere i problemi",
+      "risolvere i problemi",
+      "dimostrare capacità di problem solving",
+      "gestire i problemi",
+      "elaborare una strategia per risolvere problemi"
+    ],
+    "synonyms_it": [
+      "problem solving",
+      "risoluzione dei problemi",
+      "risoluzione di problemi",
+      "troubleshooting",
+      "analisi e risoluzione guasti",
+      "debugging",
+      "gestione delle criticità",
+      "diagnosi e risoluzione",
+      "ottimizzazione dei processi",
+      "soluzioni operative"
+    ],
+    "psychological_construct": "Applied Analytical & Adaptive Problem Solving (D'Zurilla & Nezu / ESCO T2.1)",
+    "custom_psychological_definition_it": "Comportamenti analitici e applicativi documentati nel testo che implicano l'identificazione di anomalie, guasti, colli di bottiglia o criticità complesse, la diagnosi delle cause radice e l'elaborazione o attuazione di soluzioni pratiche, tecniche o organizzative efficaci.",
+    "behavioral_indicators": [
+      {
+        "indicator_id": "ps_explicit_label",
+        "label": "Dichiarazione esplicita di problem solving o risoluzione problemi",
+        "description": "Riferimento diretto alla risoluzione di problemi pratici, tecnici, operativi o complessi in ambito lavorativo.",
+        "cue_phrases_it": [
+          "risolvere problemi",
+          "risoluzione dei problemi",
+          "risoluzione di problemi",
+          "problem solving",
+          "gestione dei problemi",
+          "risolvere i problemi"
+        ],
+        "evidence_type": "explicit"
+      },
+      {
+        "indicator_id": "ps_root_cause_diagnosis",
+        "label": "Diagnosi, identificazione errori e analisi delle cause",
+        "description": "Indagine analitica volta a individuare errori nei dati, difetti, cause profonde o anomalie operative.",
+        "cue_phrases_it": [
+          "identificazione di errori",
+          "analisi delle cause",
+          "metodi diagnostici",
+          "diagnosi dei guasti",
+          "individuazione delle anomalie",
+          "verifica e correzione di errori"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "ps_technical_troubleshooting",
+        "label": "Troubleshooting tecnico, debugging e ripristino",
+        "description": "Intervento pratico su sistemi software, hardware, apparati o procedure malfunzionanti fino al ripristino dell'integrità.",
+        "cue_phrases_it": [
+          "debugging",
+          "troubleshooting",
+          "riparazione di guasti",
+          "risoluzione di guasti",
+          "risoluzione di bug",
+          "risoluzione di anomalie tecniche"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "ps_process_optimization",
+        "label": "Ottimizzazione operativa e miglioramento misurabile",
+        "description": "Riprogettazione di flussi di lavoro, query, allocazioni o procedure per eliminare inefficienze, sprechi o ritardi.",
+        "cue_phrases_it": [
+          "ottimizzazione delle query",
+          "ottimizzazione dei processi",
+          "ottimizzazione delle efficienze",
+          "ridotto gli sprechi",
+          "miglioramento dell'efficienza",
+          "eliminazione dei colli di bottiglia"
+        ],
+        "evidence_type": "implicit"
+      },
+      {
+        "indicator_id": "ps_adaptive_solutions",
+        "label": "Elaborazione di soluzioni e gestione di reclami o criticità",
+        "description": "Progettazione e attuazione di soluzioni efficaci o innovative di fronte a vincoli, emergenze o reclami complessi.",
+        "cue_phrases_it": [
+          "soluzioni innovative",
+          "soluzioni efficaci",
+          "risoluzione dei reclami",
+          "gestione delle criticità",
+          "superamento di ostacoli operativi",
+          "strategie correttive"
+        ],
+        "evidence_type": "implicit"
+      }
+    ],
+    "positive_examples_it": [
+      "Esperto nell'analisi dei dati e nella risoluzione dei problemi operativi in contesti ad elevata complessità.",
+      "Identificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni riducendo le discrepanze del 25%.",
+      "Conduzione di debugging sistematico e dimostrazioni finali per garantire l'integrità del progetto software.",
+      "Ottimizzazione delle query per il calcolo delle disponibilità e implementazione di trigger automatici post-transazione.",
+      "Gestione e risoluzione tempestiva dei reclami complessi dei clienti mediante soluzioni pratiche personalizzate."
+    ],
+    "negative_examples_it": [
+      "Cerco un ruolo dinamico che metta alla prova le mie aspirazioni e offra crescita professionale.",
+      "Esecuzione rigorosa di procedure standardizzate seguendo passo dopo passo il manuale interno.",
+      "Segnalazione telefonica dei guasti informatici al fornitore esterno di manutenzione.",
+      "Frequenza del corso universitario di base in matematica generale e statistica descrittiva."
+    ],
+    "validated_by_researcher": false,
+    "researcher_notes": "Initial ESCO v1.2.0 Italian definition with official alternative labels and analytical/operational behavioral indicators; pending formal psychologist validation.",
+    "updated_at": "2026-01-01T00:00:00+00:00"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "platform": "macOS-15.8.4-arm64-arm-64bit",
+  "architecture": "arm64",
+  "pytorch_version": "2.16.0",
+  "selected_torch_device": "mps",
+  "cuda_available": false,
+  "cuda_device_name": null,
+  "cuda_total_vram_mb": null,
+  "mps_available": true,
+  "mlx_available": true,
+  "mlx_version": "0.33.0",
+  "system_ram_gb": 8.0
+}

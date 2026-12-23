@@ -1,0 +1,36 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS & editor clutter
+.DS_Store
+.vscode/
+.idea/
+
+# Large model checkpoints & caches
+models/checkpoints/
+*.bin
+*.safetensors
+*.pt
+*.pth
+.huggingface/
+
+# Streamlit & Playwright temporary artifacts
+.streamlit/secrets.toml
+test-results/
+playwright-report/

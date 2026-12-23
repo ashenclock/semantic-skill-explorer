@@ -1,0 +1,583 @@
+{
+  "generated_at": "2026-12-23T12:08:29.850582+00:00",
+  "allow_live_requested": false,
+  "synthetic_cvs_used": [
+    "SYN-IT-001",
+    "SYN-IT-002",
+    "SYN-IT-003"
+  ],
+  "pii_free_verified": true,
+  "disclaimer": "External ATS systems are audited strictly for verified API capabilities and HTTP contract behavior using synthetic PII-free Italian CVs. None of the evaluated ATS APIs expose a reproducible passage-level semantic retrieval API comparable to our Task A/B benchmark.",
+  "summary": [
+    {
+      "ats_name": "Harly ATS",
+      "test_mode": "mocked_contract",
+      "api_available": true,
+      "resume_storage_via_api": true,
+      "lexical_search_via_api": true,
+      "genuine_semantic_matching_via_api": false,
+      "same_task_benchmark_supported": false,
+      "contract_test_passed": true,
+      "lexical_query_hits": 1,
+      "implicit_semantic_query_hits": 0,
+      "auth_mechanism": "Bearer API key (Authorization: Bearer harly_sk_*)",
+      "documentation_url": "https://docs.harly.dev/developers/api-overview",
+      "notes": "Harly REST API v1 supports candidate CRUD, résumé file attachments, jobs, and lexical search. Harly's BYOK AI matching is an advisory dashboard score and is not exposed as a reproducible passage-level semantic embedding retrieval API."
+    },
+    {
+      "ats_name": "Frappe HR",
+      "test_mode": "mocked_contract",
+      "api_available": true,
+      "resume_storage_via_api": true,
+      "lexical_search_via_api": true,
+      "genuine_semantic_matching_via_api": false,
+      "same_task_benchmark_supported": false,
+      "contract_test_passed": true,
+      "lexical_query_hits": 1,
+      "implicit_semantic_query_hits": 0,
+      "auth_mechanism": "Frappe token auth (Authorization: token <api_key>:<api_secret>)",
+      "documentation_url": "https://docs.frappe.io/hr",
+      "notes": "Frappe HR exposes DocType REST CRUD on `Job Applicant` and attachment uploads via `/api/method/upload_file`, with SQL/LIKE lexical filters. No built-in semantic embedding or behavioral evidence retrieval API is provided."
+    },
+    {
+      "ats_name": "Zoho Recruit",
+      "test_mode": "mocked_contract",
+      "api_available": true,
+      "resume_storage_via_api": true,
+      "lexical_search_via_api": true,
+      "genuine_semantic_matching_via_api": false,
+      "same_task_benchmark_supported": false,
+      "contract_test_passed": true,
+      "lexical_query_hits": 1,
+      "implicit_semantic_query_hits": 0,
+      "auth_mechanism": "OAuth 2.0 (Authorization: Zoho-oauthtoken <access_token>)",
+      "documentation_url": "https://www.zoho.com/recruit/developer-guide/api/",
+      "notes": "Zoho Recruit REST API v2 supports candidate creation and lexical `word`/`criteria` search. Product-UI AI recommendations are not exposed via a reproducible passage-level semantic retrieval API for JobResQA benchmarking."
+    },
+    {
+      "ats_name": "OpenCATS",
+      "test_mode": "unsupported",
+      "api_available": false,
+      "resume_storage_via_api": false,
+      "lexical_search_via_api": false,
+      "genuine_semantic_matching_via_api": false,
+      "same_task_benchmark_supported": false,
+      "contract_test_passed": null,
+      "lexical_query_hits": 0,
+      "implicit_semantic_query_hits": 0,
+      "auth_mechanism": "None (no standardized public REST API in core OpenCATS)",
+      "documentation_url": "https://www.opencats.org/",
+      "notes": "OpenCATS does not provide a standardized modern public REST or semantic matching API out of the box (requiring custom PHP plugins or direct DB access). Automated API benchmarking is therefore honestly marked unsupported, and no Workday or proprietary enterprise ATS replication is claimed."
+    }
+  ],
+  "details": [
+    {
+      "capability": {
+        "ats_name": "Harly ATS",
+        "documentation_url": "https://docs.harly.dev/developers/api-overview",
+        "api_available": true,
+        "resume_storage_via_api": true,
+        "lexical_search_via_api": true,
+        "genuine_semantic_matching_via_api": false,
+        "same_task_benchmark_supported": false,
+        "test_mode": "mocked_contract",
+        "auth_mechanism": "Bearer API key (Authorization: Bearer harly_sk_*)",
+        "verified_endpoints": [
+          "GET /api/v1/me",
+          "GET /api/v1/candidates",
+          "POST /api/v1/candidates",
+          "GET /api/v1/candidates/{id}/files",
+          "GET /api/v1/jobs"
+        ],
+        "contract_test_passed": true,
+        "notes": "Harly REST API v1 supports candidate CRUD, résumé file attachments, jobs, and lexical search. Harly's BYOK AI matching is an advisory dashboard score and is not exposed as a reproducible passage-level semantic embedding retrieval API."
+      },
+      "operations": {
+        "health_check": {
+          "ats_name": "Harly ATS",
+          "operation": "health_check",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /api/v1/me",
+          "payload": {
+            "workspace": "mock-audit",
+            "status": "ok"
+          },
+          "latency_ms": 0.375,
+          "error": null
+        },
+        "upload_synthetic_cvs": [
+          {
+            "ats_name": "Harly ATS",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 201,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /api/v1/candidates",
+            "payload": {
+              "id": "cand_001",
+              "candidate": {
+                "id": "cand_001",
+                "name": "Test Candidate Uno (Sintetico)",
+                "email": "synthetic.candidate.001@example.invalid",
+                "phone": "+39 000 0000001",
+                "headline": "Coordinatore Progetti Digitali — Profilo Sintetico",
+                "resume_text": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nCoordinatore Operativo (2021-2025) — Azienda Fittizia Alpha S.r.l.\nHo allineato un team interfunzionale di 6 persone nella migrazione dei flussi documentali, risolvendo colli di bottiglia ricorrenti tramite checklist condivise e riunioni settimanali di retrospettiva. Ho mediato divergenze tra reparto tecnico e clienti interni ridefinendo le priorità trimestrali.\nCOMPETENZE: Pianificazione operativa, gestione stakeholder, analisi processi.",
+                "tags": [
+                  "synthetic-audit",
+                  "leadership",
+                  "problem_solving",
+                  "teamwork"
+                ]
+              }
+            },
+            "latency_ms": 0.2,
+            "error": null
+          },
+          {
+            "ats_name": "Harly ATS",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 201,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /api/v1/candidates",
+            "payload": {
+              "id": "cand_002",
+              "candidate": {
+                "id": "cand_002",
+                "name": "Test Candidate Due (Sintetico)",
+                "email": "synthetic.candidate.002@example.invalid",
+                "phone": "+39 000 0000002",
+                "headline": "Analista Dati e Automazione — Profilo Sintetico",
+                "resume_text": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nSpecialista Analisi Processi (2020-2025) — Ente Dimostrativo Beta S.p.A.\nDi fronte a ritardi imprevisti nella chiusura contabile mensile, ho scomposto l'errore nelle sue cause radice e costruito script Python di riconciliazione automatica, riducendo del 40% le anomalie manuali. Ho formato tre colleghi junior sul nuovo flusso operativo.\nCOMPETENZE: Python, SQL, diagnostica anomalie, mentoring operativo.",
+                "tags": [
+                  "synthetic-audit",
+                  "problem_solving",
+                  "teamwork"
+                ]
+              }
+            },
+            "latency_ms": 0.148,
+            "error": null
+          },
+          {
+            "ats_name": "Harly ATS",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 201,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /api/v1/candidates",
+            "payload": {
+              "id": "cand_003",
+              "candidate": {
+                "id": "cand_003",
+                "name": "Test Candidate Tre (Sintetico)",
+                "email": "synthetic.candidate.003@example.invalid",
+                "phone": "+39 000 0000003",
+                "headline": "Responsabile Relazioni Clienti — Profilo Sintetico",
+                "resume_text": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nReferente Account B2B (2019-2025) — Società Esempio Gamma\nHo gestito l'onboarding di 30 clienti in fase di cambio gestionale, ascoltando le obiezioni dei referenti locali e traducendo esigenze non formalizzate in piani di adozione graduale senza interruzioni del servizio.\nCOMPETENZE: Ascolto attivo, gestione del cambiamento, orientamento al cliente.",
+                "tags": [
+                  "synthetic-audit",
+                  "teamwork",
+                  "leadership"
+                ]
+              }
+            },
+            "latency_ms": 0.139,
+            "error": null
+          }
+        ],
+        "lexical_search": {
+          "ats_name": "Harly ATS",
+          "operation": "search_candidates",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /api/v1/candidates",
+          "payload": {
+            "data": [
+              {
+                "id": "cand_001",
+                "name": "Test Candidate Uno (Sintetico)",
+                "email": "synthetic.candidate.001@example.invalid",
+                "phone": "+39 000 0000001",
+                "headline": "Coordinatore Progetti Digitali — Profilo Sintetico",
+                "resume_text": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nCoordinatore Operativo (2021-2025) — Azienda Fittizia Alpha S.r.l.\nHo allineato un team interfunzionale di 6 persone nella migrazione dei flussi documentali, risolvendo colli di bottiglia ricorrenti tramite checklist condivise e riunioni settimanali di retrospettiva. Ho mediato divergenze tra reparto tecnico e clienti interni ridefinendo le priorità trimestrali.\nCOMPETENZE: Pianificazione operativa, gestione stakeholder, analisi processi.",
+                "tags": [
+                  "synthetic-audit",
+                  "leadership",
+                  "problem_solving",
+                  "teamwork"
+                ]
+              }
+            ],
+            "total": 1
+          },
+          "latency_ms": 0.238,
+          "error": null
+        },
+        "implicit_semantic_query": {
+          "ats_name": "Harly ATS",
+          "operation": "search_candidates",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /api/v1/candidates",
+          "payload": {
+            "data": [],
+            "total": 0
+          },
+          "latency_ms": 0.145,
+          "error": null
+        }
+      },
+      "lexical_query_hits": 1,
+      "implicit_semantic_query_hits": 0
+    },
+    {
+      "capability": {
+        "ats_name": "Frappe HR",
+        "documentation_url": "https://docs.frappe.io/hr",
+        "api_available": true,
+        "resume_storage_via_api": true,
+        "lexical_search_via_api": true,
+        "genuine_semantic_matching_via_api": false,
+        "same_task_benchmark_supported": false,
+        "test_mode": "mocked_contract",
+        "auth_mechanism": "Frappe token auth (Authorization: token <api_key>:<api_secret>)",
+        "verified_endpoints": [
+          "GET /api/resource/Job Applicant",
+          "POST /api/resource/Job Applicant",
+          "POST /api/method/upload_file"
+        ],
+        "contract_test_passed": true,
+        "notes": "Frappe HR exposes DocType REST CRUD on `Job Applicant` and attachment uploads via `/api/method/upload_file`, with SQL/LIKE lexical filters. No built-in semantic embedding or behavioral evidence retrieval API is provided."
+      },
+      "operations": {
+        "health_check": {
+          "ats_name": "Frappe HR",
+          "operation": "health_check",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /api/resource/Job Applicant",
+          "payload": {
+            "data": []
+          },
+          "latency_ms": 0.214,
+          "error": null
+        },
+        "upload_synthetic_cvs": [
+          {
+            "ats_name": "Frappe HR",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 200,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /api/resource/Job Applicant + POST /api/method/upload_file",
+            "payload": {
+              "applicant": {
+                "data": {
+                  "name": "HR-APP-0001",
+                  "applicant_name": "Test Candidate Uno (Sintetico)",
+                  "email_id": "synthetic.candidate.001@example.invalid",
+                  "phone_number": "+39 000 0000001",
+                  "notes": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nCoordinatore Operativo (2021-2025) — Azienda Fittizia Alpha S.r.l.\nHo allineato un team interfunzionale di 6 persone nella migrazione dei flussi documentali, risolvendo colli di bottiglia ricorrenti tramite checklist condivise e riunioni settimanali di retrospettiva. Ho mediato divergenze tra reparto tecnico e clienti interni ridefinendo le priorità trimestrali.\nCOMPETENZE: Pianificazione operativa, gestione stakeholder, analisi processi."
+                }
+              },
+              "file_upload": {
+                "message": {
+                  "file_url": "/private/files/synthetic.txt",
+                  "is_private": 1
+                }
+              }
+            },
+            "latency_ms": 0.28,
+            "error": null
+          },
+          {
+            "ats_name": "Frappe HR",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 200,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /api/resource/Job Applicant + POST /api/method/upload_file",
+            "payload": {
+              "applicant": {
+                "data": {
+                  "name": "HR-APP-0002",
+                  "applicant_name": "Test Candidate Due (Sintetico)",
+                  "email_id": "synthetic.candidate.002@example.invalid",
+                  "phone_number": "+39 000 0000002",
+                  "notes": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nSpecialista Analisi Processi (2020-2025) — Ente Dimostrativo Beta S.p.A.\nDi fronte a ritardi imprevisti nella chiusura contabile mensile, ho scomposto l'errore nelle sue cause radice e costruito script Python di riconciliazione automatica, riducendo del 40% le anomalie manuali. Ho formato tre colleghi junior sul nuovo flusso operativo.\nCOMPETENZE: Python, SQL, diagnostica anomalie, mentoring operativo."
+                }
+              },
+              "file_upload": {
+                "message": {
+                  "file_url": "/private/files/synthetic.txt",
+                  "is_private": 1
+                }
+              }
+            },
+            "latency_ms": 0.24,
+            "error": null
+          },
+          {
+            "ats_name": "Frappe HR",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 200,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /api/resource/Job Applicant + POST /api/method/upload_file",
+            "payload": {
+              "applicant": {
+                "data": {
+                  "name": "HR-APP-0003",
+                  "applicant_name": "Test Candidate Tre (Sintetico)",
+                  "email_id": "synthetic.candidate.003@example.invalid",
+                  "phone_number": "+39 000 0000003",
+                  "notes": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nReferente Account B2B (2019-2025) — Società Esempio Gamma\nHo gestito l'onboarding di 30 clienti in fase di cambio gestionale, ascoltando le obiezioni dei referenti locali e traducendo esigenze non formalizzate in piani di adozione graduale senza interruzioni del servizio.\nCOMPETENZE: Ascolto attivo, gestione del cambiamento, orientamento al cliente."
+                }
+              },
+              "file_upload": {
+                "message": {
+                  "file_url": "/private/files/synthetic.txt",
+                  "is_private": 1
+                }
+              }
+            },
+            "latency_ms": 0.229,
+            "error": null
+          }
+        ],
+        "lexical_search": {
+          "ats_name": "Frappe HR",
+          "operation": "search_candidates",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /api/resource/Job Applicant",
+          "payload": {
+            "data": [
+              {
+                "name": "HR-APP-0001",
+                "applicant_name": "Test Candidate Uno (Sintetico)",
+                "email_id": "synthetic.candidate.001@example.invalid",
+                "phone_number": "+39 000 0000001",
+                "notes": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nCoordinatore Operativo (2021-2025) — Azienda Fittizia Alpha S.r.l.\nHo allineato un team interfunzionale di 6 persone nella migrazione dei flussi documentali, risolvendo colli di bottiglia ricorrenti tramite checklist condivise e riunioni settimanali di retrospettiva. Ho mediato divergenze tra reparto tecnico e clienti interni ridefinendo le priorità trimestrali.\nCOMPETENZE: Pianificazione operativa, gestione stakeholder, analisi processi."
+              }
+            ]
+          },
+          "latency_ms": 0.202,
+          "error": null
+        },
+        "implicit_semantic_query": {
+          "ats_name": "Frappe HR",
+          "operation": "search_candidates",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /api/resource/Job Applicant",
+          "payload": {
+            "data": []
+          },
+          "latency_ms": 0.176,
+          "error": null
+        }
+      },
+      "lexical_query_hits": 1,
+      "implicit_semantic_query_hits": 0
+    },
+    {
+      "capability": {
+        "ats_name": "Zoho Recruit",
+        "documentation_url": "https://www.zoho.com/recruit/developer-guide/api/",
+        "api_available": true,
+        "resume_storage_via_api": true,
+        "lexical_search_via_api": true,
+        "genuine_semantic_matching_via_api": false,
+        "same_task_benchmark_supported": false,
+        "test_mode": "mocked_contract",
+        "auth_mechanism": "OAuth 2.0 (Authorization: Zoho-oauthtoken <access_token>)",
+        "verified_endpoints": [
+          "GET /recruit/v2/Candidates",
+          "POST /recruit/v2/Candidates",
+          "GET /recruit/v2/Candidates/search"
+        ],
+        "contract_test_passed": true,
+        "notes": "Zoho Recruit REST API v2 supports candidate creation and lexical `word`/`criteria` search. Product-UI AI recommendations are not exposed via a reproducible passage-level semantic retrieval API for JobResQA benchmarking."
+      },
+      "operations": {
+        "health_check": {
+          "ats_name": "Zoho Recruit",
+          "operation": "health_check",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /recruit/v2/Candidates",
+          "payload": {
+            "data": []
+          },
+          "latency_ms": 0.125,
+          "error": null
+        },
+        "upload_synthetic_cvs": [
+          {
+            "ats_name": "Zoho Recruit",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 201,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /recruit/v2/Candidates",
+            "payload": {
+              "data": [
+                {
+                  "code": "SUCCESS",
+                  "details": {
+                    "id": "zoho_0001"
+                  }
+                }
+              ]
+            },
+            "latency_ms": 0.117,
+            "error": null
+          },
+          {
+            "ats_name": "Zoho Recruit",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 201,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /recruit/v2/Candidates",
+            "payload": {
+              "data": [
+                {
+                  "code": "SUCCESS",
+                  "details": {
+                    "id": "zoho_0002"
+                  }
+                }
+              ]
+            },
+            "latency_ms": 0.112,
+            "error": null
+          },
+          {
+            "ats_name": "Zoho Recruit",
+            "operation": "upload_synthetic_cv",
+            "success": true,
+            "status_code": 201,
+            "test_mode": "mocked_contract",
+            "endpoint": "POST /recruit/v2/Candidates",
+            "payload": {
+              "data": [
+                {
+                  "code": "SUCCESS",
+                  "details": {
+                    "id": "zoho_0003"
+                  }
+                }
+              ]
+            },
+            "latency_ms": 0.104,
+            "error": null
+          }
+        ],
+        "lexical_search": {
+          "ats_name": "Zoho Recruit",
+          "operation": "search_candidates",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /recruit/v2/Candidates/search",
+          "payload": {
+            "data": [
+              {
+                "id": "zoho_0001",
+                "First_Name": "Test",
+                "Last_Name": "Candidate Uno (Sintetico)",
+                "Email": "synthetic.candidate.001@example.invalid",
+                "Phone": "+39 000 0000001",
+                "Current_Job_Title": "Coordinatore Progetti Digitali — Profilo Sintetico",
+                "Skill_Set": "leadership, problem_solving, teamwork",
+                "Candidate_Summary": "[CURRICULUM SINTETICO — NESSUN DATO PERSONALE REALE]\nESPERIENZA PROFESSIONALE\nCoordinatore Operativo (2021-2025) — Azienda Fittizia Alpha S.r.l.\nHo allineato un team interfunzionale di 6 persone nella migrazione dei flussi documentali, risolvendo colli di bottiglia ricorrenti tramite checklist condivise e riunioni settimanali di retrospettiva. Ho mediato divergenze tra reparto tecnico e clienti interni ridefinendo le priorità trimestrali.\nCOMPETENZE: Pianificazione operativa, gestione stakeholder, analisi processi."
+              }
+            ]
+          },
+          "latency_ms": 0.136,
+          "error": null
+        },
+        "implicit_semantic_query": {
+          "ats_name": "Zoho Recruit",
+          "operation": "search_candidates",
+          "success": true,
+          "status_code": 200,
+          "test_mode": "mocked_contract",
+          "endpoint": "GET /recruit/v2/Candidates/search",
+          "payload": {
+            "data": []
+          },
+          "latency_ms": 0.127,
+          "error": null
+        }
+      },
+      "lexical_query_hits": 1,
+      "implicit_semantic_query_hits": 0
+    },
+    {
+      "capability": {
+        "ats_name": "OpenCATS",
+        "documentation_url": "https://www.opencats.org/",
+        "api_available": false,
+        "resume_storage_via_api": false,
+        "lexical_search_via_api": false,
+        "genuine_semantic_matching_via_api": false,
+        "same_task_benchmark_supported": false,
+        "test_mode": "unsupported",
+        "auth_mechanism": "None (no standardized public REST API in core OpenCATS)",
+        "verified_endpoints": [],
+        "contract_test_passed": null,
+        "notes": "OpenCATS does not provide a standardized modern public REST or semantic matching API out of the box (requiring custom PHP plugins or direct DB access). Automated API benchmarking is therefore honestly marked unsupported, and no Workday or proprietary enterprise ATS replication is claimed."
+      },
+      "operations": {
+        "health_check": {
+          "ats_name": "OpenCATS",
+          "operation": "health_check",
+          "success": false,
+          "status_code": null,
+          "test_mode": "unsupported",
+          "endpoint": "",
+          "payload": {},
+          "latency_ms": 0.0,
+          "error": "OpenCATS lacks a standardized public REST API out of the box; operation is marked unsupported."
+        },
+        "upload_synthetic_cvs": [],
+        "lexical_search": {
+          "ats_name": "OpenCATS",
+          "operation": "search_candidates",
+          "success": false,
+          "status_code": null,
+          "test_mode": "unsupported",
+          "endpoint": "",
+          "payload": {},
+          "latency_ms": 0.0,
+          "error": "OpenCATS lacks a standardized public REST API out of the box; operation is marked unsupported."
+        },
+        "implicit_semantic_query": {
+          "ats_name": "OpenCATS",
+          "operation": "search_candidates",
+          "success": false,
+          "status_code": null,
+          "test_mode": "unsupported",
+          "endpoint": "",
+          "payload": {},
+          "latency_ms": 0.0,
+          "error": "OpenCATS lacks a standardized public REST API out of the box; operation is marked unsupported."
+        }
+      },
+      "lexical_query_hits": 0,
+      "implicit_semantic_query_hits": 0
+    }
+  ]
+}
