@@ -566,6 +566,45 @@ def test_build_verified_contrastive_pairs_zero_leakage_and_no_unannotated_negati
     assert len(neg_pairs) == 1 and neg_pairs[0].label == 0.0
 
 
+def test_verified_pairs_prefer_only_matching_reviewed_hard_negatives(
+    sample_passages: list[PassageRecord],
+    teamwork_skill: SkillDefinition,
+) -> None:
+    annotations = [
+        AnnotationRecord(
+            annotation_id=f"a{i}",
+            passage_id=f"p{i}",
+            resume_id="r1" if i <= 2 else "r2",
+            skill_id=teamwork_skill.skill_id,
+            label=1 if i == 1 else 0,
+            evidence_explicitness="explicit" if i == 1 else "none",
+            relevance_grade=2 if i == 1 else 0,
+            label_source="silver_weak",
+            annotator_id="panel",
+        )
+        for i in range(1, 5)
+    ]
+    contextual = sample_passages[0].model_copy(update={"contextual_text": "Résumé context"})
+    pairs = build_verified_contrastive_pairs(
+        passages=[contextual, *sample_passages[1:]],
+        skills=[teamwork_skill],
+        annotations=annotations,
+        allowed_resume_ids={"r1", "r2"},
+        max_neg_per_pos=2,
+        use_contextual_text=True,
+        hard_negative_pairs={
+            ("p2", "another_skill"),
+            ("p3", teamwork_skill.skill_id),
+        },
+        hard_negative_ratio=1.0,
+    )
+
+    assert len(pairs) == 3
+    assert pairs[0].candidate_text == "Résumé context"
+    assert pairs[1].passage_id == "p3"
+    assert pairs[1].candidate_text == sample_passages[2].text
+
+
 def test_neural_encoder_and_contrastive_training_smoke(
     sample_passages: list[PassageRecord],
     teamwork_skill: SkillDefinition,

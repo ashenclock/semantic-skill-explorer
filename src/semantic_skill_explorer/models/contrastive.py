@@ -15,6 +15,7 @@ import torch.nn.functional as F
 from pydantic import BaseModel
 from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
+from semantic_skill_explorer.data.cache import passage_encoding_text
 from semantic_skill_explorer.models.hardware import (
     detect_hardware,
     measure_compute,
@@ -72,16 +73,25 @@ def build_verified_contrastive_pairs(
     max_neg_per_pos: int = 2,
     seed: int = 42,
     query_mode: Literal["labels", "labels_synonyms", "full_indicators"] = "full_indicators",
+    use_contextual_text: bool = False,
+    hard_negative_pairs: set[tuple[str, str]] | None = None,
+    hard_negative_ratio: float = 0.7,
 ) -> list[VerifiedPair]:
     """Build contrastive pairs strictly from explicitly verified `label==1` and `label==0` records.
 
     Guarantees:
     - Unannotated `(passage, skill)` pairs are NEVER treated as negatives.
     - Every pair belongs strictly to `allowed_resume_ids` (zero held-out test leakage).
+    - When `hard_negative_pairs` is provided, prioritizes verified hard negatives
+      (passages retrieved near the top but explicitly confirmed `label==0`) mixed with
+      other reviewed negatives.
     """
     passage_by_id = {p.passage_id: p for p in passages}
     skill_by_id = {s.skill_id: s for s in skills}
     rng = random.Random(seed)
+    if not 0.0 <= hard_negative_ratio <= 1.0:
+        raise ValueError("hard_negative_ratio must be between 0 and 1")
+    hard_pairs = hard_negative_pairs or set()
 
     pos_by_skill: dict[str, list[AnnotationRecord]] = {}
     neg_by_skill: dict[str, list[AnnotationRecord]] = {}
@@ -116,7 +126,7 @@ def build_verified_contrastive_pairs(
             pairs.append(
                 VerifiedPair(
                     anchor_text=anchor,
-                    candidate_text=passage.text,
+                    candidate_text=passage_encoding_text(passage, use_contextual=use_contextual_text),
                     label=1.0,
                     skill_id=skill_id,
                     resume_id=ann.resume_id,
@@ -129,7 +139,17 @@ def build_verified_contrastive_pairs(
         if neg_anns and max_neg_per_pos > 0:
             cap = max_neg_per_pos * len(pos_anns) if pos_anns else max_neg_per_pos
             if len(neg_anns) > cap:
-                selected_negs = rng.sample(neg_anns, k=cap)
+                if hard_pairs:
+                    hard_pool = [a for a in neg_anns if (a.passage_id, skill_id) in hard_pairs]
+                    easy_pool = [a for a in neg_anns if (a.passage_id, skill_id) not in hard_pairs]
+                    target_hard = round(cap * hard_negative_ratio)
+                    hard_count = max(cap - len(easy_pool), min(len(hard_pool), target_hard))
+                    selected_negs = [
+                        *rng.sample(hard_pool, k=hard_count),
+                        *rng.sample(easy_pool, k=cap - hard_count),
+                    ]
+                else:
+                    selected_negs = rng.sample(neg_anns, k=cap)
             else:
                 selected_negs = neg_anns
 
@@ -138,7 +158,7 @@ def build_verified_contrastive_pairs(
                 pairs.append(
                     VerifiedPair(
                         anchor_text=anchor,
-                        candidate_text=passage.text,
+                        candidate_text=passage_encoding_text(passage, use_contextual=use_contextual_text),
                         label=0.0,
                         skill_id=skill_id,
                         resume_id=ann.resume_id,
