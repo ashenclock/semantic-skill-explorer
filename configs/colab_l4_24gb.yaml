@@ -9,9 +9,9 @@ models:
 
 training:
   preferred_device: cuda
-  mixed_precision: bf16
-  batch_size: 32
-  gradient_accumulation_steps: 1
+  mixed_precision: auto
+  batch_size: 16
+  gradient_accumulation_steps: 2
   max_seq_length: 256
   gradient_checkpointing: true
   learning_rate: 2.0e-5
