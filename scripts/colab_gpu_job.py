@@ -123,7 +123,7 @@ for seed in seeds:
         base_model=cfg["models"]["pretrained_italian_model"],
         output_dir=str(out_dir),
         preferred_device="cuda",
-        mixed_precision="bf16",
+        mixed_precision="auto",
         batch_size=int(cfg["training"]["batch_size"]),
         gradient_accumulation_steps=int(cfg["training"]["gradient_accumulation_steps"]),
         max_seq_length=int(cfg["training"]["max_seq_length"]),
