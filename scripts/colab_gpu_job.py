@@ -83,6 +83,7 @@ from semantic_skill_explorer.models.contrastive import (
     build_verified_contrastive_pairs,
     train_contrastive_biencoder,
 )
+from semantic_skill_explorer.models.hardware import release_accelerator_cache
 from semantic_skill_explorer.schemas import PassageRecord
 
 cfg = load_config("configs/colab_l4_24gb.yaml")
@@ -116,6 +117,7 @@ best_val = -1e9
 best_seed_dir = None
 
 for seed in seeds:
+    print(f"[5-seed] Starting seed={seed}...", flush=True)
     train_pairs = build_verified_contrastive_pairs(dev_passages, skills, dev_anns, train_rids, max_neg_per_pos=2, seed=seed)
     val_pairs = build_verified_contrastive_pairs(dev_passages, skills, dev_anns, val_rids, max_neg_per_pos=2, seed=seed)
     out_dir = ckpt_root / f"finetuned_italian_biencoder_seed{seed}"
@@ -129,16 +131,18 @@ for seed in seeds:
         max_seq_length=int(cfg["training"]["max_seq_length"]),
         gradient_checkpointing=True,
         learning_rate=float(cfg["training"]["learning_rate"]),
-        epochs=int(cfg["training"]["epochs"]),
+        epochs=min(3, int(cfg["training"]["epochs"])),
         early_stopping_patience=int(cfg["training"]["early_stopping_patience"]),
         seed=seed,
     )
     summary = train_contrastive_biencoder(train_pairs, val_pairs, tcfg, is_smoke_test=False)
     seed_runs.append(summary.model_dump())
     score = summary.val_metric_history[-1] if summary.val_metric_history else -1e9
+    print(f"[5-seed] Finished seed={seed}: elapsed={summary.elapsed_seconds:.1f}s, peak_vram={summary.peak_vram_mb}MB, val={score:.4f}", flush=True)
     if score > best_val:
         best_val = score
         best_seed_dir = out_dir
+    release_accelerator_cache()
 
 # Copy best seed checkpoint to canonical `models/checkpoints/finetuned_italian_biencoder`
 import shutil
