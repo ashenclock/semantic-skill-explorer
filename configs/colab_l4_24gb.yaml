@@ -1,0 +1,23 @@
+# Profile optimized for Google Colab NVIDIA L4 (24 GB VRAM, Ada Lovelace) / A100
+inherits: default.yaml
+
+models:
+  pretrained_italian_model: nickprock/sentence-bert-base-italian-xxl-uncased
+  pretrained_multilingual_model: BAAI/bge-m3
+  pretrained_reranker_model: BAAI/bge-reranker-v2-m3
+  zero_shot_nli_model: MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+
+training:
+  preferred_device: cuda
+  mixed_precision: bf16
+  batch_size: 32
+  gradient_accumulation_steps: 1
+  max_seq_length: 256
+  gradient_checkpointing: true
+  learning_rate: 2.0e-5
+  epochs: 5
+  early_stopping_patience: 2
+  seeds: [42, 101, 202, 303, 404]
+
+evaluation:
+  bootstrap_resamples: 1000
