@@ -62,8 +62,13 @@ def build_retriever(
     models_cfg = cfg.get("models", {})
     training_cfg = cfg.get("training", {})
     eval_cfg = cfg.get("evaluation", {})
+    cache_cfg = cfg.get("cache", {})
     w2v_cfg = models_cfg.get("word2vec", {})
     preferred_device = kwargs.pop("preferred_device", training_cfg.get("preferred_device", "auto"))
+    default_cache_dir = (
+        cache_cfg.get("dir", "data/cache") if cache_cfg.get("enabled", True) else None
+    )
+    default_use_contextual = bool(cache_cfg.get("use_contextual_chunks", True))
 
     if model_name == "exact_keyword":
         return ExactKeywordMatcher()
@@ -96,6 +101,8 @@ def build_retriever(
                 "nickprock/sentence-bert-base-italian-xxl-uncased",
             ),
         )
+        kwargs.setdefault("cache_dir", default_cache_dir)
+        kwargs.setdefault("use_contextual_text", default_use_contextual)
         return DenseBiEncoderRetriever(
             model_name_or_path=model_id,
             model_name="italian_biencoder",
@@ -112,6 +119,8 @@ def build_retriever(
                 "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
             ),
         )
+        kwargs.setdefault("cache_dir", default_cache_dir)
+        kwargs.setdefault("use_contextual_text", default_use_contextual)
         return DenseBiEncoderRetriever(
             model_name_or_path=model_id,
             model_name="multilingual_biencoder",
@@ -137,6 +146,8 @@ def build_retriever(
                     "nickprock/sentence-bert-base-italian-xxl-uncased",
                 )
             )
+        kwargs.setdefault("cache_dir", default_cache_dir)
+        kwargs.setdefault("use_contextual_text", default_use_contextual)
         return DenseBiEncoderRetriever(
             model_name_or_path=model_id,
             model_name="finetuned_italian_biencoder",
@@ -150,6 +161,8 @@ def build_retriever(
             "model_name_or_path",
             models_cfg.get("mlx_embedding_model", "mlx-community/multilingual-e5-small-mlx"),
         )
+        kwargs.setdefault("cache_dir", default_cache_dir)
+        kwargs.setdefault("use_contextual_text", default_use_contextual)
         return MLXDenseRetriever(
             model_name_or_path=model_id,
             model_name="mlx_embedding",
@@ -162,6 +175,7 @@ def build_retriever(
             "model_name_or_path",
             models_cfg.get("zero_shot_nli_model", "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"),
         )
+        kwargs.setdefault("cache_dir", default_cache_dir)
         return ZeroShotNLIRetriever(
             model_name_or_path=model_id,
             preferred_device=preferred_device,
@@ -178,6 +192,8 @@ def build_retriever(
             model_name="italian_biencoder",
             track="research",
             preferred_device=preferred_device,
+            cache_dir=default_cache_dir,
+            use_contextual_text=default_use_contextual,
         )
         rrf_k = kwargs.pop("rrf_k", eval_cfg.get("rrf_k", 60))
         reranker = kwargs.pop("reranker", None)
@@ -188,6 +204,7 @@ def build_retriever(
                     "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
                 ),
                 preferred_device=preferred_device,
+                cache_dir=default_cache_dir,
             )
         return HybridRRFRetriever(
             lexical_retriever=lexical_retriever,

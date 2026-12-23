@@ -1301,6 +1301,41 @@ def load_experiment_artifacts(
 # Retriever & Embedding Extraction Helpers (bridges Agent 2 models cleanly)
 # ---------------------------------------------------------------------------
 
+_RUNTIME_RETRIEVER_CACHE: dict[tuple[str, str], Any] = {}
+
+
+def _get_or_fit_cached_retriever(
+    model_name: str,
+    passages: list[PassageRecord],
+    config: dict[str, Any] | None = None,
+) -> Any:
+    """Reuse fitted retrievers in memory (and load dense embeddings from disk cache on first hit)."""
+    from semantic_skill_explorer.data.cache import compute_corpus_fingerprint
+    from semantic_skill_explorer.models.registry import build_retriever
+
+    fp = compute_corpus_fingerprint(passages, use_contextual=True)
+    cache_key = (model_name, fp)
+    if cache_key in _RUNTIME_RETRIEVER_CACHE:
+        return _RUNTIME_RETRIEVER_CACHE[cache_key]
+
+    try:
+        retriever = build_retriever(model_name, config=config)
+    except TypeError:
+        retriever = build_retriever(model_name)
+
+    fit_fn = getattr(retriever, "fit", None)
+    if callable(fit_fn):
+        try:
+            fit_fn(passages)
+        except TypeError:
+            fit_fn([p.text for p in passages])
+
+    # Cap memory cache size to avoid growing unbounded across ad-hoc uploads
+    if len(_RUNTIME_RETRIEVER_CACHE) >= 12:
+        _RUNTIME_RETRIEVER_CACHE.clear()
+    _RUNTIME_RETRIEVER_CACHE[cache_key] = retriever
+    return retriever
+
 
 def _safe_extract_vectors_from_retriever(retriever: Any, texts: list[str]) -> np.ndarray | None:
     """Try common encoding methods exposed by Agent 2 retrievers/embedders."""
@@ -1347,19 +1382,7 @@ def compute_corpus_and_query_embeddings(
     status_note = f"Active model: {model_name}"
 
     try:
-        from semantic_skill_explorer.models.registry import build_retriever
-
-        try:
-            retriever = build_retriever(model_name, config=config)
-        except TypeError:
-            retriever = build_retriever(model_name)
-
-        fit_fn = getattr(retriever, "fit", None)
-        if callable(fit_fn):
-            try:
-                fit_fn(corpus_passages)
-            except TypeError:
-                fit_fn(corpus_texts)
+        retriever = _get_or_fit_cached_retriever(model_name, corpus_passages, config=config)
 
         corpus_vecs = None
         # DenseBiEncoderRetriever & MLXDenseRetriever store corpus vectors in LocalVectorIndex
@@ -1438,18 +1461,7 @@ def run_retrieval_query(
     note = f"Model: {model_name}"
 
     try:
-        from semantic_skill_explorer.models.registry import build_retriever
-
-        try:
-            retriever = build_retriever(model_name, config=config)
-        except TypeError:
-            retriever = build_retriever(model_name)
-
-        if hasattr(retriever, "fit"):
-            try:
-                retriever.fit(passages)
-            except TypeError:
-                retriever.fit([p.text for p in passages])
+        retriever = _get_or_fit_cached_retriever(model_name, passages, config=config)
 
         results: Any = None
         for method_name in ("retrieve", "search", "score_query", "rank"):
@@ -1531,18 +1543,7 @@ def compute_skill_evidence_predictions(
 
     # Try batching through a single fitted retriever for speed
     try:
-        from semantic_skill_explorer.models.registry import build_retriever
-
-        try:
-            retriever = build_retriever(model_name, config=config)
-        except TypeError:
-            retriever = build_retriever(model_name)
-
-        if hasattr(retriever, "fit"):
-            try:
-                retriever.fit(passages)
-            except TypeError:
-                retriever.fit([p.text for p in passages])
+        retriever = _get_or_fit_cached_retriever(model_name, passages, config=config)
 
         score_skills_fn = getattr(retriever, "score_skills", None)
         if callable(score_skills_fn):

@@ -8,6 +8,12 @@ from typing import Any, Literal
 
 import numpy as np
 
+from semantic_skill_explorer.data.cache import (
+    PersistentEmbeddingCache,
+    PersistentPairScoreCache,
+    PersistentVectorCache,
+    passage_encoding_text,
+)
 from semantic_skill_explorer.models.base import (
     BaseRetriever,
     BaseTextEncoder,
@@ -104,6 +110,9 @@ class DenseBiEncoderRetriever(BaseRetriever):
         normalize_embeddings: bool = True,
         local_files_only: bool = False,
         cache_path: str | Path | None = None,
+        cache_dir: str | Path | None = None,
+        use_contextual_text: bool = True,
+        min_cache_passages: int = 50,
         query_prefix: str = "",
         passage_prefix: str = "",
     ) -> None:
@@ -111,6 +120,10 @@ class DenseBiEncoderRetriever(BaseRetriever):
         self.model_name = model_name
         self.track = track
         self.cache_path = Path(cache_path) if cache_path else None
+        self.embedding_cache = PersistentEmbeddingCache(cache_dir) if cache_dir else None
+        self.query_cache = PersistentVectorCache(cache_dir) if cache_dir else None
+        self.use_contextual_text = use_contextual_text
+        self.min_cache_passages = min_cache_passages
         if encoder is not None:
             self.encoder = encoder
         else:
@@ -131,15 +144,37 @@ class DenseBiEncoderRetriever(BaseRetriever):
         self._id_to_row: dict[str, int] = {}
         self._passage_lookup: dict[str, PassageRecord] = {}
         self._text_embedding_cache: dict[str, np.ndarray] = {}
+        self.last_fit_cache_hit: bool = False
+
+    def _encoder_cache_id(self) -> str:
+        return str(getattr(self.encoder, "model_name_or_path", getattr(self.encoder, "model_name", self.model_name)))
+
+    def _passage_texts(self, passages: list[PassageRecord]) -> list[str]:
+        return [passage_encoding_text(p, use_contextual=self.use_contextual_text) for p in passages]
 
     def encode(self, texts: list[str]) -> np.ndarray:
         """Expose dense encoding for Semantic Space Explorer and downstream diagnostics."""
         return self.encoder.encode(texts)
 
     def _encode_queries(self, queries: list[str]) -> np.ndarray:
-        if hasattr(self.encoder, "encode_queries"):
-            return self.encoder.encode_queries(queries)  # type: ignore[attr-defined]
-        return self.encoder.encode(queries)
+        if not queries:
+            return np.zeros((0, 0), dtype=np.float32)
+        model_id = self._encoder_cache_id()
+        ns = f"q:{getattr(self.encoder, 'query_prefix', '')}"
+        cached = self.query_cache.get_many(model_id, ns, queries) if self.query_cache else {}
+        missing = list(dict.fromkeys(q for q in queries if q not in cached))
+        if missing:
+            if hasattr(self.encoder, "encode_queries"):
+                new_vecs = self.encoder.encode_queries(missing)  # type: ignore[attr-defined]
+            else:
+                new_vecs = self.encoder.encode(missing)
+            newly_computed = {
+                q: np.asarray(v, dtype=np.float32) for q, v in zip(missing, new_vecs, strict=True)
+            }
+            cached.update(newly_computed)
+            if self.query_cache is not None:
+                self.query_cache.set_many(model_id, ns, newly_computed)
+        return np.vstack([cached[q] for q in queries]).astype(np.float32)
 
     def _encode_passages(self, passages: list[str]) -> np.ndarray:
         if not passages:
@@ -160,25 +195,62 @@ class DenseBiEncoderRetriever(BaseRetriever):
         self._id_to_row = {pid: idx for idx, pid in enumerate(passage_ids)}
         self._passage_lookup = {p.passage_id: p for p in self._passages}
         self.index = LocalVectorIndex()
+        self.last_fit_cache_hit = False
 
         if not self._passages:
             return self
 
         if self.cache_path is not None and self.cache_path.exists():
             cached = LocalVectorIndex.load(self.cache_path)
-            cached_ids, _ = cached.get_matrix()
+            cached_ids, cached_mat = cached.get_matrix()
             if cached_ids == passage_ids:
                 self.index = cached
+                for txt, vec in zip(self._passage_texts(self._passages), cached_mat, strict=True):
+                    self._text_embedding_cache[txt] = np.asarray(vec, dtype=np.float32)
+                self.last_fit_cache_hit = True
                 return self
 
-        embeddings = self._encode_passages([p.text for p in self._passages])
         metadata = [
             {"resume_id": p.resume_id, "section": p.section, "group_id": p.group_id}
             for p in self._passages
         ]
+        model_id = self._encoder_cache_id()
+        encoded_texts = self._passage_texts(self._passages)
+
+        if self.embedding_cache is not None:
+            exact_hit = self.embedding_cache.load_embeddings(
+                self._passages,
+                model_name=self.model_name,
+                model_id=model_id,
+                use_contextual=self.use_contextual_text,
+            )
+            cached_mat: np.ndarray | None = exact_hit[1] if exact_hit is not None else None
+            if cached_mat is None:
+                cached_mat = self.embedding_cache.load_subset_embeddings(
+                    self._passages,
+                    model_name=self.model_name,
+                    model_id=model_id,
+                    use_contextual=self.use_contextual_text,
+                )
+            if cached_mat is not None:
+                self.index.add(passage_ids, cached_mat, metadata=metadata)
+                for txt, vec in zip(encoded_texts, cached_mat, strict=True):
+                    self._text_embedding_cache[txt] = np.asarray(vec, dtype=np.float32)
+                self.last_fit_cache_hit = True
+                return self
+
+        embeddings = self._encode_passages(encoded_texts)
         self.index.add(passage_ids, embeddings, metadata=metadata)
         if self.cache_path is not None:
             self.index.save(self.cache_path)
+        if self.embedding_cache is not None and len(self._passages) >= self.min_cache_passages:
+            self.embedding_cache.save_embeddings(
+                self._passages,
+                embeddings,
+                model_name=self.model_name,
+                model_id=model_id,
+                use_contextual=self.use_contextual_text,
+            )
         return self
 
     def score_passages(
@@ -204,7 +276,7 @@ class DenseBiEncoderRetriever(BaseRetriever):
             rows = [self._id_to_row[p.passage_id] for p in target]
             p_vecs = full_mat[rows]
         else:
-            p_vecs = self._encode_passages([p.text for p in target])
+            p_vecs = self._encode_passages(self._passage_texts(target))
         return cosine_similarity_matrix(q_vec, p_vecs)[0]
 
     def retrieve(
@@ -248,6 +320,7 @@ class CrossEncoderReranker:
         max_length: int = 512,
         local_files_only: bool = False,
         apply_sigmoid: bool = True,
+        cache_dir: str | Path | None = None,
         scorer_fn: Callable[[list[tuple[str, str]]], np.ndarray] | None = None,
     ) -> None:
         self.model_name_or_path = str(model_name_or_path)
@@ -256,8 +329,11 @@ class CrossEncoderReranker:
         self.max_length = max_length
         self.local_files_only = local_files_only
         self.apply_sigmoid = apply_sigmoid
+        self.pair_cache = PersistentPairScoreCache(cache_dir) if cache_dir else None
         self._scorer_fn = scorer_fn
         self._model: Any = None
+        self.last_cache_hits: int = 0
+        self.last_uncached_count: int = 0
 
     def _get_model(self) -> Any:
         if self._model is None:
@@ -272,25 +348,39 @@ class CrossEncoderReranker:
         return self._model
 
     def score_pairs(self, pairs: list[tuple[str, str]]) -> np.ndarray:
-        """Score `(query, passage_text)` pairs into a 1D float32 relevance array."""
+        """Score `(query, passage_text)` pairs into a 1D float32 relevance array (with SQLite cache)."""
         if not pairs:
             return np.zeros((0,), dtype=np.float32)
 
         if self._scorer_fn is not None:
             return np.asarray(self._scorer_fn(pairs), dtype=np.float32).reshape(-1)
 
-        model = self._get_model()
-        raw = model.predict(
-            pairs,
-            batch_size=self.batch_size,
-            show_progress_bar=False,
-            convert_to_numpy=True,
-        )
-        scores = np.asarray(raw, dtype=np.float32).reshape(-1)
-        if self.apply_sigmoid:
-            # Map unbounded cross-encoder logits to (0, 1) while preserving exact ranking
-            scores = 1.0 / (1.0 + np.exp(-np.clip(scores, -50.0, 50.0)))
-        return scores.astype(np.float32, copy=False)
+        cache_model_id = f"{self.model_name_or_path}|sig={int(self.apply_sigmoid)}"
+        cached_map = self.pair_cache.get_many(cache_model_id, pairs) if self.pair_cache else {}
+        missing_pairs = list(dict.fromkeys(p for p in pairs if p not in cached_map))
+        self.last_cache_hits = len(pairs) - sum(1 for p in pairs if p not in cached_map)
+        self.last_uncached_count = len(missing_pairs)
+
+        if missing_pairs:
+            model = self._get_model()
+            raw = model.predict(
+                missing_pairs,
+                batch_size=self.batch_size,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            )
+            scores = np.asarray(raw, dtype=np.float32).reshape(-1)
+            if self.apply_sigmoid:
+                # Map unbounded cross-encoder logits to (0, 1) while preserving exact ranking
+                scores = 1.0 / (1.0 + np.exp(-np.clip(scores, -50.0, 50.0)))
+            newly_scored = {
+                pair: float(sc) for pair, sc in zip(missing_pairs, scores, strict=True)
+            }
+            cached_map.update(newly_scored)
+            if self.pair_cache is not None:
+                self.pair_cache.set_many(cache_model_id, newly_scored)
+
+        return np.asarray([cached_map[p] for p in pairs], dtype=np.float32)
 
     def rerank(
         self,

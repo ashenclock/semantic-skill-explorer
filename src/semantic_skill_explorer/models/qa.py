@@ -9,6 +9,7 @@ from typing import Literal
 
 import httpx
 
+from semantic_skill_explorer.data.cache import DEFAULT_CACHE_DIR, passage_encoding_text
 from semantic_skill_explorer.models.base import (
     BaseRetriever,
     normalize_italian,
@@ -16,6 +17,7 @@ from semantic_skill_explorer.models.base import (
 )
 from semantic_skill_explorer.models.hybrid import HybridRRFRetriever
 from semantic_skill_explorer.models.lexical import BM25Retriever
+from semantic_skill_explorer.models.local_llm import LocalLLMEngine
 from semantic_skill_explorer.models.neural import DenseBiEncoderRetriever
 from semantic_skill_explorer.schemas import PassageRecord, QAExample, QAResult
 
@@ -186,13 +188,22 @@ class ResumeQAEngine:
         self,
         dense_retriever: BaseRetriever | None = None,
         use_llm: bool = False,
+        use_local_llm: bool = False,
+        local_llm: LocalLLMEngine | None = None,
+        local_llm_model: str | None = None,
+        cache_dir: str | None = DEFAULT_CACHE_DIR,
         llm_api_key: str | None = None,
         llm_base_url: str | None = None,
         llm_model: str | None = None,
         timeout_seconds: float = 30.0,
+        max_new_tokens: int = 320,
     ) -> None:
         self._dense_retriever = dense_retriever
         self.use_llm = use_llm
+        self.use_local_llm = use_local_llm or (local_llm is not None)
+        self._local_llm = local_llm
+        self.local_llm_model = local_llm_model
+        self.cache_dir = cache_dir
         self.llm_api_key = (
             llm_api_key if llm_api_key is not None else os.getenv("LLM_API_KEY", "").strip()
         )
@@ -205,6 +216,7 @@ class ResumeQAEngine:
             llm_model if llm_model is not None else os.getenv("LLM_MODEL", "gpt-4o-mini").strip()
         )
         self.timeout_seconds = timeout_seconds
+        self.max_new_tokens = max_new_tokens
 
     def build_qa_corpus(
         self,
@@ -245,8 +257,21 @@ class ResumeQAEngine:
 
     def _get_dense_retriever(self) -> BaseRetriever:
         if self._dense_retriever is None:
-            self._dense_retriever = DenseBiEncoderRetriever(model_name="italian_biencoder")
+            self._dense_retriever = DenseBiEncoderRetriever(
+                model_name="italian_biencoder",
+                cache_dir=self.cache_dir,
+            )
         return self._dense_retriever
+
+    def _get_local_llm(self) -> LocalLLMEngine:
+        if self._local_llm is None:
+            db_path = f"{self.cache_dir}/llm_cache.sqlite" if self.cache_dir else None
+            self._local_llm = LocalLLMEngine(
+                model_id=self.local_llm_model,
+                cache_db_path=db_path,
+                default_max_tokens=self.max_new_tokens,
+            )
+        return self._local_llm
 
     def _retrieve_context(
         self,
@@ -341,20 +366,51 @@ class ResumeQAEngine:
         explanation = "Evidenze recuperate dal CV: " + " ; ".join(citations) + jd_note
         return short_answer, explanation
 
+    def _format_user_prompt(
+        self,
+        question: str,
+        selected_passages: list[PassageRecord],
+        jd: str,
+        max_jd_chars: int = 1200,
+    ) -> str:
+        resume_context = "\n\n".join(
+            f"[{p.passage_id}]\n{passage_encoding_text(p, use_contextual=True)}"
+            for p in selected_passages
+        )
+        jd_clean = (jd or "").strip()
+        if len(jd_clean) > max_jd_chars:
+            jd_clean = jd_clean[:max_jd_chars].rstrip() + "…"
+        return USER_MESSAGE_QA.format(
+            jd=jd_clean or "(Non fornita)",
+            resume_context=resume_context,
+            question=question.strip(),
+        )
+
+    def _local_llm_answer(
+        self,
+        question: str,
+        selected_passages: list[PassageRecord],
+        jd: str,
+    ) -> tuple[str, str, str]:
+        engine = self._get_local_llm()
+        user_prompt = self._format_user_prompt(question, selected_passages, jd)
+        gen = engine.generate(
+            system_prompt=SYSTEM_PROMPT_QA,
+            user_prompt=user_prompt,
+            max_tokens=self.max_new_tokens,
+            temperature=0.0,
+        )
+        short_ans, expl = parse_qa_response(gen.text)
+        cache_tag = " [cached]" if gen.cache_hit else ""
+        return short_ans, expl, f"{gen.backend}{cache_tag}"
+
     def _llm_answer(
         self,
         question: str,
         selected_passages: list[PassageRecord],
         jd: str,
     ) -> tuple[str, str]:
-        resume_context = "\n\n".join(
-            f"[{p.passage_id} | {p.section}]\n{p.text}" for p in selected_passages
-        )
-        user_prompt = USER_MESSAGE_QA.format(
-            jd=jd.strip() or "(Non fornita)",
-            resume_context=resume_context,
-            question=question.strip(),
-        )
+        user_prompt = self._format_user_prompt(question, selected_passages, jd, max_jd_chars=4000)
         url = f"{self.llm_base_url.rstrip('/')}/chat/completions"
         headers = {
             "Authorization": f"Bearer {self.llm_api_key}",
@@ -400,7 +456,13 @@ class ResumeQAEngine:
         )
         validate_no_reference_leakage(selected, example)
 
-        if self.use_llm and self.llm_api_key:
+        if self.use_local_llm:
+            short_answer, explanation, backend = self._local_llm_answer(
+                question=example.question,
+                selected_passages=selected,
+                jd=example.jd,
+            )
+        elif self.use_llm and self.llm_api_key:
             short_answer, explanation = self._llm_answer(
                 question=example.question,
                 selected_passages=selected,

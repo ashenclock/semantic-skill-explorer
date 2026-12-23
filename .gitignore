@@ -24,6 +24,7 @@ htmlcov/
 
 # Large model checkpoints & caches
 models/checkpoints/
+data/cache/
 *.bin
 *.safetensors
 *.pt

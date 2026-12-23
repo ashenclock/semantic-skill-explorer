@@ -1,4 +1,4 @@
-.PHONY: setup-mlx setup-cuda data experiments qa ats app test test-e2e lint screenshots
+.PHONY: setup-mlx setup-cuda data precompute experiments qa ats app test test-e2e lint screenshots
 
 PYTHON ?= .venv/bin/python
 
@@ -15,6 +15,9 @@ setup-cuda:
 
 data:
 	$(PYTHON) scripts/prepare_dataset.py
+
+precompute:
+	$(PYTHON) scripts/precompute_cache.py
 
 experiments:
 	$(PYTHON) scripts/run_experiments.py

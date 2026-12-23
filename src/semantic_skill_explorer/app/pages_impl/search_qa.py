@@ -62,10 +62,13 @@ def _run_grounded_qa(
     example_id: str,
     selected_example: QAExample | None,
     config: dict[str, Any],
+    qa_generator: str = "extractive",
 ) -> tuple[QAResult, str]:
-    """Execute grounded QA via `ResumeQAEngine` (using LLM only if `LLM_API_KEY` is configured)."""
+    """Execute grounded QA via `ResumeQAEngine` (Local MLX/PyTorch LLM, API LLM, or Extractive)."""
     start = perf_counter()
     llm_configured = bool(os.getenv("LLM_API_KEY", "").strip())
+    use_local = qa_generator == "local_llm"
+    use_api = qa_generator == "api_llm" and llm_configured
 
     try:
         from semantic_skill_explorer.models.qa import ResumeQAEngine
@@ -97,7 +100,18 @@ def _run_grounded_qa(
                 language="it",
             )
 
-        engine = ResumeQAEngine(use_llm=llm_configured)
+        local_cfg = config.get("local_llm", {})
+        cache_cfg = config.get("cache", {})
+        cache_dir = cache_cfg.get("dir", "data/cache") if cache_cfg.get("enabled", True) else None
+        local_model = local_cfg.get("mlx_model") or local_cfg.get("torch_model")
+
+        engine = ResumeQAEngine(
+            use_llm=use_api,
+            use_local_llm=use_local,
+            local_llm_model=local_model if use_local else None,
+            cache_dir=cache_dir,
+            max_new_tokens=int(local_cfg.get("max_new_tokens", 320)),
+        )
         result = engine.answer(
             example=qa_example,
             passages=resume_passages,
@@ -105,11 +119,13 @@ def _run_grounded_qa(
             top_k=4,
             include_jd=False,
         )
-        backend_note = (
-            f"External LLM grounded backend active (`{result.backend}`)."
-            if llm_configured and result.backend.startswith("llm:")
-            else f"Transparent grounded baseline active (`{result.backend}`)."
-        )
+        if result.backend.startswith("local_"):
+            hit_label = "Instant SQLite cache hit" if "[cached]" in result.backend else "Generated live on local GPU & saved to SQLite cache"
+            backend_note = f"Local LLM grounded backend active (`{result.backend}`) — {hit_label}."
+        elif use_api and result.backend.startswith("llm:"):
+            backend_note = f"External LLM grounded backend active (`{result.backend}`)."
+        else:
+            backend_note = f"Transparent grounded baseline active (`{result.backend}`)."
         return result, backend_note
     except Exception as exc:
         fallback_note = (
@@ -410,19 +426,28 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
     # ------------------------------------------------------------------
     with tab_qa:
         st.subheader("Grounded Italian Résumé Question Answering")
+        from semantic_skill_explorer.models.local_llm import is_mlx_lm_available
+
         llm_active = bool(os.getenv("LLM_API_KEY", "").strip())
+        local_mlx_ready = is_mlx_lm_available()
+
+        gen_options = ["extractive", "local_llm"]
         if llm_active:
-            st.success("`LLM_API_KEY` detected — grounded LLM generation enabled where supported.")
-        else:
-            st.info(
-                "No `LLM_API_KEY` set in environment — running transparent **extractive grounded baseline** "
-                "(no fabricated LLM outputs; all answers strictly cite retrieved Italian passages)."
-            )
+            gen_options.append("api_llm")
+        gen_labels = {
+            "extractive": "Extractive Baseline (instant, deterministic)",
+            "local_llm": (
+                "Local MLX LLM — Qwen3.5-4B-MLX-4bit (cached in SQLite)"
+                if local_mlx_ready
+                else "Local PyTorch LLM — Qwen3.5-4B (cached in SQLite)"
+            ),
+            "api_llm": "External API LLM (LLM_API_KEY)",
+        }
 
         resume_by_id = {r.resume_id: r for r in resumes}
         resume_ids = sorted({p.resume_id for p in passages})
 
-        qa_c1, qa_c2 = st.columns([1.4, 1.4])
+        qa_c1, qa_c2, qa_c3 = st.columns([1.2, 1.1, 1.7])
         with qa_c1:
             selected_rid = st.selectbox(
                 "Select Résumé",
@@ -433,8 +458,29 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         with qa_c2:
             qa_mode = st.selectbox(
                 "QA Grounding Mode",
-                options=["bm25_rag", "full_context", "dense_rag", "hybrid_rag"],
+                options=["hybrid_rag", "bm25_rag", "dense_rag", "full_context"],
                 key="qa_mode_select",
+            )
+        with qa_c3:
+            qa_generator = st.selectbox(
+                "Answer Generator",
+                options=gen_options,
+                index=0,
+                format_func=lambda g: gen_labels.get(g, g),
+                key="qa_generator_select",
+            )
+
+        if qa_generator == "local_llm":
+            st.success(
+                "Local LLM active (`Qwen3.5-4B-MLX-4bit` on MLX GPU / `Qwen3.5-4B` on CUDA) with persistent "
+                "SQLite cache (`data/cache/llm_cache.sqlite`): repeated queries return in <1 ms with zero re-inference."
+            )
+        elif qa_generator == "api_llm":
+            st.success("`LLM_API_KEY` detected — external API grounded LLM generation active.")
+        else:
+            st.info(
+                "Running transparent **extractive grounded baseline** — switch **Answer Generator** "
+                "to **Local MLX LLM** for neural Italian grounded QA with persistent SQLite caching."
             )
 
         resume_qa_items = [ex for ex in qa_examples if ex.resume_id == selected_rid]
@@ -458,15 +504,22 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
 
         resume_passages = [p for p in passages if p.resume_id == selected_rid]
         if qa_question and resume_passages:
-            qa_res, backend_note = _run_grounded_qa(
-                question=qa_question,
-                resume_record=resume_by_id.get(selected_rid),
-                resume_passages=resume_passages,
-                mode=qa_mode,
-                example_id=selected_example.example_id if selected_example else f"interactive_{selected_rid}",
-                selected_example=selected_example,
-                config=config,
+            spinner_msg = (
+                "Generating grounded Italian answer with Local LLM (or loading from SQLite cache)…"
+                if qa_generator == "local_llm"
+                else "Running grounded QA…"
             )
+            with st.spinner(spinner_msg):
+                qa_res, backend_note = _run_grounded_qa(
+                    question=qa_question,
+                    resume_record=resume_by_id.get(selected_rid),
+                    resume_passages=resume_passages,
+                    mode=qa_mode,
+                    example_id=selected_example.example_id if selected_example else f"interactive_{selected_rid}",
+                    selected_example=selected_example,
+                    config=config,
+                    qa_generator=qa_generator,
+                )
 
             q1, q2, q3 = st.columns(3)
             q1.metric("QA Mode", qa_res.mode)

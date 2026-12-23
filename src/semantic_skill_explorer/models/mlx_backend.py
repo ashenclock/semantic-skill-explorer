@@ -9,6 +9,11 @@ from typing import Any, Literal
 
 import numpy as np
 
+from semantic_skill_explorer.data.cache import (
+    PersistentEmbeddingCache,
+    PersistentVectorCache,
+    passage_encoding_text,
+)
 from semantic_skill_explorer.models.base import (
     BaseRetriever,
     BaseTextEncoder,
@@ -185,11 +190,18 @@ class MLXDenseRetriever(BaseRetriever):
         batch_size: int = 32,
         max_length: int = 512,
         cache_path: str | Path | None = None,
+        cache_dir: str | Path | None = None,
+        use_contextual_text: bool = True,
+        min_cache_passages: int = 50,
     ) -> None:
         super().__init__()
         self.model_name = model_name
         self.track = track
         self.cache_path = Path(cache_path) if cache_path else None
+        self.embedding_cache = PersistentEmbeddingCache(cache_dir) if cache_dir else None
+        self.query_cache = PersistentVectorCache(cache_dir) if cache_dir else None
+        self.use_contextual_text = use_contextual_text
+        self.min_cache_passages = min_cache_passages
         self.encoder: BaseTextEncoder = (
             encoder
             if encoder is not None
@@ -203,14 +215,36 @@ class MLXDenseRetriever(BaseRetriever):
         )
         self.index = LocalVectorIndex()
         self._id_to_row: dict[str, int] = {}
+        self.last_fit_cache_hit: bool = False
+
+    def _encoder_cache_id(self) -> str:
+        return str(getattr(self.encoder, "model_name_or_path", getattr(self.encoder, "model_name", self.model_name)))
+
+    def _passage_texts(self, passages: list[PassageRecord]) -> list[str]:
+        return [passage_encoding_text(p, use_contextual=self.use_contextual_text) for p in passages]
 
     def encode(self, texts: list[str]) -> np.ndarray:
         return self.encoder.encode(texts)
 
     def _encode_queries(self, texts: list[str]) -> np.ndarray:
-        if hasattr(self.encoder, "encode_queries"):
-            return self.encoder.encode_queries(texts)  # type: ignore[attr-defined]
-        return self.encoder.encode(texts)
+        if not texts:
+            return np.zeros((0, 0), dtype=np.float32)
+        model_id = self._encoder_cache_id()
+        ns = f"mlx_q:{getattr(self.encoder, 'query_prefix', '')}"
+        cached = self.query_cache.get_many(model_id, ns, texts) if self.query_cache else {}
+        missing = list(dict.fromkeys(q for q in texts if q not in cached))
+        if missing:
+            if hasattr(self.encoder, "encode_queries"):
+                new_vecs = self.encoder.encode_queries(missing)  # type: ignore[attr-defined]
+            else:
+                new_vecs = self.encoder.encode(missing)
+            newly_computed = {
+                q: np.asarray(v, dtype=np.float32) for q, v in zip(missing, new_vecs, strict=True)
+            }
+            cached.update(newly_computed)
+            if self.query_cache is not None:
+                self.query_cache.set_many(model_id, ns, newly_computed)
+        return np.vstack([cached[q] for q in texts]).astype(np.float32)
 
     def _encode_passages(self, texts: list[str]) -> np.ndarray:
         if hasattr(self.encoder, "encode_passages"):
@@ -222,6 +256,7 @@ class MLXDenseRetriever(BaseRetriever):
         passage_ids = [p.passage_id for p in self._passages]
         self.index = LocalVectorIndex()
         self._id_to_row = {pid: idx for idx, pid in enumerate(passage_ids)}
+        self.last_fit_cache_hit = False
 
         if not self._passages:
             return self
@@ -231,16 +266,47 @@ class MLXDenseRetriever(BaseRetriever):
             cached_ids, _ = cached.get_matrix()
             if cached_ids == passage_ids:
                 self.index = cached
+                self.last_fit_cache_hit = True
                 return self
 
-        embeddings = self._encode_passages([p.text for p in self._passages])
         metadata = [
             {"resume_id": p.resume_id, "section": p.section, "group_id": p.group_id}
             for p in self._passages
         ]
+        model_id = self._encoder_cache_id()
+
+        if self.embedding_cache is not None:
+            exact_hit = self.embedding_cache.load_embeddings(
+                self._passages,
+                model_name=self.model_name,
+                model_id=model_id,
+                use_contextual=self.use_contextual_text,
+            )
+            cached_mat: np.ndarray | None = exact_hit[1] if exact_hit is not None else None
+            if cached_mat is None:
+                cached_mat = self.embedding_cache.load_subset_embeddings(
+                    self._passages,
+                    model_name=self.model_name,
+                    model_id=model_id,
+                    use_contextual=self.use_contextual_text,
+                )
+            if cached_mat is not None:
+                self.index.add(passage_ids, cached_mat, metadata=metadata)
+                self.last_fit_cache_hit = True
+                return self
+
+        embeddings = self._encode_passages(self._passage_texts(self._passages))
         self.index.add(passage_ids, embeddings, metadata=metadata)
         if self.cache_path is not None:
             self.index.save(self.cache_path)
+        if self.embedding_cache is not None and len(self._passages) >= self.min_cache_passages:
+            self.embedding_cache.save_embeddings(
+                self._passages,
+                embeddings,
+                model_name=self.model_name,
+                model_id=model_id,
+                use_contextual=self.use_contextual_text,
+            )
         return self
 
     def score_passages(
@@ -266,7 +332,7 @@ class MLXDenseRetriever(BaseRetriever):
             rows = [self._id_to_row[p.passage_id] for p in target]
             p_vecs = full_mat[rows]
         else:
-            p_vecs = self._encode_passages([p.text for p in target])
+            p_vecs = self._encode_passages(self._passage_texts(target))
         return mlx_cosine_similarity(q_vec, p_vecs)[0]
 
     def retrieve(

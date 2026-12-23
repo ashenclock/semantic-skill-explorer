@@ -7,12 +7,14 @@ examples or lexical silver-label supervision.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 
+from semantic_skill_explorer.data.cache import PersistentPairScoreCache
 from semantic_skill_explorer.models.base import BaseRetriever
 from semantic_skill_explorer.models.hardware import detect_hardware
 from semantic_skill_explorer.schemas import EvidenceScore, PassageRecord, SkillDefinition
@@ -73,6 +75,7 @@ class ZeroShotNLIRetriever(BaseRetriever):
         candidate_prefilter: BaseRetriever | None = None,
         prefilter_top_n: int = 60,
         local_files_only: bool = False,
+        cache_dir: str | Path | None = None,
     ) -> None:
         super().__init__()
         self.model_name_or_path = model_name_or_path
@@ -82,6 +85,7 @@ class ZeroShotNLIRetriever(BaseRetriever):
         self.candidate_prefilter = candidate_prefilter
         self.prefilter_top_n = prefilter_top_n
         self.local_files_only = local_files_only
+        self.pair_cache = PersistentPairScoreCache(cache_dir) if cache_dir else None
         self._tokenizer: Any = None
         self._model: Any = None
         self._device: str = "cpu"
@@ -116,31 +120,46 @@ class ZeroShotNLIRetriever(BaseRetriever):
 
     @torch.no_grad()
     def score_premises_against_hypothesis(self, premises: list[str], hypothesis: str) -> np.ndarray:
-        """Return entailment probability P(entailment | premise, hypothesis) in [0, 1]."""
+        """Return entailment probability P(entailment | premise, hypothesis) in [0, 1] (SQLite cached)."""
         if not premises:
             return np.zeros((0,), dtype=np.float32)
-        tokenizer, model = self._ensure_loaded()
-        out_scores: list[float] = []
-        for start in range(0, len(premises), self.batch_size):
-            batch_p = premises[start : start + self.batch_size]
-            batch_h = [hypothesis] * len(batch_p)
-            enc = tokenizer(
-                batch_p,
-                batch_h,
-                padding=True,
-                truncation=True,
-                max_length=self.max_length,
-                return_tensors="pt",
-            )
-            enc = {k: v.to(self._device) for k, v in enc.items()}
-            logits = model(**enc).logits
-            if self._contra_idx is not None and logits.shape[-1] >= 2:
-                pair_logits = logits[:, [self._entail_idx, self._contra_idx]]
-                probs = F.softmax(pair_logits, dim=-1)[:, 0]
-            else:
-                probs = F.softmax(logits, dim=-1)[:, self._entail_idx]
-            out_scores.extend(probs.detach().cpu().float().tolist())
-        return np.asarray(out_scores, dtype=np.float32)
+
+        pairs = [(p, hypothesis) for p in premises]
+        cache_model_id = f"nli:{self.model_name_or_path}"
+        cached_map = self.pair_cache.get_many(cache_model_id, pairs) if self.pair_cache else {}
+        missing_premises = list(dict.fromkeys(p for p in premises if (p, hypothesis) not in cached_map))
+
+        if missing_premises:
+            tokenizer, model = self._ensure_loaded()
+            out_scores: list[float] = []
+            for start in range(0, len(missing_premises), self.batch_size):
+                batch_p = missing_premises[start : start + self.batch_size]
+                batch_h = [hypothesis] * len(batch_p)
+                enc = tokenizer(
+                    batch_p,
+                    batch_h,
+                    padding=True,
+                    truncation=True,
+                    max_length=self.max_length,
+                    return_tensors="pt",
+                )
+                enc = {k: v.to(self._device) for k, v in enc.items()}
+                logits = model(**enc).logits
+                if self._contra_idx is not None and logits.shape[-1] >= 2:
+                    pair_logits = logits[:, [self._entail_idx, self._contra_idx]]
+                    probs = F.softmax(pair_logits, dim=-1)[:, 0]
+                else:
+                    probs = F.softmax(logits, dim=-1)[:, self._entail_idx]
+                out_scores.extend(probs.detach().cpu().float().tolist())
+            newly_scored = {
+                (p, hypothesis): float(sc)
+                for p, sc in zip(missing_premises, out_scores, strict=True)
+            }
+            cached_map.update(newly_scored)
+            if self.pair_cache is not None:
+                self.pair_cache.set_many(cache_model_id, newly_scored)
+
+        return np.asarray([cached_map[(p, hypothesis)] for p in premises], dtype=np.float32)
 
     def score_passages(
         self,

@@ -228,7 +228,57 @@ class JobResQAGEvalEvaluator:
 
         return {
             "is_live_geval": True,
+            "judge_source": "external_api",
             "judge_model": self.judge_model,
+            "raw_score": raw_score,
+            "geval_score": normalized_score,
+            "band": band,
+            "reason": str(parsed.get("reason", "")).strip(),
+        }
+
+    def evaluate_with_local_llm(
+        self,
+        *,
+        local_llm: Any,
+        question: str,
+        job_description: str,
+        resume: str,
+        expected_short_answer: str,
+        expected_explanation: str,
+        actual_short_answer: str,
+        actual_explanation: str,
+        max_tokens: int = 180,
+    ) -> dict[str, Any]:
+        """Run Avature 9-step G-Eval rubric using a cached local MLX/PyTorch LLM judge.
+
+        Explicitly labels `judge_source='local_llm'` so local 3B/7B judgments stay separated
+        from external frontier-API G-Eval runs.
+        """
+        prompt = self.build_judge_prompt(
+            question=question,
+            job_description=job_description[:1200],
+            resume=resume[:2400],
+            expected_short_answer=expected_short_answer,
+            expected_explanation=expected_explanation,
+            actual_short_answer=actual_short_answer,
+            actual_explanation=actual_explanation,
+        )
+        gen = local_llm.generate(
+            system_prompt="You are a strict, factual G-Eval judge returning valid JSON only.",
+            user_prompt=prompt,
+            max_tokens=max_tokens,
+            temperature=0.0,
+        )
+        parsed = self._parse_judge_json(gen.text)
+        raw_score = max(0.0, min(10.0, float(parsed["raw_score"])))
+        normalized_score = round(raw_score / 10.0, 4)
+        band = map_raw_score_to_band(raw_score)
+        return {
+            "is_live_geval": True,
+            "judge_source": "local_llm",
+            "judge_model": gen.backend,
+            "cache_hit": gen.cache_hit,
+            "latency_ms": gen.latency_ms,
             "raw_score": raw_score,
             "geval_score": normalized_score,
             "band": band,

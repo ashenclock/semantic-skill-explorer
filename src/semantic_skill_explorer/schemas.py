@@ -48,6 +48,7 @@ class PassageRecord(BaseModel):
     passage_index: int
     text: str
     normalized_text: str
+    contextual_text: str = ""
     char_start: int
     char_end: int
     word_count: int

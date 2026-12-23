@@ -2,3 +2,4 @@
 -r requirements.txt
 mlx>=0.20.0
 mlx-embeddings>=0.0.4
+mlx-lm>=0.20.0

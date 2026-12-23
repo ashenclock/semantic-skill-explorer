@@ -591,4 +591,56 @@ def segment_resume(
                 source=source,
             )
         )
-    return passages
+    return enrich_passages_with_context(passages)
+
+
+_CONTEXTUAL_SECTIONS: frozenset[str] = frozenset(
+    {"ESPERIENZA", "PROGETTI", "ISTRUZIONE", "VOLONTARIATO", "CERTIFICAZIONI"}
+)
+_DATE_OR_ROLE_HINT_RE = re.compile(
+    r"(?:\b(?:19|20)\d{2}\b|\b(?:manager|responsabile|coordinatore|director|lead|specialist|"
+    r"analyst|analista|consulente|sviluppatore|ingegnere|tecnico|addetto|tirocinante|stage|"
+    r"laurea|master|diploma|progetto)\b|\[AZIENDA\]|\[SCUOLA\]|\[UNIVERSITÀ\])",
+    re.IGNORECASE,
+)
+
+
+def _extract_role_context_hint(text: str) -> str | None:
+    """Extract a concise role/organization header hint from a passage when present."""
+    first_line = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    if not first_line:
+        return None
+    cleaned = _BULLET_PREFIX_RE.sub("", first_line).strip(" -–—•*:")
+    words = cleaned.split()
+    if 2 <= len(words) <= 18 and _DATE_OR_ROLE_HINT_RE.search(cleaned):
+        return cleaned[:120]
+    return None
+
+
+def build_contextual_text(section: str, text: str, context_hint: str = "") -> str:
+    """Prepend structural section + role context header without altering original span text."""
+    sec = (section or "GENERALE").strip().upper()
+    hint = context_hint.strip()
+    if hint and hint.lower() not in text[: len(hint) + 12].lower():
+        return f"[SEZIONE: {sec} | CONTESTO: {hint}] {text}"
+    return f"[SEZIONE: {sec}] {text}"
+
+
+def enrich_passages_with_context(passages: list[PassageRecord]) -> list[PassageRecord]:
+    """Attach contextual retrieval headers to passages while preserving verbatim `text` and offsets."""
+    if not passages:
+        return []
+
+    enriched: list[PassageRecord] = []
+    last_hint_by_resume_sec: dict[tuple[str, str], str] = {}
+    for p in passages:
+        sec = (p.section or "GENERALE").strip().upper()
+        key = (p.resume_id, sec)
+        if sec in _CONTEXTUAL_SECTIONS:
+            candidate_hint = _extract_role_context_hint(p.text)
+            if candidate_hint:
+                last_hint_by_resume_sec[key] = candidate_hint
+        active_hint = last_hint_by_resume_sec.get(key, "") if sec in _CONTEXTUAL_SECTIONS else ""
+        ctx_text = build_contextual_text(sec, p.text, context_hint=active_hint)
+        enriched.append(p.model_copy(update={"contextual_text": ctx_text}))
+    return enriched
