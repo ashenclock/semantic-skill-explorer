@@ -27,6 +27,7 @@ models/checkpoints/
 data/cache/
 results/colab_cuda/
 results/colab_v2/
+results/colab_sota/
 *.bin
 *.safetensors
 *.pt

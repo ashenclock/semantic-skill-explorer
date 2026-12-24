@@ -40,6 +40,8 @@ class SentenceTransformerEncoder(BaseTextEncoder):
         local_files_only: bool = False,
         query_prefix: str = "",
         passage_prefix: str = "",
+        cache_model_id: str | None = None,
+        trust_remote_code: bool = False,
     ) -> None:
         self.model_name_or_path = str(model_name_or_path)
         self.model_name = model_name or self.model_name_or_path
@@ -52,16 +54,23 @@ class SentenceTransformerEncoder(BaseTextEncoder):
         self.local_files_only = local_files_only
         self.query_prefix = query_prefix
         self.passage_prefix = passage_prefix
+        self.cache_model_id = cache_model_id
+        self.trust_remote_code = trust_remote_code
         self._model: Any = None
 
     def _get_model(self) -> Any:
         if self._model is None:
             from sentence_transformers import SentenceTransformer
 
+            init_kwargs: dict[str, Any] = {
+                "device": self.device,
+                "local_files_only": self.local_files_only,
+            }
+            if self.trust_remote_code:
+                init_kwargs["trust_remote_code"] = True
             self._model = SentenceTransformer(
                 self.model_name_or_path,
-                device=self.device,
-                local_files_only=self.local_files_only,
+                **init_kwargs,
             )
             if self.max_seq_length is not None:
                 self._model.max_seq_length = self.max_seq_length
@@ -115,6 +124,8 @@ class DenseBiEncoderRetriever(BaseRetriever):
         min_cache_passages: int = 50,
         query_prefix: str = "",
         passage_prefix: str = "",
+        cache_model_id: str | None = None,
+        trust_remote_code: bool = False,
     ) -> None:
         super().__init__()
         self.model_name = model_name
@@ -124,6 +135,7 @@ class DenseBiEncoderRetriever(BaseRetriever):
         self.query_cache = PersistentVectorCache(cache_dir) if cache_dir else None
         self.use_contextual_text = use_contextual_text
         self.min_cache_passages = min_cache_passages
+        self.cache_model_id = cache_model_id
         if encoder is not None:
             self.encoder = encoder
         else:
@@ -139,6 +151,8 @@ class DenseBiEncoderRetriever(BaseRetriever):
                 local_files_only=local_files_only,
                 query_prefix=query_prefix,
                 passage_prefix=passage_prefix,
+                cache_model_id=cache_model_id,
+                trust_remote_code=trust_remote_code,
             )
         self.index = LocalVectorIndex()
         self._id_to_row: dict[str, int] = {}
@@ -147,7 +161,16 @@ class DenseBiEncoderRetriever(BaseRetriever):
         self.last_fit_cache_hit: bool = False
 
     def _encoder_cache_id(self) -> str:
-        return str(getattr(self.encoder, "model_name_or_path", getattr(self.encoder, "model_name", self.model_name)))
+        portable_id = self.cache_model_id or getattr(self.encoder, "cache_model_id", None)
+        if portable_id:
+            return str(portable_id)
+        return str(
+            getattr(
+                self.encoder,
+                "model_name_or_path",
+                getattr(self.encoder, "model_name", self.model_name),
+            )
+        )
 
     def _passage_texts(self, passages: list[PassageRecord]) -> list[str]:
         return [passage_encoding_text(p, use_contextual=self.use_contextual_text) for p in passages]

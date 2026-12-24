@@ -49,6 +49,8 @@ class ContrastiveTrainConfig(BaseModel):
     max_steps: int | None = None
     margin: float = 0.25
     query_mode: Literal["labels", "labels_synonyms", "full_indicators"] = "full_indicators"
+    query_prefix: str = ""
+    passage_prefix: str = ""
     local_files_only: bool = False
 
 
@@ -76,6 +78,8 @@ def build_verified_contrastive_pairs(
     use_contextual_text: bool = False,
     hard_negative_pairs: set[tuple[str, str]] | None = None,
     hard_negative_ratio: float = 0.7,
+    query_prefix: str = "",
+    passage_prefix: str = "",
 ) -> list[VerifiedPair]:
     """Build contrastive pairs strictly from explicitly verified `label==1` and `label==0` records.
 
@@ -117,7 +121,7 @@ def build_verified_contrastive_pairs(
 
     for skill_id in all_skill_ids:
         skill = skill_by_id[skill_id]
-        anchor = skill.query_text(mode=query_mode)
+        anchor = f"{query_prefix}{skill.query_text(mode=query_mode)}"
         pos_anns = sorted(pos_by_skill.get(skill_id, []), key=lambda a: a.annotation_id)
         neg_anns = sorted(neg_by_skill.get(skill_id, []), key=lambda a: a.annotation_id)
 
@@ -126,7 +130,7 @@ def build_verified_contrastive_pairs(
             pairs.append(
                 VerifiedPair(
                     anchor_text=anchor,
-                    candidate_text=passage_encoding_text(passage, use_contextual=use_contextual_text),
+                    candidate_text=f"{passage_prefix}{passage_encoding_text(passage, use_contextual=use_contextual_text)}",
                     label=1.0,
                     skill_id=skill_id,
                     resume_id=ann.resume_id,
@@ -158,7 +162,7 @@ def build_verified_contrastive_pairs(
                 pairs.append(
                     VerifiedPair(
                         anchor_text=anchor,
-                        candidate_text=passage_encoding_text(passage, use_contextual=use_contextual_text),
+                        candidate_text=f"{passage_prefix}{passage_encoding_text(passage, use_contextual=use_contextual_text)}",
                         label=0.0,
                         skill_id=skill_id,
                         resume_id=ann.resume_id,

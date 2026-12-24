@@ -807,6 +807,7 @@ def test_hardware_detection_and_registry() -> None:
         "word2vec_skipgram",
     )
     assert RESEARCH_MODELS == (
+        "best_small_sota",
         "bm25",
         "italian_biencoder",
         "multilingual_biencoder",

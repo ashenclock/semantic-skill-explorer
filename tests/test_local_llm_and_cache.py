@@ -359,3 +359,78 @@ def test_query_vector_and_pair_score_caches_prevent_repeat_inference(tmp_path: P
     assert reranker.last_cache_hits == 1
     assert reranker.last_uncached_count == 0
     assert scores[0] == pytest.approx(0.91, abs=1e-5)
+
+
+def test_portable_cache_model_id_and_best_small_sota_manifest(tmp_path: Path) -> None:
+    import json
+
+    from semantic_skill_explorer.models.registry import build_retriever
+
+    passages = [
+        PassageRecord(
+            passage_id="cv1_p000",
+            resume_id="cv1",
+            group_id="g1",
+            section="ESPERIENZA",
+            passage_index=0,
+            text="Ho guidato un team di cinque sviluppatori su progetti cloud.",
+            normalized_text="ho guidato un team di cinque sviluppatori su progetti cloud",
+            contextual_text="[SEZIONE: ESPERIENZA] Ho guidato un team di cinque sviluppatori su progetti cloud.",
+            char_start=0,
+            char_end=60,
+            word_count=10,
+        )
+    ]
+
+    # Simulate saving cache on Linux (/content/...) and loading on macOS (/Users/...)
+    enc_colab = _CountingDummyEncoder()
+    enc_colab.model_name_or_path = "/content/semantic-skill-explorer/models/checkpoints/best_small_sota"  # type: ignore[assignment]
+    r_colab = DenseBiEncoderRetriever(
+        encoder=enc_colab,
+        model_name="best_small_sota",
+        cache_model_id="best_small_sota",
+        cache_dir=tmp_path,
+        min_cache_passages=1,
+    )
+    r_colab.fit(passages)
+    assert enc_colab.encode_calls == 1
+
+    enc_mac = _CountingDummyEncoder()
+    enc_mac.model_name_or_path = "/Users/antonio/Desktop/semantic-skill-explorer/models/checkpoints/best_small_sota"  # type: ignore[assignment]
+    r_mac = DenseBiEncoderRetriever(
+        encoder=enc_mac,
+        model_name="best_small_sota",
+        cache_model_id="best_small_sota",
+        cache_dir=tmp_path,
+        min_cache_passages=1,
+    )
+    r_mac.fit(passages)
+    assert enc_mac.encode_calls == 0
+    assert r_mac.last_fit_cache_hit is True
+
+    # Verify registry resolves best_small_sota from sota_selection_manifest.json
+    sota_dir = tmp_path / "best_small_sota"
+    sota_dir.mkdir(parents=True, exist_ok=True)
+    (sota_dir / "sota_selection_manifest.json").write_text(
+        json.dumps(
+            {
+                "model_name": "finetuned_e5_base_hardneg_278m",
+                "base_model": "intfloat/multilingual-e5-base",
+                "query_prefix": "query: ",
+                "passage_prefix": "passage: ",
+                "max_seq_length": 256,
+            }
+        ),
+        encoding="utf-8",
+    )
+    ret = build_retriever(
+        "best_small_sota",
+        checkpoint_dir=tmp_path,
+        cache_dir=tmp_path,
+        preferred_device="cpu",
+    )
+    assert isinstance(ret, DenseBiEncoderRetriever)
+    assert ret._encoder_cache_id() == "best_small_sota"
+    assert ret.encoder.query_prefix == "query: "  # type: ignore[attr-defined]
+    assert ret.encoder.passage_prefix == "passage: "  # type: ignore[attr-defined]
+    assert str(sota_dir) in ret.encoder.model_name_or_path  # type: ignore[attr-defined]
