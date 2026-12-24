@@ -205,24 +205,24 @@ Abbiamo verificato la documentazione ufficiale di quattro ATS prima di scrivere 
 \end{itemize}
 Per testare ATS/HR-AI commerciali reali occorre distinguere piattaforme con API di matching documentate (\textbf{Affinda} sandbox web + trial 14\,gg + Docker trial; \textbf{Textkernel/Sovren} via PoC; \textbf{TechWolf Skill Engine} via PoC, con proxy open-weight gi\`a valutati in Tabella~\ref{tab:sota_full}; \textbf{Lightcast} tassonomia), ATS SaaS con webhook e scorecard (\textbf{Greenhouse}, \textbf{Lever}, \textbf{Ashby}, \textbf{Manatal}) e alternative open-source self-hosted (\texttt{srbhr/Resume-Matcher}, \texttt{VeriWorkly/ats-engine}), utilizzando esclusivamente CV sintetici.
 
-\section{Applicazione Interattiva Streamlit}
+\section{Applicazione Web Interattiva (FastAPI + React)}
 
-La piattaforma monolitica Streamlit (\texttt{app/}) offre 6 pagine con \texttt{st.navigation}: \emph{Overview}, \emph{Semantic Space Explorer} (PCA/UMAP 2D/3D con upload PDF/TXT e vicini nello spazio originale), \emph{Skill Evidence Graph} (provenienza a 6 livelli con testo originale cliccabile), \emph{Search \& QA}, \emph{Research Dashboard} (5 tab) e \emph{Annotation Studio} (coda prioritaria cieca da 61 casi + editor visuale ESCO). Tutte le interfacce leggono embedding e predizioni pre-calcolati da cache disco per evitare inferenza pesante in locale. La Figura~\ref{fig:ui_shots} riporta due schermate reali verificate tramite Playwright E2E.
+Per offrire una navigazione immediata senza ricaricamenti di pagina, l'interfaccia Streamlit iniziale \`e stata sostituita da una SPA \textbf{React + TypeScript + Tailwind + Plotly} servita da un backend \textbf{FastAPI} (\texttt{make app}, porta \texttt{8000}) che legge solo cache precalcolate (zero inferenza neurale locale). Le 5 viste includono: \emph{Esplora \& 3 Cluster} (clustering sferico 768D con CV medioide globale \texttt{01353}, medioidi di cluster, confronto Pretrained vs Fine-Tuned sul test cieco $n{=}152$: ARI $0{,}0230 \to \mathbf{0{,}7361}$, NMI $0{,}1604 \to \mathbf{0{,}6619}$, silhouette $0{,}0860 \to \mathbf{0{,}3265}$), \emph{Cerca nei CV \& QA}, \emph{Grafo Evidenze} a 6 livelli cliccabile, \emph{Benchmark SOTA \& ATS} e \emph{Annotazione \& ESCO}. La Figura~\ref{fig:ui_shots} mostra due schermate reali verificate via Playwright E2E.
 
 \begin{figure}[H]
 \centering
 \begin{subfigure}[b]{0.49\textwidth}
   \centering
-  \includegraphics[width=\textwidth]{../../results/screenshots/00_overview.png}
-  \caption{Overview esecutiva con KPI e percorsi rapidi.}
+  \includegraphics[width=\textwidth]{../../results/screenshots/01_clusters_medoids.png}
+  \caption{Esploratore a 3 cluster con CV medioidi e scheda laterale.}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.49\textwidth}
   \centering
-  \includegraphics[width=\textwidth]{../../results/screenshots/02_skill_graph.png}
+  \includegraphics[width=\textwidth]{../../results/screenshots/03_evidence_graph.png}
   \caption{Grafo delle evidenze a 6 livelli con citazione esatta.}
 \end{subfigure}
-\caption{Schermate reali dell'applicazione Streamlit dopo redesign UX e review multi-agente (1440$\times$900).}
+\caption{Schermate reali della nuova web app FastAPI + React (1440$\times$900).}
 \label{fig:ui_shots}
 \end{figure}
 

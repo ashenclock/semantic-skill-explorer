@@ -35,8 +35,11 @@
   - Mocked contract tests for Harly, Frappe HR, Zoho Recruit; OpenCATS marked `unsupported`.
   - Lexical proxy gap on 25 held-out CVs: SQL-LIKE misses `43/65` (`66.2%`), Boolean expanded misses `30/65` (`46.2%`), `tri_backbone_gated_mil` recalls `53/65` (`81.5%`).
   - Verified live AI-ATS testing guide covering Affinda, Textkernel/Sovren, TechWolf, Lightcast, Greenhouse/Lever/Ashby/Manatal, `srbhr/Resume-Matcher`, and `VeriWorkly/ats-engine`.
-- **6-Page Monolithic Streamlit App Redesign + Dual-Agent UX/QA Review:**
-  - `.streamlit/config.toml`, `ui_kit.py`, `overview.py`, updated all 5 existing pages with `st.navigation`, `width="stretch"`, cached model auto-default (`best_small_sota` ready!), blind annotation toggle, and Playwright E2E + 7 screenshots (`results/screenshots/`).
+- **FastAPI + React SPA (Streamlit Replaced) & Original-Space 3-Cluster Medoid Explorer:**
+  - Removed legacy Streamlit files (`streamlit_app.py`, `ui_kit.py`, `pages_impl/`, `.streamlit/`, `test_e2e_streamlit.py`).
+  - Added `src/semantic_skill_explorer/app/clustering.py` (spherical K-Means in original 768D space, c-TF-IDF Italian labels, exact cluster & global medoids, blind-panel comparison: `italian_biencoder` ARI `0.0230` / NMI `0.1604` / sil `0.0860` → **`best_small_sota` ARI `0.7361` / NMI `0.6619` / sil `0.3265`**, true-label sil `0.2889`; Global Medoid CV `01353`).
+  - Added zero-local-inference FastAPI backend (`src/semantic_skill_explorer/app/api.py`) serving the Vite + React + TypeScript + Tailwind v4 + Plotly SPA (`frontend/`) on a single port (`make app` → `http://127.0.0.1:8000`).
+  - Added `tests/test_clustering.py`, `tests/test_api.py`, `tests/test_e2e_webapp.py` (Playwright Chrome E2E) and 6 screenshots in `results/screenshots/`.
 - **Two Separate Academic Papers (Humanized Italian, Vector TikZ Diagrams, Verified References):**
   - **Paper A (Chiara's 5-page course draft):** `paper/submission/Elaborato_LC_Chiara_DRAFT.{tex,pdf}` — **3 pages**, strictly course-compliant (Keyword, TF-IDF, Word2Vec, Cohen's $\kappa$; gold table kept on `DA ESEGUIRE (dopo G2)`).
   - **Paper B (Antonio's Extended Technical Report):** `paper/extended/Relazione_tecnica_estesa.{tex,pdf}` — **6 pages**, TikZ architecture diagram, 18-model SOTA table, 300-DPI figures, live UI screenshots, 18 verified BibTeX references (`references_extended.bib`).

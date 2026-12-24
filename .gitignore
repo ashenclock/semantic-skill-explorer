@@ -34,7 +34,9 @@ results/colab_sota/
 *.pth
 .huggingface/
 
-# Streamlit & Playwright temporary artifacts
+# Frontend & Playwright temporary artifacts
+frontend/node_modules/
+frontend/dist/
 .streamlit/secrets.toml
 test-results/
 playwright-report/

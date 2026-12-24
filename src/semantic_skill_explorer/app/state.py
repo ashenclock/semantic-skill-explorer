@@ -992,7 +992,7 @@ def load_processed_data(
     priority_review_queue: list[dict[str, Any]] = []
     if priority_queue_path.exists():
         try:
-            priority_review_queue = pd.read_csv(priority_queue_path).fillna("").to_dict(orient="records")
+            priority_review_queue = pd.read_csv(priority_queue_path, dtype=str).fillna("").to_dict(orient="records")
         except Exception:
             priority_review_queue = []
 

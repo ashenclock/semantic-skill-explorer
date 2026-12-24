@@ -34,11 +34,12 @@ make precompute
 colab exec -s sse-sota --timeout 0 -f scripts/colab_sota_comparison_job.py
 colab exec -s sse-export --timeout 540 -f scripts/colab_export_winner_fast.py
 
-# 4. Launch the redesigned 6-page Streamlit Research App
-make app
+# 4. Launch the FastAPI + React SPA (single port, zero local GPU inference)
+make app   # builds frontend/dist if needed, then serves http://127.0.0.1:8000
 
-# 5. Lint, tests (unit + contract + cache + Playwright E2E), and screenshots
+# 5. Lint, tests (clustering + FastAPI + Playwright E2E), and screenshots
 .venv/bin/python -m ruff check src tests scripts
+(cd frontend && npx tsc --noEmit && npm run build)
 .venv/bin/python -m pytest -v -m "not live_api"
 .venv/bin/python scripts/capture_screenshots.py
 ```
@@ -79,6 +80,7 @@ Full table in [`results/experiments/sota_head_to_head_benchmark.csv`](results/ex
 | `intfloat/multilingual-e5-base` | 278.0M | Zero-shot MTEB | `0.2030` `[0.163, 0.255]` | `0.5274` | `0.2599` | `0.810` |
 
 - **Résumé-level Tri-Backbone Gated Attention MIL (`1536d`):** **`mean PR-AUC = 0.9339`**, **`81.54%` candidate recall (`53/65`)** vs lexical SQL-LIKE proxy (`66.2%` missed candidates).
+- **Original-Space 3-Cluster & Medoid Analysis (Blind 25-CV Panel, `n=152` single-skill positives):** `italian_biencoder` pretrained (`Silhouette=0.0860`, `ARI=0.0230`, `NMI=0.1604`) vs **`best_small_sota` fine-tuned** (`Silhouette=0.3265`, true-label `0.2889`, **`ARI=0.7361`**, **`NMI=0.6619`**). Global Medoid CV: **`01353`** (`cos=0.9611`).
 - **Local Task C QA (`Qwen3.5-4B-MLX-4bit`, SQLite cache):** `k=4` (`0.2888` F1, `39.3 ms` hit), `k=8` (`0.3033` F1, `0.5675` overlap), `full_context` (`0.3119` F1, `0.6500` Local G-Eval).
 
 ---
