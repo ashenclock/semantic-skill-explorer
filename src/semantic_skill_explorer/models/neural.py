@@ -42,6 +42,7 @@ class SentenceTransformerEncoder(BaseTextEncoder):
         passage_prefix: str = "",
         cache_model_id: str | None = None,
         trust_remote_code: bool = False,
+        model_kwargs: dict[str, Any] | None = None,
     ) -> None:
         self.model_name_or_path = str(model_name_or_path)
         self.model_name = model_name or self.model_name_or_path
@@ -56,6 +57,7 @@ class SentenceTransformerEncoder(BaseTextEncoder):
         self.passage_prefix = passage_prefix
         self.cache_model_id = cache_model_id
         self.trust_remote_code = trust_remote_code
+        self.model_kwargs = dict(model_kwargs) if model_kwargs else None
         self._model: Any = None
 
     def _get_model(self) -> Any:
@@ -68,6 +70,8 @@ class SentenceTransformerEncoder(BaseTextEncoder):
             }
             if self.trust_remote_code:
                 init_kwargs["trust_remote_code"] = True
+            if self.model_kwargs:
+                init_kwargs["model_kwargs"] = dict(self.model_kwargs)
             self._model = SentenceTransformer(
                 self.model_name_or_path,
                 **init_kwargs,
@@ -126,6 +130,7 @@ class DenseBiEncoderRetriever(BaseRetriever):
         passage_prefix: str = "",
         cache_model_id: str | None = None,
         trust_remote_code: bool = False,
+        model_kwargs: dict[str, Any] | None = None,
     ) -> None:
         super().__init__()
         self.model_name = model_name
@@ -153,6 +158,7 @@ class DenseBiEncoderRetriever(BaseRetriever):
                 passage_prefix=passage_prefix,
                 cache_model_id=cache_model_id,
                 trust_remote_code=trust_remote_code,
+                model_kwargs=model_kwargs,
             )
         self.index = LocalVectorIndex()
         self._id_to_row: dict[str, int] = {}
