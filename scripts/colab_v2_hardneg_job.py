@@ -41,8 +41,7 @@ def run(cmd: list[str], cwd: str | None = None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "annotations_dir",
-        nargs="?",
+        "--annotations-dir",
         type=Path,
         default=None,
         help="Optional directory containing panel consensus exports (defaults to cloned repo's data/annotations)",
