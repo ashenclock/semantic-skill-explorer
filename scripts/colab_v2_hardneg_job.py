@@ -41,20 +41,14 @@ def run(cmd: list[str], cwd: str | None = None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "annotations_dir", type=Path, help="Local directory containing the panel consensus exports"
+        "annotations_dir",
+        nargs="?",
+        type=Path,
+        default=None,
+        help="Optional directory containing panel consensus exports (defaults to cloned repo's data/annotations)",
     )
-    options = parser.parse_args()
-    inputs = [
-        options.annotations_dir / name
-        for name in (
-            "llm_panel_silver_dev.csv",
-            "llm_panel_silver_test.csv",
-            "llm_panel_dev_hard_negatives.json",
-        )
-    ]
-    missing = [str(path) for path in inputs if not path.is_file()]
-    if missing:
-        parser.error("missing panel exports: " + ", ".join(missing))
+    # Use parse_known_args so Jupyter/Colab kernel launcher flags (`-f <kernel.json>`) don't break execution
+    options, _ = parser.parse_known_args()
 
     import torch
 
@@ -100,10 +94,22 @@ def main() -> None:
             "sentencepiece",
         ]
     )
-    run([sys.executable, "-m", "pip", "install", "-q", "-e", "."], cwd=repo_dir)
+    run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "-e", "."], cwd=repo_dir)
 
     panel_dir = Path(repo_dir) / "data" / "annotations"
     panel_dir.mkdir(parents=True, exist_ok=True)
+    source_dir = options.annotations_dir if options.annotations_dir is not None else panel_dir
+    inputs = [
+        source_dir / name
+        for name in (
+            "llm_panel_silver_dev.csv",
+            "llm_panel_silver_test.csv",
+            "llm_panel_dev_hard_negatives.json",
+        )
+    ]
+    missing = [str(path) for path in inputs if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing panel exports: " + ", ".join(missing))
     for source in inputs:
         target = panel_dir / source.name
         if source.resolve() != target.resolve():
@@ -138,7 +144,7 @@ from semantic_skill_explorer.models.contrastive import (
     build_verified_contrastive_pairs,
     train_contrastive_biencoder,
 )
-from semantic_skill_explorer.models.hardware import detect_hardware
+from semantic_skill_explorer.models.hardware import detect_hardware, release_accelerator_cache
 from semantic_skill_explorer.models.hybrid import HybridRRFRetriever
 from semantic_skill_explorer.models.lexical import BM25Retriever
 from semantic_skill_explorer.models.neural import CrossEncoderReranker, DenseBiEncoderRetriever
