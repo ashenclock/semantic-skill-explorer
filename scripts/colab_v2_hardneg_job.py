@@ -115,13 +115,13 @@ def main() -> None:
             shutil.copyfile(source, target)
 
     eval_script = r"""
+import gc
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from time import perf_counter
+
 import numpy as np
 import pandas as pd
-import torch
 
 from semantic_skill_explorer.config import load_config, resolve_path
 from semantic_skill_explorer.data.annotations import load_annotations_csv
@@ -301,59 +301,36 @@ def score_split(retriever, fit_passages, eval_passages, ann_lookup):
     lat_ms = ((perf_counter() - t0) * 1000.0) / max(1, len(skills))
     return y_true, y_scores, expl_list, rids, sids, retrieval_rows, lat_ms
 
-# Shared heavy neural models (zero redundant loading!)
-shared_sbert_it = DenseBiEncoderRetriever(
-    model_name_or_path=cfg["models"]["pretrained_italian_model"],
-    model_name="italian_biencoder",
-    preferred_device="cuda",
-    cache_dir=cfg.get("cache", {}).get("dir", "data/cache"),
-    use_contextual_text=True,
-)
-shared_bge_m3 = DenseBiEncoderRetriever(
-    model_name_or_path=cfg["models"]["pretrained_multilingual_model"],
-    model_name="bge_m3",
-    preferred_device="cuda",
-    cache_dir=cfg.get("cache", {}).get("dir", "data/cache"),
-    use_contextual_text=True,
-)
-shared_v2 = DenseBiEncoderRetriever(
-    model_name_or_path=str(ckpt_dir),
-    model_name="finetuned_v2_hardneg",
-    preferred_device="cuda",
-    use_contextual_text=True,
-)
-shared_reranker = CrossEncoderReranker(
-    model_name_or_path=cfg["models"]["pretrained_reranker_model"],
-    preferred_device="cuda",
-    cache_dir=cfg.get("cache", {}).get("dir", "data/cache"),
-)
-
-model_builders = {
-    "exact_keyword": lambda: build_retriever("exact_keyword", config=cfg),
-    "tfidf_cosine": lambda: build_retriever("tfidf_cosine", config=cfg),
-    "bm25": lambda: BM25Retriever(),
-    "italian_biencoder": lambda: shared_sbert_it,
-    "bge_m3_zeroshot": lambda: shared_bge_m3,
-    "finetuned_v2_hardneg": lambda: shared_v2,
-    "hybrid_rrf_bge_m3": lambda: HybridRRFRetriever(BM25Retriever(), shared_bge_m3, rrf_k=60, model_name="hybrid_rrf_bge_m3"),
-    "hybrid_rrf_v2": lambda: HybridRRFRetriever(BM25Retriever(), shared_v2, rrf_k=60, model_name="hybrid_rrf_v2"),
-    "hybrid_rrf_v2_rerank": lambda: HybridRRFRetriever(BM25Retriever(), shared_v2, reranker=shared_reranker, rrf_k=60, rerank_top_n=25, model_name="hybrid_rrf_v2_rerank"),
-}
-
+# Sequential memory-safe model evaluation groups (avoids holding all heavy models in 12.7 GB RAM)
 summary_rows = []
 detailed_out = {}
 
-for mname, builder in model_builders.items():
+def _save_progress() -> None:
+    pd.DataFrame(summary_rows).to_csv(results_dir / "blind_panel_benchmark.csv", index=False)
+    (results_dir / "blind_panel_benchmark.json").write_text(
+        json.dumps({
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "hardware": hw.model_dump(),
+            "label_source": "silver_weak",
+            "annotator_id": "llm_panel_consensus_v1",
+            "provenance_note": "Evaluated on blind 3-agent semantic panel consensus (25 held-out CVs, 702 passages, 2,106 pairs); strictly separated from human_gold.",
+            "summary": summary_rows,
+            "details": detailed_out,
+        }, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+def _evaluate_one(mname: str, retriever) -> None:
     print(f"[eval-panel] Evaluating {mname} (development calibration + held-out test)...", flush=True)
     fit_ps = [p for p in dev_passages if p.resume_id in train_rids]
     cal_ps = [p for p in dev_passages if p.resume_id in cal_rids]
-    cal_y, cal_s, _, _, cal_sk, _, _ = score_split(builder(), fit_ps, cal_ps, dev_ann_lookup)
+    cal_y, cal_s, _, _, cal_sk, _, _ = score_split(retriever, fit_ps, cal_ps, dev_ann_lookup)
     dev_thr = tune_threshold_on_dev(np.array(cal_s), np.array(cal_y))
     calibrator = PerSkillCalibrator(method="platt").fit(np.array(cal_s), np.array(cal_y), cal_sk)
     cal_probs = calibrator.predict_proba(np.array(cal_s), cal_sk)
 
     # Single-shot held-out blind test evaluation
-    ty, ts, te, tr, tsk, t_ret_rows, lat_ms = score_split(builder(), fit_ps, test_passages, test_ann_lookup)
+    ty, ts, te, tr, tsk, t_ret_rows, lat_ms = score_split(retriever, fit_ps, test_passages, test_ann_lookup)
     t_probs = calibrator.predict_proba(np.array(ts), tsk)
 
     preds = [int(score >= dev_thr) for score in ts]
@@ -418,25 +395,78 @@ for mname, builder in model_builders.items():
         "operating_points": op_points,
         "retrieval": ret_metrics,
     }
+    _save_progress()
     print(
         f"   -> {mname:22s} | Macro-F1={row['macro_f1']:.4f} | Cal Pos-F1={row['f1_pos_cal_f1']:.4f} | "
         f"PR-AUC={row['pr_auc']:.4f} | ImplRec(F2)={row['implicit_recall_cal_f2']} | nDCG@5={row['ndcg@5']:.4f}",
         flush=True,
     )
 
-pd.DataFrame(summary_rows).to_csv(results_dir / "blind_panel_benchmark.csv", index=False)
-(results_dir / "blind_panel_benchmark.json").write_text(
-    json.dumps({
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "hardware": hw.model_dump(),
-        "label_source": "silver_weak",
-        "annotator_id": "llm_panel_consensus_v1",
-        "provenance_note": "Evaluated on blind 3-agent semantic panel consensus (25 held-out CVs, 702 passages, 2,106 pairs); strictly separated from human_gold.",
-        "summary": summary_rows,
-        "details": detailed_out,
-    }, indent=2, ensure_ascii=False),
-    encoding="utf-8",
+# Group 1: Lexical baselines
+for mname in ("exact_keyword", "tfidf_cosine", "bm25"):
+    _evaluate_one(mname, build_retriever(mname, config=cfg))
+
+# Group 2: Pretrained Italian bi-encoder
+sbert_it = DenseBiEncoderRetriever(
+    model_name_or_path=cfg["models"]["pretrained_italian_model"],
+    model_name="italian_biencoder",
+    preferred_device="cuda",
+    max_seq_length=256,
+    cache_dir=cfg.get("cache", {}).get("dir", "data/cache"),
+    use_contextual_text=True,
 )
+_evaluate_one("italian_biencoder", sbert_it)
+del sbert_it
+gc.collect()
+release_accelerator_cache()
+
+# Group 3: BGE-M3 zero-shot + Hybrid RRF (max_seq_length=256 to prevent T4 padding spikes)
+bge_m3 = DenseBiEncoderRetriever(
+    model_name_or_path=cfg["models"]["pretrained_multilingual_model"],
+    model_name="bge_m3",
+    preferred_device="cuda",
+    max_seq_length=256,
+    cache_dir=cfg.get("cache", {}).get("dir", "data/cache"),
+    use_contextual_text=True,
+)
+_evaluate_one("bge_m3_zeroshot", bge_m3)
+_evaluate_one(
+    "hybrid_rrf_bge_m3",
+    HybridRRFRetriever(BM25Retriever(), bge_m3, rrf_k=60, model_name="hybrid_rrf_bge_m3"),
+)
+del bge_m3
+gc.collect()
+release_accelerator_cache()
+
+# Group 4: Fine-tuned v2 hard-negative bi-encoder + Hybrid RRF + Cross-Encoder reranker
+v2_ret = DenseBiEncoderRetriever(
+    model_name_or_path=str(ckpt_dir),
+    model_name="finetuned_v2_hardneg",
+    preferred_device="cuda",
+    max_seq_length=256,
+    use_contextual_text=True,
+)
+_evaluate_one("finetuned_v2_hardneg", v2_ret)
+_evaluate_one(
+    "hybrid_rrf_v2",
+    HybridRRFRetriever(BM25Retriever(), v2_ret, rrf_k=60, model_name="hybrid_rrf_v2"),
+)
+reranker = CrossEncoderReranker(
+    model_name_or_path=cfg["models"]["pretrained_reranker_model"],
+    preferred_device="cuda",
+    batch_size=16,
+    max_length=256,
+    cache_dir=cfg.get("cache", {}).get("dir", "data/cache"),
+)
+_evaluate_one(
+    "hybrid_rrf_v2_rerank",
+    HybridRRFRetriever(BM25Retriever(), v2_ret, reranker=reranker, rrf_k=60, rerank_top_n=25, model_name="hybrid_rrf_v2_rerank"),
+)
+del reranker, v2_ret
+gc.collect()
+release_accelerator_cache()
+
+_save_progress()
 print("V2 BLIND CONSENSUS BENCHMARK COMPLETE!", flush=True)
 """
     run([sys.executable, "-c", eval_script], cwd=repo_dir)
