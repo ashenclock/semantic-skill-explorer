@@ -1,8 +1,9 @@
-"""Page 5: Annotation Studio — Psychologist Taxonomy Editor, Human Gold Labeling & Inter-Rater Agreement."""
+"""Page 5: Annotation Studio — Blind Priority Queue, Visual Taxonomy Editor & Inter-Rater Agreement."""
 
 from __future__ import annotations
 
 import hashlib
+import html
 import io
 import json
 from datetime import datetime, timezone
@@ -12,6 +13,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from semantic_skill_explorer.app.ui_kit import pill_html, render_page_header
 from semantic_skill_explorer.schemas import (
     AnnotationRecord,
     BehavioralIndicator,
@@ -45,7 +47,6 @@ def _upsert_skill_safe(skills: list[SkillDefinition], updated: SkillDefinition) 
 
 
 def _save_annotations_safe(records: list[AnnotationRecord], path: Path) -> None:
-    """Save strictly human gold annotations — NEVER touches silver_labels.csv."""
     if path.name == "silver_labels.csv":
         raise ValueError("Refusing to overwrite silver_labels.csv from Annotation Studio.")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,12 +55,10 @@ def _save_annotations_safe(records: list[AnnotationRecord], path: Path) -> None:
 
         save_annotations_csv(records, path)
     except Exception:
-        df = pd.DataFrame([r.model_dump() for r in records])
-        df.to_csv(path, index=False)
+        pd.DataFrame([r.model_dump() for r in records]).to_csv(path, index=False)
 
 
 def _build_template_csv_bytes(passages: list[PassageRecord], skills: list[SkillDefinition], max_rows: int = 100) -> bytes:
-    """Generate a blank human-gold annotation template CSV."""
     try:
         import tempfile
 
@@ -70,33 +69,31 @@ def _build_template_csv_bytes(passages: list[PassageRecord], skills: list[SkillD
             export_annotation_template_csv(passages, skills, tmp_path, max_passages=max_rows)
             return tmp_path.read_bytes()
     except Exception:
-        rows = []
-        for p in passages[: min(max_rows, 50)]:
-            for sk in skills[: min(5, len(skills))]:
-                rows.append(
-                    {
-                        "annotation_id": "",
-                        "passage_id": p.passage_id,
-                        "resume_id": p.resume_id,
-                        "skill_id": sk.skill_id,
-                        "skill_label_it": sk.preferred_label_it,
-                        "passage_text": p.text,
-                        "label": "",
-                        "evidence_explicitness": "",
-                        "relevance_grade": "",
-                        "label_source": "human_gold",
-                        "annotator_id": "",
-                        "rationale": "",
-                        "created_at": "",
-                    }
-                )
+        rows = [
+            {
+                "annotation_id": "",
+                "passage_id": p.passage_id,
+                "resume_id": p.resume_id,
+                "skill_id": sk.skill_id,
+                "skill_label_it": sk.preferred_label_it,
+                "passage_text": p.text,
+                "label": "",
+                "evidence_explicitness": "",
+                "relevance_grade": "",
+                "label_source": "human_gold",
+                "annotator_id": "",
+                "rationale": "",
+                "created_at": "",
+            }
+            for p in passages[: min(max_rows, 50)]
+            for sk in skills[: min(5, len(skills))]
+        ]
         buf = io.StringIO()
         pd.DataFrame(rows).to_csv(buf, index=False)
         return buf.getvalue().encode("utf-8")
 
 
 def _compute_agreement_safe(records: list[AnnotationRecord]) -> dict[str, Any]:
-    """Compute Cohen's kappa, Krippendorff's alpha, and percent agreement across independent annotators."""
     try:
         from semantic_skill_explorer.data.annotations import compute_inter_rater_agreement
 
@@ -106,7 +103,6 @@ def _compute_agreement_safe(records: list[AnnotationRecord]) -> dict[str, Any]:
     except Exception:
         pass
 
-    # Pure local fallback implementation of pairwise Cohen's kappa, percent agreement, and nominal Krippendorff's alpha
     from sklearn.metrics import cohen_kappa_score
 
     annotators = sorted({r.annotator_id for r in records if r.annotator_id})
@@ -125,57 +121,22 @@ def _compute_agreement_safe(records: list[AnnotationRecord]) -> dict[str, Any]:
             y1 = [by_annotator[a1][k] for k in common]
             y2 = [by_annotator[a2][k] for k in common]
             pct = sum(int(u == v) for u, v in zip(y1, y2)) / len(common)
-            if len(set(y1) | set(y2)) <= 1:
-                kappa = 1.0
-            else:
-                kappa = float(cohen_kappa_score(y1, y2))
+            kappa = 1.0 if len(set(y1) | set(y2)) <= 1 else float(cohen_kappa_score(y1, y2))
             pairwise.append(
                 {
-                    "annotator_1": a1,
-                    "annotator_2": a2,
-                    "shared_items": len(common),
-                    "percent_agreement": round(pct, 4),
-                    "cohens_kappa": round(kappa, 4),
+                    "Annotatore 1": a1,
+                    "Annotatore 2": a2,
+                    "Casi condivisi": len(common),
+                    "Accordo": round(pct, 4),
+                    "Cohen's κ": round(kappa, 4),
                 }
             )
-
-    # Nominal Krippendorff's alpha across all items with >= 2 raters
-    items: dict[tuple[str, str], list[int]] = {}
-    for r in records:
-        if r.annotator_id:
-            items.setdefault((r.passage_id, r.skill_id), []).append(int(r.label))
-
-    multi_items = [vals for vals in items.values() if len(vals) >= 2]
-    alpha: float | None = None
-    if multi_items:
-        total_n = sum(len(v) for v in multi_items)
-        do_num = 0.0
-        for vals in multi_items:
-            m = len(vals)
-            disagreements = sum(1 for x in vals for y in vals if x != y)
-            do_num += disagreements / (m - 1)
-        do = do_num / total_n
-
-        all_vals = [x for vals in multi_items for x in vals]
-        n0 = all_vals.count(0)
-        n1 = all_vals.count(1)
-        de = (2 * n0 * n1) / (total_n * (total_n - 1)) if total_n > 1 else 0.0
-        alpha = 1.0 if de == 0.0 else round(1.0 - (do / de), 4)
-
-    mean_kappa = (
-        round(sum(p["cohens_kappa"] for p in pairwise) / len(pairwise), 4) if pairwise else None
-    )
-    mean_pct = (
-        round(sum(p["percent_agreement"] for p in pairwise) / len(pairwise), 4) if pairwise else None
-    )
-
     return {
         "annotator_count": len(annotators),
         "annotators": annotators,
-        "shared_item_count": len(multi_items),
-        "cohens_kappa_mean": mean_kappa,
-        "krippendorffs_alpha": alpha,
-        "percent_agreement_mean": mean_pct,
+        "shared_item_count": len(pairwise),
+        "cohens_kappa_mean": round(sum(p["Cohen's κ"] for p in pairwise) / len(pairwise), 4) if pairwise else None,
+        "percent_agreement_mean": round(sum(p["Accordo"] for p in pairwise) / len(pairwise), 4) if pairwise else None,
         "pairwise": pairwise,
     }
 
@@ -214,22 +175,41 @@ def _parse_uploaded_annotation_csv(raw_bytes: bytes) -> list[AnnotationRecord]:
     return parsed
 
 
-def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
-    """Render Page 5: Annotation Studio (Taxonomy Editor, Passage Labeling & Inter-Rater Agreement)."""
-    del artifacts
-    st.header("Annotation Studio — Psychologist & Researcher Workspace")
-    st.caption(
-        "Manage Italian ESCO skill constructs & behavioral indicators, create independent `human_gold` "
-        "passage annotations (strictly isolated from `silver_labels.csv`), and measure inter-rater reliability."
-    )
+def _rel_display_path(path: Path) -> str:
+    txt = str(path)
+    for marker in ("configs/", "data/"):
+        if marker in txt:
+            return marker + txt.split(marker, 1)[1]
+    return path.name
 
+
+def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
+    """Render Page 5: Blind, Above-the-Fold Psychologist Annotation Studio."""
+    del artifacts
     skills: list[SkillDefinition] = list(data.get("skills", []))
     passages: list[PassageRecord] = data.get("passages", [])
     split_manifest: SplitManifest | None = data.get("split_manifest")
     gold_annotations: list[AnnotationRecord] = list(data.get("human_gold_annotations", []))
+    priority_queue: list[dict[str, Any]] = list(data.get("priority_review_queue", []))
     paths: dict[str, Path] = data.get("paths", {})
     taxonomy_path = paths.get("taxonomy_path", Path("configs/esco_taxonomy_it.json"))
     gold_path = paths.get("gold_annotations_path", Path("data/annotations/human_gold_annotations.csv"))
+
+    # Surface any flash toast saved across st.rerun()
+    flash_msg = st.session_state.pop("_ann_flash_msg", None)
+    if flash_msg:
+        st.toast(flash_msg)
+
+    render_page_header(
+        "Annotation Studio",
+        "Workspace cieco per psicologi del lavoro e ricercatori: revisione prioritaria dei casi ambigui "
+        "in human_gold_annotations.csv, editor visuale ESCO e accordo inter-rater.",
+        badges=[
+            (f"Gold umani: {len(gold_annotations)}", "amber"),
+            (f"Coda prioritaria: {len(priority_queue)}", "indigo"),
+            ("Separato dalle etichette silver", "green"),
+        ],
+    )
 
     split_lookup: dict[str, str] = {}
     if split_manifest is not None:
@@ -238,288 +218,179 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         for rid in split_manifest.dev_resume_ids:
             split_lookup[rid] = "dev"
 
-    tab_tax, tab_ann, tab_irr = st.tabs(
+    tab_label, tab_tax, tab_irr = st.tabs(
         [
-            "Tab 1 — Taxonomy Editor (Psychologist Workspace)",
-            "Tab 2 — Passage Annotation (Human Gold)",
-            "Tab 3 — Export, Import & Inter-Rater Agreement",
+            "Priority Review Queue & Labeling",
+            "ESCO Taxonomy & Indicators",
+            "Export, Import & Agreement",
         ]
     )
 
     # ------------------------------------------------------------------
-    # Tab 1: Taxonomy Editor
+    # Tab 1: Blind Guided Priority Review Queue & Human Gold Labeling
     # ------------------------------------------------------------------
-    with tab_tax:
-        st.subheader("Italian ESCO Skill & Psychological Construct Editor")
-        st.caption(f"Saves directly to `{taxonomy_path}`.")
+    with tab_label:
+        skill_map = {s.skill_id: s for s in skills}
+        passage_map = {p.passage_id: p for p in passages}
+        reviewed_keys = {(a.passage_id, a.skill_id) for a in gold_annotations}
 
-        skill_choices = ["➕ Create New ESCO Skill", *[s.skill_id for s in skills]]
-        selected_choice = st.selectbox(
-            "Select ESCO Skill to Edit / Validate",
-            options=skill_choices,
-            index=1 if len(skill_choices) > 1 else 0,
-            format_func=lambda cid: (
-                cid
-                if cid.startswith("➕")
-                else next(
-                    (
-                        f"{'✅' if s.validated_by_researcher else '📝'} {s.skill_id} — {s.preferred_label_it}"
-                        for s in skills
-                        if s.skill_id == cid
-                    ),
-                    cid,
-                )
-            ),
-            key="tax_skill_selector",
-        )
-
-        existing: SkillDefinition | None = next((s for s in skills if s.skill_id == selected_choice), None)
-
-        with st.form(key="taxonomy_editor_form"):
-            c1, c2 = st.columns(2)
-            with c1:
-                skill_id = st.text_input(
-                    "Skill ID",
-                    value=existing.skill_id if existing else "",
-                    placeholder="es. esco_leadership_team",
-                ).strip()
-                preferred_label_it = st.text_input(
-                    "Preferred Label (Italian)",
-                    value=existing.preferred_label_it if existing else "",
-                ).strip()
-                preferred_label_en = st.text_input(
-                    "Preferred Label (English)",
-                    value=existing.preferred_label_en if existing else "",
-                ).strip()
-                esco_uri = st.text_input(
-                    "ESCO URI",
-                    value=existing.esco_uri if existing else "http://data.europa.eu/esco/skill/",
-                ).strip()
-            with c2:
-                psychological_construct = st.text_input(
-                    "Psychological Construct",
-                    value=existing.psychological_construct if existing else "",
-                ).strip()
-                validated = st.checkbox(
-                    "Validated by Researcher / Work Psychologist (`validated_by_researcher`)",
-                    value=existing.validated_by_researcher if existing else False,
-                )
-                alt_labels_raw = st.text_input(
-                    "Alternative Labels IT (comma-separated)",
-                    value=", ".join(existing.alternative_labels_it) if existing else "",
-                )
-                synonyms_raw = st.text_input(
-                    "Synonyms IT (comma-separated)",
-                    value=", ".join(existing.synonyms_it) if existing else "",
-                )
-
-            esco_desc_it = st.text_area(
-                "ESCO Description (Italian)",
-                value=existing.esco_description_it if existing else "",
-                height=80,
-            ).strip()
-            custom_psych_def = st.text_area(
-                "Custom Psychological Definition (Italian)",
-                value=existing.custom_psychological_definition_it if existing else "",
-                height=90,
-            ).strip()
-
-            p_col1, p_col2 = st.columns(2)
-            with p_col1:
-                pos_examples_raw = st.text_area(
-                    "Positive Examples IT (one per line)",
-                    value="\n".join(existing.positive_examples_it) if existing else "",
-                    height=100,
-                )
-            with p_col2:
-                neg_examples_raw = st.text_area(
-                    "Negative / Counter Examples IT (one per line)",
-                    value="\n".join(existing.negative_examples_it) if existing else "",
-                    height=100,
-                )
-
-            indicators_json_default = json.dumps(
-                [ind.model_dump() for ind in (existing.behavioral_indicators if existing else [])],
-                indent=2,
-                ensure_ascii=False,
+        mode_col, rater_col, blind_col = st.columns([1.45, 1.0, 0.9])
+        with mode_col:
+            queue_options = ["Sfoglia tutti i passaggi"]
+            if priority_queue:
+                queue_options.insert(0, f"Coda disaccordi ({len(priority_queue)})")
+            labeling_mode = st.radio(
+                "Flusso di lavoro",
+                options=queue_options,
+                horizontal=True,
+                key="ann_workflow_mode",
             )
-            indicators_raw = st.text_area(
-                "Behavioral Indicators (JSON list: indicator_id, label, description, cue_phrases_it, evidence_type)",
-                value=indicators_json_default,
-                height=160,
+        with rater_col:
+            annotator_id = st.text_input(
+                "ID annotatore",
+                value="",
+                placeholder="es. psicologo_rossi",
+                key="ann_annotator_id",
+            ).strip()
+        with blind_col:
+            st.write("")
+            show_panel_votes = st.toggle(
+                "Mostra voti pannello AI",
+                value=False,
+                key="ann_show_panel_votes",
+                help="Mantieni disattivato per un'annotazione rigorosamente cieca.",
             )
 
-            researcher_notes = st.text_area(
-                "Researcher Validation Notes",
-                value=existing.researcher_notes if existing else "",
-                height=70,
-            ).strip()
+        current_passage: PassageRecord | None = None
+        current_skill: SkillDefinition | None = None
+        panel_hint = ""
+        is_viewing_test = False
+        q_idx: int | None = None
 
-            submitted_tax = st.form_submit_button("💾 Save Skill to ESCO Italian Taxonomy", type="primary")
+        if labeling_mode.startswith("Coda disaccordi") and priority_queue:
+            reviewed_in_q = sum(
+                1
+                for q in priority_queue
+                if (str(q.get("passage_id")), str(q.get("skill_id"))) in reviewed_keys
+            )
+            st.progress(
+                reviewed_in_q / max(1, len(priority_queue)),
+                text=f"Revisionati {reviewed_in_q} / {len(priority_queue)} casi prioritari",
+            )
+            st.session_state.setdefault("ann_queue_idx", 0)
+            if st.session_state["ann_queue_idx"] >= len(priority_queue):
+                st.session_state["ann_queue_idx"] = 0
 
-        if submitted_tax:
-            if not skill_id or not preferred_label_it:
-                st.error("Both `Skill ID` and `Preferred Label (Italian)` are required.")
-            else:
-                try:
-                    parsed_inds_raw = json.loads(indicators_raw) if indicators_raw.strip() else []
-                    parsed_inds = [BehavioralIndicator.model_validate(item) for item in parsed_inds_raw]
-                    updated_skill = SkillDefinition(
-                        skill_id=skill_id,
-                        esco_uri=esco_uri or f"http://data.europa.eu/esco/skill/{skill_id}",
-                        esco_version=existing.esco_version if existing else "v1.2.0",
-                        preferred_label_it=preferred_label_it,
-                        preferred_label_en=preferred_label_en or preferred_label_it,
-                        esco_description_it=esco_desc_it,
-                        alternative_labels_it=[x.strip() for x in alt_labels_raw.split(",") if x.strip()],
-                        synonyms_it=[x.strip() for x in synonyms_raw.split(",") if x.strip()],
-                        psychological_construct=psychological_construct or preferred_label_it,
-                        custom_psychological_definition_it=custom_psych_def,
-                        behavioral_indicators=parsed_inds,
-                        positive_examples_it=[ln.strip() for ln in pos_examples_raw.splitlines() if ln.strip()],
-                        negative_examples_it=[ln.strip() for ln in neg_examples_raw.splitlines() if ln.strip()],
-                        validated_by_researcher=validated,
-                        researcher_notes=researcher_notes,
-                        updated_at=datetime.now(timezone.utc).isoformat(),
-                    )
-                    updated_list = _upsert_skill_safe(skills, updated_skill)
-                    _save_taxonomy_safe(updated_list, taxonomy_path)
-                    st.cache_data.clear()
-                    st.success(f"Saved `{skill_id}` to `{taxonomy_path}`.")
-                except Exception as exc:
-                    st.error(f"Could not validate/save skill definition: {exc}")
-
-        if existing is not None:
-            with st.expander("Preview Controlled Ablation Query Representations"):
-                for mode in ("labels", "labels_synonyms", "full_indicators"):
-                    st.markdown(f"**`{mode}`**: {existing.query_text(mode)}")  # type: ignore[arg-type]
-
-    # ------------------------------------------------------------------
-    # Tab 2: Passage Annotation (strictly human_gold_annotations.csv)
-    # ------------------------------------------------------------------
-    with tab_ann:
-        st.subheader("Independent Passage-Level Human Gold Annotation")
-        st.caption(
-            f"All annotations created here are saved strictly to `{gold_path}` with `label_source='human_gold'`. "
-            "`silver_labels.csv` is NEVER modified."
-        )
-
-        if not passages or not skills:
-            st.warning("Passages and ESCO taxonomy must be loaded (`make data`) before annotating passages.")
-        else:
-            a1, a2, a3, a4 = st.columns([1.3, 1.2, 1.3, 1.6])
+            q_idx = st.selectbox(
+                "Seleziona caso da valutare",
+                options=list(range(len(priority_queue))),
+                format_func=lambda i: (
+                    f"{'Fatto · ' if (str(priority_queue[i].get('passage_id')), str(priority_queue[i].get('skill_id'))) in reviewed_keys else ''}"
+                    f"#{i + 1} · CV {priority_queue[i].get('resume_id')} · "
+                    f"{skill_map[str(priority_queue[i].get('skill_id'))].preferred_label_it if str(priority_queue[i].get('skill_id')) in skill_map else priority_queue[i].get('skill_id')}"
+                    + (f" ({priority_queue[i].get('panel_pos_votes')}/3 voti AI)" if show_panel_votes else "")
+                ),
+                key="ann_queue_idx",
+            )
+            q_item = priority_queue[q_idx]
+            current_passage = passage_map.get(str(q_item.get("passage_id", "")))
+            current_skill = skill_map.get(str(q_item.get("skill_id", "")))
+            panel_hint = str(q_item.get("panel_rationales", "")).strip()
+            is_viewing_test = split_lookup.get(str(q_item.get("resume_id", "")), "dev") == "test"
+        elif passages and skills:
+            a1, a2, a3 = st.columns([1.0, 1.0, 1.4])
             with a1:
-                annotator_id = st.text_input(
-                    "Independent Annotator ID",
-                    value="psychologist_01",
-                    help="Use distinct IDs per rater (e.g. psychologist_01, psychologist_02) for Cohen's κ / Krippendorff's α.",
-                    key="ann_annotator_id",
-                ).strip()
-            with a2:
                 split_view = st.selectbox(
-                    "Dataset Split Filter",
+                    "Split",
                     options=["dev_only", "all", "test_heldout"],
-                    format_func=lambda s: {
-                        "dev_only": "Dev Split (Recommended)",
-                        "all": "All Splits",
-                        "test_heldout": "Held-Out Test Split ⚠️",
-                    }[s],
+                    format_func=lambda s: {"dev_only": "Dev (Consigliato)", "all": "Tutti", "test_heldout": "Held-Out Test"}[s],
                     key="ann_split_filter",
                 )
+            eligible = (
+                [p for p in passages if split_lookup.get(p.resume_id, "dev") != "test"]
+                if split_view == "dev_only"
+                else ([p for p in passages if split_lookup.get(p.resume_id, "dev") == "test"] if split_view == "test_heldout" else passages)
+            )
+            with a2:
+                avail_rids = sorted({p.resume_id for p in eligible})
+                selected_rid = st.selectbox("ID CV", options=avail_rids or ["<none>"], key="ann_resume_filter")
             with a3:
-                if split_view == "dev_only":
-                    eligible_passages = [p for p in passages if split_lookup.get(p.resume_id, "dev") != "test"]
-                elif split_view == "test_heldout":
-                    eligible_passages = [p for p in passages if split_lookup.get(p.resume_id, "dev") == "test"]
-                else:
-                    eligible_passages = list(passages)
-
-                avail_rids = sorted({p.resume_id for p in eligible_passages})
-                selected_rid = st.selectbox(
-                    "Filter Résumé ID",
-                    options=avail_rids if avail_rids else ["<none>"],
-                    key="ann_resume_filter",
-                )
-            with a4:
-                skill_map = {s.skill_id: s for s in skills}
                 selected_sid = st.selectbox(
-                    "Target ESCO Skill",
+                    "Competenza ESCO target",
                     options=[s.skill_id for s in skills],
-                    format_func=lambda sid: f"{skill_map[sid].preferred_label_it} ({sid})",
+                    format_func=lambda sid: skill_map[sid].preferred_label_it,
                     key="ann_skill_filter",
                 )
-
-            # Leakage warning when viewing held-out test split
-            is_viewing_test = split_view == "test_heldout" or split_lookup.get(selected_rid, "dev") == "test"
-            if is_viewing_test:
-                st.warning(
-                    "⚠️ **HELD-OUT TEST SPLIT WARNING:** You are inspecting a résumé from the locked "
-                    "held-out test partition (25 résumés). Annotate strictly blindly based only on textual "
-                    "behavioral evidence; NEVER tune prompts, thresholds, or features on test résumés."
-                )
-
-            resume_passages = [p for p in eligible_passages if p.resume_id == selected_rid]
-            if resume_passages:
+            resume_ps = [p for p in eligible if p.resume_id == selected_rid]
+            if resume_ps:
                 p_idx = st.selectbox(
-                    "Select Résumé Passage",
-                    options=list(range(len(resume_passages))),
-                    format_func=lambda i: (
-                        f"{resume_passages[i].passage_id} [{resume_passages[i].section}] — "
-                        f"{resume_passages[i].text[:85].replace(chr(10), ' ')}…"
-                    ),
+                    "Passaggio",
+                    options=list(range(len(resume_ps))),
+                    format_func=lambda i: f"{resume_ps[i].passage_id} [{resume_ps[i].section}] — {resume_ps[i].text[:70]}…",
                     key="ann_passage_select",
                 )
-                current_passage = resume_passages[p_idx]
-                current_skill = skill_map[selected_sid]
+                current_passage = resume_ps[p_idx]
+            current_skill = skill_map.get(selected_sid)
+            is_viewing_test = split_view == "test_heldout" or split_lookup.get(selected_rid, "dev") == "test"
 
-                left_p, right_s = st.columns([1.4, 1.0])
-                with left_p:
-                    st.markdown(f"#### Italian Passage `{current_passage.passage_id}` (`{current_passage.section}`)")
-                    st.info(current_passage.text)
-                with right_s:
-                    st.markdown(f"#### Target Skill: {current_skill.preferred_label_it}")
-                    st.caption(f"Construct: **{current_skill.psychological_construct}**")
-                    st.write(current_skill.custom_psychological_definition_it or current_skill.esco_description_it)
-                    if current_skill.behavioral_indicators:
-                        st.markdown("**Behavioral Indicators:**")
-                        for ind in current_skill.behavioral_indicators:
-                            st.markdown(f"- **{ind.label}**: {ind.description}")
+        if is_viewing_test:
+            st.warning(
+                "Protocollo test cieco: questo passaggio appartiene ai 25 CV di test bloccati. "
+                "Valuta solo in base all'evidenza testuale."
+            )
 
+        if current_passage is not None and current_skill is not None:
+            left_p, right_s = st.columns([1.35, 1.0])
+            with left_p:
+                with st.container(border=True):
+                    st.html(
+                        pill_html(f"CV {current_passage.resume_id}", "indigo")
+                        + " "
+                        + pill_html(current_passage.section, "slate")
+                        + " "
+                        + pill_html(current_passage.passage_id, "slate")
+                    )
+                    st.html(f'<div class="sse-evidence-quote">{html.escape(current_passage.text)}</div>')
+                    if show_panel_votes and panel_hint:
+                        with st.expander("Note di disaccordo del pannello AI", expanded=False):
+                            st.caption(panel_hint)
+
+                # Compact form placed directly under passage so decision sits above the fold
                 with st.form(key="passage_annotation_form"):
                     fc1, fc2, fc3 = st.columns(3)
                     with fc1:
                         label_val = st.radio(
-                            "Binary Evidence Label (`label`)",
+                            "Evidenza presente?",
                             options=[0, 1],
-                            format_func=lambda v: "0 — No Behavioral Evidence" if v == 0 else "1 — Evidence Present",
+                            format_func=lambda v: "0 — No" if v == 0 else "1 — Sì",
                             horizontal=True,
                         )
                     with fc2:
                         explicitness = st.selectbox(
-                            "Evidence Explicitness",
-                            options=["none", "implicit", "explicit"],
-                            index=0 if label_val == 0 else 2,
+                            "Tipo evidenza",
+                            ["none", "implicit", "explicit"],
+                            index=1,
+                            help="Se Evidenza=0 viene salvato automaticamente 'none'.",
                         )
                     with fc3:
                         relevance = st.selectbox(
-                            "Relevance Grade (for nDCG)",
-                            options=[0, 1, 2],
-                            format_func=lambda g: {
-                                0: "0 — Irrelevant",
-                                1: "1 — Partial / Weak",
-                                2: "2 — Strong Behavioral Evidence",
-                            }[g],
+                            "Rilevanza",
+                            [0, 1, 2],
+                            format_func=lambda g: {0: "0 — Non rilevante", 1: "1 — Parziale", 2: "2 — Forte"}[g],
                         )
-                    rationale = st.text_area(
-                        "Annotator Rationale (cite exact behavioral phrases from the passage)",
-                        height=80,
+                    rationale = st.text_input(
+                        "Motivazione breve (cita le parole esatte del passaggio)",
+                        placeholder="es. Descrive il coordinamento operativo del reparto",
                     ).strip()
-                    save_ann = st.form_submit_button("✅ Save Human Gold Annotation", type="primary")
+                    save_ann = st.form_submit_button("Salva etichetta human gold", type="primary", width="stretch")
 
                 if save_ann:
                     if not annotator_id:
-                        st.error("Please provide a non-empty Independent Annotator ID.")
+                        st.error("Inserisci un ID annotatore univoco prima di salvare.")
+                    elif label_val == 1 and explicitness == "none":
+                        st.error("Se Evidenza presente = Sì, seleziona 'implicit' oppure 'explicit'.")
                     else:
+                        final_expl = "none" if label_val == 0 else explicitness
                         seed = f"{current_passage.passage_id}|{current_skill.skill_id}|{annotator_id}"
                         ann_id = f"gold_{hashlib.sha256(seed.encode('utf-8')).hexdigest()[:12]}"
                         new_rec = AnnotationRecord(
@@ -528,7 +399,7 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                             resume_id=current_passage.resume_id,
                             skill_id=current_skill.skill_id,
                             label=label_val,  # type: ignore[arg-type]
-                            evidence_explicitness=explicitness,  # type: ignore[arg-type]
+                            evidence_explicitness=final_expl,  # type: ignore[arg-type]
                             relevance_grade=relevance,  # type: ignore[arg-type]
                             label_source="human_gold",
                             annotator_id=annotator_id,
@@ -547,37 +418,148 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                         merged.append(new_rec)
                         _save_annotations_safe(merged, gold_path)
                         st.cache_data.clear()
-                        st.success(
-                            f"Saved human gold annotation `{ann_id}` by `{annotator_id}` to `{gold_path}`."
-                        )
+                        st.session_state["_ann_flash_msg"] = f"Salvata {ann_id} in {_rel_display_path(gold_path)}"
+                        if q_idx is not None and q_idx + 1 < len(priority_queue):
+                            st.session_state["ann_queue_idx"] = q_idx + 1
+                        st.rerun()
 
-                existing_for_pair = [
-                    r
-                    for r in gold_annotations
-                    if r.passage_id == current_passage.passage_id and r.skill_id == current_skill.skill_id
-                ]
-                if existing_for_pair:
-                    st.markdown("##### Existing Human Gold Annotations for this Passage × Skill")
-                    st.dataframe(
-                        pd.DataFrame([r.model_dump() for r in existing_for_pair]),
-                        hide_index=True,
-                        width="stretch",
-                    )
+            with right_s:
+                with st.container(border=True):
+                    st.markdown(f"**{current_skill.preferred_label_it}**")
+                    st.caption(current_skill.psychological_construct)
+                    st.write(current_skill.custom_psychological_definition_it or current_skill.esco_description_it)
+                    if current_skill.behavioral_indicators:
+                        with st.expander("Rubrica indicatori comportamentali", expanded=False):
+                            for ind in current_skill.behavioral_indicators:
+                                st.markdown(f"- **{ind.label}**: {ind.description}")
 
     # ------------------------------------------------------------------
-    # Tab 3: Export, Import & Inter-Rater Agreement
+    # Tab 2: Visual ESCO Taxonomy Editor (per-skill isolated widget keys!)
+    # ------------------------------------------------------------------
+    with tab_tax:
+        st.caption(f"Salvataggio diretto in {_rel_display_path(taxonomy_path)}.")
+        skill_choices = ["new_skill", *[s.skill_id for s in skills]]
+        selected_choice = st.selectbox(
+            "Seleziona competenza ESCO",
+            options=skill_choices,
+            index=1 if len(skill_choices) > 1 else 0,
+            format_func=lambda cid: (
+                "Nuova competenza ESCO"
+                if cid == "new_skill"
+                else next(
+                    (f"{'[Validata] ' if s.validated_by_researcher else ''}{s.preferred_label_it} ({s.skill_id})" for s in skills if s.skill_id == cid),
+                    cid,
+                )
+            ),
+            key="tax_skill_selector",
+        )
+        existing: SkillDefinition | None = next((s for s in skills if s.skill_id == selected_choice), None)
+        k_sfx = selected_choice
+
+        ind_rows = [
+            {
+                "indicator_id": ind.indicator_id,
+                "label": ind.label,
+                "description": ind.description,
+                "cue_phrases_it": ", ".join(ind.cue_phrases_it),
+                "evidence_type": ind.evidence_type,
+            }
+            for ind in (existing.behavioral_indicators if existing else [])
+        ]
+
+        with st.container(border=True):
+            c1, c2 = st.columns(2)
+            with c1:
+                skill_id = st.text_input("Skill ID", value=existing.skill_id if existing else "", key=f"tax_id_{k_sfx}").strip()
+                preferred_label_it = st.text_input("Etichetta preferita (IT)", value=existing.preferred_label_it if existing else "", key=f"tax_it_{k_sfx}").strip()
+                preferred_label_en = st.text_input("Etichetta preferita (EN)", value=existing.preferred_label_en if existing else "", key=f"tax_en_{k_sfx}").strip()
+                esco_uri = st.text_input("URI ESCO", value=existing.esco_uri if existing else "http://data.europa.eu/esco/skill/", key=f"tax_uri_{k_sfx}").strip()
+            with c2:
+                psychological_construct = st.text_input("Costrutto psicologico", value=existing.psychological_construct if existing else "", key=f"tax_psych_{k_sfx}").strip()
+                validated = st.checkbox("Validata da psicologo del lavoro", value=existing.validated_by_researcher if existing else False, key=f"tax_val_{k_sfx}")
+                alt_labels_raw = st.text_input("Etichette alternative IT (virgola)", value=", ".join(existing.alternative_labels_it) if existing else "", key=f"tax_alt_{k_sfx}")
+                synonyms_raw = st.text_input("Sinonimi IT (virgola)", value=", ".join(existing.synonyms_it) if existing else "", key=f"tax_syn_{k_sfx}")
+
+            esco_desc_it = st.text_area("Descrizione ESCO (IT)", value=existing.esco_description_it if existing else "", height=75, key=f"tax_desc_{k_sfx}").strip()
+            custom_psych_def = st.text_area("Definizione psicologica operativa (IT)", value=existing.custom_psychological_definition_it if existing else "", height=80, key=f"tax_cdef_{k_sfx}").strip()
+
+            p_col1, p_col2 = st.columns(2)
+            with p_col1:
+                pos_examples_raw = st.text_area("Esempi positivi (uno per riga)", value="\n".join(existing.positive_examples_it) if existing else "", height=90, key=f"tax_pos_{k_sfx}")
+            with p_col2:
+                neg_examples_raw = st.text_area("Controesempi negativi (uno per riga)", value="\n".join(existing.negative_examples_it) if existing else "", height=90, key=f"tax_neg_{k_sfx}")
+
+            st.markdown("**Indicatori comportamentali** *(modificabili in tabella)*")
+            edited_inds_df = st.data_editor(
+                pd.DataFrame(
+                    ind_rows
+                    or [{"indicator_id": "ind_01", "label": "", "description": "", "cue_phrases_it": "", "evidence_type": "implicit"}]
+                ),
+                num_rows="dynamic",
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "evidence_type": st.column_config.SelectboxColumn("Tipo", options=["explicit", "implicit", "both"]),
+                },
+                key=f"tax_inds_editor_{k_sfx}",
+            )
+            researcher_notes = st.text_area("Note ricercatore", value=existing.researcher_notes if existing else "", height=65, key=f"tax_notes_{k_sfx}").strip()
+
+            if st.button("Salva competenza nella tassonomia ESCO", type="primary", key=f"tax_save_btn_{k_sfx}"):
+                if not skill_id or not preferred_label_it:
+                    st.error("Skill ID ed Etichetta preferita (IT) sono obbligatori.")
+                else:
+                    try:
+                        parsed_inds: list[BehavioralIndicator] = []
+                        for row in edited_inds_df.fillna("").to_dict(orient="records"):
+                            if not str(row.get("label", "")).strip():
+                                continue
+                            parsed_inds.append(
+                                BehavioralIndicator(
+                                    indicator_id=str(row.get("indicator_id", "ind")).strip() or "ind",
+                                    label=str(row["label"]).strip(),
+                                    description=str(row.get("description", "")).strip(),
+                                    cue_phrases_it=[x.strip() for x in str(row.get("cue_phrases_it", "")).split(",") if x.strip()],
+                                    evidence_type=str(row.get("evidence_type", "implicit")) if str(row.get("evidence_type")) in ("explicit", "implicit", "both") else "implicit",  # type: ignore[arg-type]
+                                )
+                            )
+                        updated_skill = SkillDefinition(
+                            skill_id=skill_id,
+                            esco_uri=esco_uri or f"http://data.europa.eu/esco/skill/{skill_id}",
+                            esco_version=existing.esco_version if existing else "v1.2.0",
+                            preferred_label_it=preferred_label_it,
+                            preferred_label_en=preferred_label_en or preferred_label_it,
+                            esco_description_it=esco_desc_it,
+                            alternative_labels_it=[x.strip() for x in alt_labels_raw.split(",") if x.strip()],
+                            synonyms_it=[x.strip() for x in synonyms_raw.split(",") if x.strip()],
+                            psychological_construct=psychological_construct or preferred_label_it,
+                            custom_psychological_definition_it=custom_psych_def,
+                            behavioral_indicators=parsed_inds,
+                            positive_examples_it=[ln.strip() for ln in pos_examples_raw.splitlines() if ln.strip()],
+                            negative_examples_it=[ln.strip() for ln in neg_examples_raw.splitlines() if ln.strip()],
+                            validated_by_researcher=validated,
+                            researcher_notes=researcher_notes,
+                            updated_at=datetime.now(timezone.utc).isoformat(),
+                        )
+                        _save_taxonomy_safe(_upsert_skill_safe(skills, updated_skill), taxonomy_path)
+                        st.cache_data.clear()
+                        st.session_state["_ann_flash_msg"] = f"Competenza {skill_id} salvata."
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Errore di validazione: {exc}")
+
+    # ------------------------------------------------------------------
+    # Tab 3: Export, Import & Inter-Rater Agreement (deduplicated pool!)
     # ------------------------------------------------------------------
     with tab_irr:
-        st.subheader("Export Templates, Import Annotator CSVs & Inter-Rater Agreement")
-
         ex1, ex2 = st.columns(2)
         with ex1:
-            template_bytes = _build_template_csv_bytes(passages, skills)
             st.download_button(
-                label="⬇️ Download Blank Annotation Template CSV",
-                data=template_bytes,
+                label="Scarica template vuoto CSV",
+                data=_build_template_csv_bytes(passages, skills),
                 file_name="human_gold_annotation_template.csv",
                 mime="text/csv",
+                width="stretch",
                 key="download_blank_template_btn",
             )
         with ex2:
@@ -587,94 +569,58 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                 else b"annotation_id,passage_id,resume_id,skill_id,label,evidence_explicitness,relevance_grade,label_source,annotator_id,rationale,created_at\n"
             )
             st.download_button(
-                label=f"⬇️ Download Human Gold CSV ({len(gold_annotations)} rows)",
+                label=f"Scarica human_gold CSV ({len(gold_annotations)} righe)",
                 data=gold_csv_bytes,
                 file_name="human_gold_annotations.csv",
                 mime="text/csv",
+                width="stretch",
                 key="download_human_gold_btn",
             )
 
-        st.markdown("#### Import External Annotator CSV(s)")
         uploaded_csvs = st.file_uploader(
-            "Upload one or more completed annotator CSV files to inspect or merge into `human_gold_annotations.csv`",
+            "Importa CSV compilati da annotatori umani",
             type=["csv"],
             accept_multiple_files=True,
             key="irr_csv_uploader",
         )
-
         imported_records: list[AnnotationRecord] = []
         if uploaded_csvs:
             for up in uploaded_csvs:
                 try:
-                    recs = _parse_uploaded_annotation_csv(up.getvalue())
-                    imported_records.extend(recs)
+                    imported_records.extend(_parse_uploaded_annotation_csv(up.getvalue()))
                 except Exception as exc:
-                    st.error(f"Failed to parse `{up.name}`: {exc}")
+                    st.error(f"Errore lettura {up.name}: {exc}")
+            if imported_records and st.button("Unisci in human_gold_annotations.csv", key="merge_imported_gold_btn"):
+                dedup = {(r.passage_id, r.skill_id, r.annotator_id): r for r in gold_annotations}
+                for r in imported_records:
+                    dedup[(r.passage_id, r.skill_id, r.annotator_id)] = r.model_copy(update={"label_source": "human_gold"})
+                _save_annotations_safe(list(dedup.values()), gold_path)
+                st.cache_data.clear()
+                st.session_state["_ann_flash_msg"] = f"Unite {len(dedup)} righe human_gold."
+                st.rerun()
 
-            if imported_records:
-                st.success(f"Parsed **{len(imported_records)}** valid human gold annotation row(s) from uploaded CSV(s).")
-                if st.button("Merge Imported Rows into `human_gold_annotations.csv`", key="merge_imported_gold_btn"):
-                    dedup: dict[tuple[str, str, str], AnnotationRecord] = {
-                        (r.passage_id, r.skill_id, r.annotator_id): r for r in gold_annotations
-                    }
-                    for r in imported_records:
-                        dedup[(r.passage_id, r.skill_id, r.annotator_id)] = r.model_copy(
-                            update={"label_source": "human_gold"}
-                        )
-                    _save_annotations_safe(list(dedup.values()), gold_path)
-                    st.cache_data.clear()
-                    st.success(f"Merged into `{gold_path}` ({len(dedup)} total human gold rows).")
+        st.markdown("### Affidabilità inter-rater")
+        dedup_pool = {(r.passage_id, r.skill_id, r.annotator_id): r for r in gold_annotations}
+        for r in imported_records:
+            dedup_pool[(r.passage_id, r.skill_id, r.annotator_id)] = r
+        pool_records = list(dedup_pool.values())
 
-        # Live Inter-Rater Agreement
-        st.markdown("#### Live Inter-Rater Reliability (Cohen's κ, Krippendorff's α & Percent Agreement)")
-        pool_records = [*gold_annotations, *imported_records]
         if not pool_records:
             st.info(
-                "No human gold annotations available yet. Annotate overlapping passage×skill pairs "
-                "with at least 2 distinct `annotator_id`s (or upload annotator CSVs above) to compute agreement."
+                "Nessuna annotazione umana gold registrata. Annota casi condivisi con almeno 2 ID annotatore distinti "
+                "(o importa i CSV) per calcolare Cohen's κ e Krippendorff's α."
             )
         else:
             irr = _compute_agreement_safe(pool_records)
-            r1, r2, r3, r4, r5 = st.columns(5)
+            r1, r2, r3, r4 = st.columns(4)
             n_ann = irr.get("n_annotators", irr.get("annotator_count", len({r.annotator_id for r in pool_records})))
-            n_shared = irr.get("n_doubly_annotated_items", irr.get("shared_item_count", 0))
             kappa_val = irr.get("cohens_kappa", irr.get("cohens_kappa_mean"))
             alpha_nom = irr.get("krippendorff_alpha_nominal", irr.get("krippendorffs_alpha"))
-            alpha_ord = irr.get("krippendorff_alpha_ordinal")
             pct_val = irr.get("percent_agreement", irr.get("percent_agreement_mean"))
-
-            r1.metric("Distinct Annotators", f"{n_ann} ({n_shared} shared)")
-            r2.metric("Cohen's κ", f"{kappa_val:.4f}" if isinstance(kappa_val, (int, float)) else "Need 2 raters")
-            r3.metric(
-                "Krippendorff's α (nom.)",
-                f"{alpha_nom:.4f}" if isinstance(alpha_nom, (int, float)) else "Need ≥2 raters",
-            )
-            r4.metric(
-                "Krippendorff's α (ord.)",
-                f"{alpha_ord:.4f}" if isinstance(alpha_ord, (int, float)) else "Need ≥2 raters",
-            )
-            r5.metric(
-                "Percent Agreement",
-                f"{pct_val:.1%}" if isinstance(pct_val, (int, float)) else "Need ≥2 raters",
-            )
-
-            fleiss_val = irr.get("fleiss_kappa")
-            if isinstance(fleiss_val, (int, float)):
-                st.caption(f"Multi-rater Fleiss' κ = **{fleiss_val:.4f}** across annotators: {', '.join(irr.get('annotators', []))}")
-            if irr.get("reason"):
-                st.info(str(irr["reason"]))
-
+            r1.metric("Annotatori", n_ann)
+            r2.metric("Cohen's κ", f"{kappa_val:.4f}" if isinstance(kappa_val, (int, float)) else "Servono ≥2")
+            r3.metric("Krippendorff's α", f"{alpha_nom:.4f}" if isinstance(alpha_nom, (int, float)) else "Servono ≥2")
+            r4.metric("Accordo %", f"{pct_val:.1%}" if isinstance(pct_val, (int, float)) else "Servono ≥2")
             pairwise = irr.get("pairwise") or irr.get("pairwise_kappa")
             if isinstance(pairwise, list) and pairwise:
                 st.dataframe(pd.DataFrame(pairwise), hide_index=True, width="stretch")
-            elif isinstance(pairwise, dict) and pairwise:
-                st.dataframe(
-                    pd.DataFrame([{"Pair": k, "Value": v} for k, v in pairwise.items()]),
-                    hide_index=True,
-                    width="stretch",
-                )
-            else:
-                st.caption(
-                    "Annotate the same `(passage_id, skill_id)` items using at least two different `annotator_id` values "
-                    "to unlock pairwise Cohen's κ and multi-rater Krippendorff's α."
-                )

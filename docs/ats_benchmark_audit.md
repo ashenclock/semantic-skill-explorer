@@ -41,3 +41,26 @@ To quantify *how much* keyword-only ATS search misses on realistic Italian behav
 | **`finetuned_v2_hardneg`** *(Semantic Skill Explorer, passage-level)* | Real Executed (Blind Panel) | — | — | — | — | **`0.6450`** *(F2 cal.; Macro-F1 `0.8220`, PR-AUC `0.7412`)* |
 
 > **Important disclaimer:** This proxy measures **only** the gap between keyword/SQL-LIKE/Boolean ATS search semantics and dense/MIL semantic retrieval. It does **not** claim to benchmark proprietary UI-only AI ranking features (Workday, Harly BYOK dashboard scoring, or Zoho Recruit UI AI).
+
+---
+
+## Commercial AI-Enabled ATS / HR-AI APIs & How to Benchmark Them Live
+
+To answer *"how can we test real AI-enabled ATS platforms?"*, the table below separates **opaque commercial SaaS ATS** from **dedicated HR-AI parsing/matching APIs** and **open-source self-hostable AI matchers** (all verified against official documentation as of 2026-12):
+
+| Platform / API | Type | AI Semantic Capability | Public Sandbox / Free Trial | How to Test Reproducibly (Synthetic CVs Only) |
+|---|---|---|---|---|
+| **Affinda** (`affinda/resume-parser`) | HR-AI Parsing & Matching API | Resume parsing + semantic skill normalization + match scoring | **Yes** — Web sandbox (no signup), 14-day hosted API trial, **self-hosted Docker trial license** | Upload synthetic Italian CVs (`ats/base.py`) to the hosted trial or Docker container; compare normalized skill output vs our ESCO v1.2.0 ground truth |
+| **Textkernel / Sovren** | Enterprise HR-AI Search & Match | Multilingual parsing (29+ languages) + semantic matching engine | **Demo/Trial via sales** (no instant self-serve API key) | Request a PoC sandbox key, then run synthetic CVs against Italian JDs (`job_description`) |
+| **TechWolf Skill Engine** | Enterprise Skill Intelligence | Ontology-backed skill inference across HR systems | **PoC via sales** (closed SaaS) | **Open-weight proxy already benchmarked head-to-head!** We evaluate `TechWolf/JobBERT-v3` and `TechWolf/ConTeXT-Skill-Extraction-base` directly on Colab T4 against our exact 25 held-out Italian CVs |
+| **Lightcast Open Skills** | Skill Taxonomy API | Standardized skill dictionary & normalization | Developer account / licensing tiers | Map extracted Italian skills to Lightcast IDs alongside EU ESCO v1.2.0 URIs |
+| **Greenhouse / Lever / Ashby / Manatal** | Commercial ATS SaaS | Mostly job-level UI AI / partner marketplace; clean REST CRUD + webhooks | Trial/partner sandbox required | Standard integration pattern: **Webhook (`New Application`) → Download PDF → External AI Scorer (Semantic Skill Explorer) → Scorecard API write-back** |
+| **Harly BYOK / Zoho Recruit** | Open-source BYOK / SaaS ATS | Advisory LLM dashboard scoring (Harly) / UI AI recommendations (Zoho) | Harly self-host / Zoho trial (`HARLY_*`, `ZOHO_RECRUIT_*`) | Use our existing adapters (`ats/harly.py`, `ats/zoho_recruit.py`) with synthetic CVs; UI-only AI scores cannot be audited at passage level via REST |
+| **`srbhr/Resume-Matcher`** | Open-source AI Matcher | Self-hosted resume-to-JD semantic scoring (embeddings / local LLM) | **Free & Open-Source** (MIT/Apache, self-host locally/Docker) | Run locally against synthetic Italian CV + JD pairs (job-level comparison, complementary to our passage-level task) |
+| **`VeriWorkly/ats-engine`** | Open-source ATS Simulator | Deterministic ATS rubric CLI + live job board connector (Greenhouse/Lever/Ashby) | **Free & Open-Source** | Test synthetic CVs for formatting/keyword ATS pass-rate diagnostics |
+
+### Why Open-Weight HR-NLP SOTA Benchmarking Is More Rigorous Than SaaS UI Spot-Checks
+
+1. **Passage-level evidence vs black-box job score:** Commercial SaaS ATS UIs output an opaque candidate↔job percentage without exposing calibrated passage-level behavioral evidence or letting us separate `explicit` vs `implicit` skill cues (`79.7%` of our blind panel positives are implicit!).
+2. **Reproducibility & zero PII leakage:** By benchmarking open-weight HR-domain SOTA models (**TechWolf `JobBERT-v3`**, **`ConTeXT-Skill-Extraction-base`**) and multilingual MTEB SOTA models (**`Qwen3-Embedding-0.6B`**, **`DeepMount00/Ita-Search`**, **`intfloat/multilingual-e5-large-instruct`**, **`Snowflake/snowflake-arctic-embed-l-v2.0`**, **`BAAI/bge-m3`**) on the exact same 25 held-out Italian CVs, every metric carries **1,000-resample grouped bootstrap 95% CIs** and zero vendor lock-in.
+3. **Never fabricate live API scores:** Any commercial trial test (Affinda, Textkernel, Harly, Frappe HR, Zoho Recruit) must be executed with **explicit credentials via `.env`** and **synthetic CVs only** (`pytest -m live_api`).

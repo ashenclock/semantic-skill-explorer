@@ -61,27 +61,28 @@ NODE_LAYER_MAP: dict[str, int] = {
 
 EMBEDDING_MODELS_BY_TRACK: dict[str, list[str]] = {
     "university": ["tfidf_cosine", "word2vec_cbow", "word2vec_skipgram"],
-    "research": ["italian_biencoder", "multilingual_biencoder", "mlx_embedding"],
+    "research": ["best_small_sota", "italian_biencoder", "multilingual_biencoder", "mlx_embedding"],
 }
 
 RETRIEVAL_METHODS_BY_FAMILY: dict[str, list[str]] = {
     "lexical": ["exact_keyword", "tfidf_cosine", "bm25"],
-    "semantic": ["italian_biencoder", "multilingual_biencoder", "mlx_embedding"],
+    "semantic": ["best_small_sota", "italian_biencoder", "multilingual_biencoder", "mlx_embedding"],
     "hybrid": ["hybrid_rrf", "hybrid_rrf_rerank"],
 }
 
 MODEL_DISPLAY_LABELS: dict[str, str] = {
-    "exact_keyword": "Exact Keyword / Lexicon [University]",
-    "tfidf_cosine": "TF-IDF Cosine [University]",
-    "word2vec_cbow": "Word2Vec CBOW [University]",
-    "word2vec_skipgram": "Word2Vec Skip-gram [University]",
-    "bm25": "BM25 Okapi [Research]",
-    "italian_biencoder": "Italian Bi-Encoder (SBERT-IT) [Research]",
-    "multilingual_biencoder": "Multilingual Bi-Encoder (MiniLM) [Research]",
-    "finetuned_italian_biencoder": "Fine-Tuned Italian Bi-Encoder [Research]",
-    "hybrid_rrf": "Hybrid RRF (BM25 + Dense) [Research]",
-    "hybrid_rrf_rerank": "Hybrid RRF + Cross-Encoder Rerank [Research]",
-    "mlx_embedding": "Apple Silicon MLX Embedding [Research]",
+    "best_small_sota": "Best Small SOTA (Fine-Tuned, Colab Cache)",
+    "exact_keyword": "Exact Keyword (Baseline Lessicale)",
+    "tfidf_cosine": "TF-IDF Cosine (Baseline Lessicale)",
+    "word2vec_cbow": "Word2Vec CBOW (Corso LC)",
+    "word2vec_skipgram": "Word2Vec Skip-gram (Corso LC)",
+    "bm25": "BM25 Okapi (Retrieval Lessicale)",
+    "italian_biencoder": "SBERT-IT Pretrained (Dense IT)",
+    "multilingual_biencoder": "MiniLM Multilingual (Dense)",
+    "finetuned_italian_biencoder": "Fine-Tuned IT BERT (110M)",
+    "hybrid_rrf": "Hybrid RRF (BM25 + Dense)",
+    "hybrid_rrf_rerank": "Hybrid RRF + Cross-Encoder Rerank",
+    "mlx_embedding": "MLX E5-Small (Apple Silicon)",
 }
 
 
@@ -987,6 +988,14 @@ def load_processed_data(
             "Use the Annotation Studio to create independent human gold labels."
         )
 
+    priority_queue_path = annotations_dir / "human_priority_review_queue.csv"
+    priority_review_queue: list[dict[str, Any]] = []
+    if priority_queue_path.exists():
+        try:
+            priority_review_queue = pd.read_csv(priority_queue_path).fillna("").to_dict(orient="records")
+        except Exception:
+            priority_review_queue = []
+
     return {
         "config": cfg,
         "resumes": resumes,
@@ -997,6 +1006,7 @@ def load_processed_data(
         "skills": skills,
         "human_gold_annotations": human_gold,
         "silver_annotations": silver_weak,
+        "priority_review_queue": priority_review_queue,
         "availability": availability,
         "missing_notices": missing_notices,
         "paths": {
@@ -1005,6 +1015,7 @@ def load_processed_data(
             "taxonomy_path": taxonomy_path,
             "gold_annotations_path": gold_path,
             "silver_annotations_path": silver_path,
+            "priority_queue_path": priority_queue_path,
         },
     }
 
@@ -1102,6 +1113,9 @@ def load_experiment_artifacts(
     calibration_report: dict[str, Any] = {}
     panel_agreement_report: dict[str, Any] = {}
     blind_panel_benchmark: dict[str, Any] = {}
+    sota_head_to_head: dict[str, Any] = {}
+    sota_training_summaries: dict[str, Any] = {}
+    best_small_sota_manifest: dict[str, Any] = {}
     gated_attention_mil: dict[str, Any] = {}
     gated_ensemble_blind: dict[str, Any] = {}
     zero_shot_nli: dict[str, Any] = {}
@@ -1110,6 +1124,7 @@ def load_experiment_artifacts(
     ats_lexical_gap: dict[str, Any] = {}
     qa_outputs: list[QAResult] = []
     evidence_predictions: list[EvidenceScore] = []
+    sota_evidence_predictions: list[EvidenceScore] = []
     tables: dict[str, pd.DataFrame] = {}
     discovered_files: list[str] = []
 
@@ -1173,6 +1188,15 @@ def load_experiment_artifacts(
 
             if stem_lower == "blind_panel_benchmark" and isinstance(payload, dict):
                 blind_panel_benchmark = payload
+
+            if stem_lower == "sota_head_to_head_benchmark" and isinstance(payload, dict):
+                sota_head_to_head = payload
+
+            if stem_lower == "sota_training_summaries" and isinstance(payload, dict):
+                sota_training_summaries = payload
+
+            if stem_lower == "best_small_sota_manifest" and isinstance(payload, dict):
+                best_small_sota_manifest = payload
 
             if stem_lower == "gated_attention_mil_results" and isinstance(payload, dict):
                 gated_attention_mil = payload
@@ -1279,7 +1303,11 @@ def load_experiment_artifacts(
                     payload if isinstance(payload, list) else payload.get("predictions") or []
                 )
                 if isinstance(pred_candidates, list):
-                    evidence_predictions.extend(_parse_model_list(pred_candidates, EvidenceScore))
+                    parsed_preds = _parse_model_list(pred_candidates, EvidenceScore)
+                    if stem_lower == "best_small_sota_graph_predictions":
+                        sota_evidence_predictions = parsed_preds
+                    else:
+                        evidence_predictions.extend(parsed_preds)
 
     experiment_records = list(experiment_by_id.values())
     ablation_rows: list[dict[str, Any]] = [
@@ -1321,6 +1349,9 @@ def load_experiment_artifacts(
         "calibration_report": calibration_report,
         "panel_agreement_report": panel_agreement_report,
         "blind_panel_benchmark": blind_panel_benchmark,
+        "sota_head_to_head": sota_head_to_head,
+        "sota_training_summaries": sota_training_summaries,
+        "best_small_sota_manifest": best_small_sota_manifest,
         "gated_attention_mil": gated_attention_mil,
         "gated_ensemble_blind": gated_ensemble_blind,
         "zero_shot_nli": zero_shot_nli,
@@ -1330,11 +1361,40 @@ def load_experiment_artifacts(
         "training_runs": list(training_by_id.values()),
         "ats_reports": list(ats_by_name.values()),
         "qa_outputs": qa_outputs,
-        "evidence_predictions": evidence_predictions,
+        "evidence_predictions": sota_evidence_predictions or evidence_predictions,
         "tables": tables,
         "discovered_files": discovered_files,
         "missing_notices": missing_notices,
     }
+
+
+def has_disk_embedding_cache(model_name: str, config: dict[str, Any] | None = None) -> bool:
+    """Return True if a precomputed `.npz` corpus cache for `model_name` exists locally."""
+    cfg = config if config is not None else load_config()
+    cache_dir = resolve_path(cfg.get("cache", {}).get("dir", "data/cache"))
+    emb_dir = cache_dir / "embeddings"
+    if not emb_dir.exists():
+        return False
+    return any(emb_dir.glob(f"{model_name}__*.npz"))
+
+
+def pick_default_cached_model(
+    config: dict[str, Any] | None = None,
+    priority: tuple[str, ...] = (
+        "best_small_sota",
+        "italian_biencoder",
+        "mlx_embedding",
+        "multilingual_biencoder",
+        "tfidf_cosine",
+    ),
+) -> str:
+    """Select the strongest locally disk-cached dense model (zero local corpus inference)."""
+    for candidate in priority:
+        if candidate in ("tfidf_cosine", "bm25", "exact_keyword"):
+            return candidate
+        if has_disk_embedding_cache(candidate, config):
+            return candidate
+    return "tfidf_cosine"
 
 
 # ---------------------------------------------------------------------------

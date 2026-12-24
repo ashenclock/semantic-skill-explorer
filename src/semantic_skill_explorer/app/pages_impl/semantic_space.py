@@ -15,7 +15,9 @@ from semantic_skill_explorer.app.state import (
     EmbeddingSpaceProjector,
     compute_corpus_and_query_embeddings,
     parse_uploaded_resume,
+    pick_default_cached_model,
 )
+from semantic_skill_explorer.app.ui_kit import apply_plotly_theme, render_page_header
 from semantic_skill_explorer.schemas import PassageRecord, SkillDefinition, SplitManifest
 
 PRESET_QUERIES_IT: list[str] = [
@@ -25,6 +27,20 @@ PRESET_QUERIES_IT: list[str] = [
     "Comunicazione con clienti, negoziazione e orientamento ai risultati",
     "Problem solving analitico e miglioramento continuo dei processi",
 ]
+
+SHORT_PRESET_MAP: dict[str, str] = {
+    "Leadership & Conflitti": PRESET_QUERIES_IT[0],
+    "Backend & Cloud": PRESET_QUERIES_IT[1],
+    "Budget & Finanza": PRESET_QUERIES_IT[2],
+    "Clienti & Negoziazione": PRESET_QUERIES_IT[3],
+    "Problem Solving": PRESET_QUERIES_IT[4],
+}
+
+
+def _sync_space_query_from_pill() -> None:
+    chosen = st.session_state.get("space_preset_pills")
+    if chosen and chosen in SHORT_PRESET_MAP:
+        st.session_state["space_custom_query"] = SHORT_PRESET_MAP[chosen]
 
 
 @st.cache_resource(show_spinner=False)
@@ -36,8 +52,7 @@ def _cached_corpus_embeddings(
     _skills: list[SkillDefinition],
     _config: dict[str, Any],
 ) -> tuple[np.ndarray, np.ndarray, Any, str]:
-    """Cache corpus + ESCO skill embeddings per model and passage subset."""
-    del passage_ids_key, skill_ids_key  # Used purely as stable cache keys
+    del passage_ids_key, skill_ids_key
     skill_texts = [s.query_text("full_indicators") for s in _skills]
     return compute_corpus_and_query_embeddings(
         model_name=model_name,
@@ -54,7 +69,6 @@ def _encode_additional_texts(
     texts: list[str],
     config: dict[str, Any],
 ) -> np.ndarray:
-    """Encode new uploaded résumé passages or queries using the already-fitted retriever."""
     if not texts:
         return np.empty((0, 0), dtype=np.float64)
 
@@ -96,7 +110,6 @@ def _build_scatter_figure(
     query_coord: np.ndarray | None,
     query_text: str,
 ) -> go.Figure:
-    """Create interactive 2D or 3D Plotly scatter plot uniting passages, skills, uploads, and query."""
     fig = go.Figure()
     is_3d = n_components == 3
     trace_cls = go.Scatter3d if is_3d else go.Scatter
@@ -106,10 +119,9 @@ def _build_scatter_figure(
             return {"x": coords[:, 0], "y": coords[:, 1], "z": coords[:, 2]}
         return {"x": coords[:, 0], "y": coords[:, 1]}
 
-    # 1. Corpus résumé passages split by dev vs held-out test
     for split_name, color, opacity in [
-        ("Dev Résumé Passages", "#2563EB", 0.58),
-        ("Held-Out Test Passages", "#0EA5E9", 0.72),
+        ("Dev Passages", "#4F46E5", 0.56),
+        ("Held-Out Test Passages", "#0EA5E9", 0.76),
     ]:
         idxs = [
             i
@@ -126,8 +138,8 @@ def _build_scatter_figure(
         hover_texts = [
             (
                 f"<b>{corpus_passages[i].passage_id}</b> (CV {corpus_passages[i].resume_id})<br>"
-                f"Section: {corpus_passages[i].section} | Split: {split_lookup.get(corpus_passages[i].resume_id, 'dev')}<br>"
-                f"{corpus_passages[i].text[:180].replace(chr(10), ' ')}…"
+                f"Sezione: {corpus_passages[i].section} · Split: {split_lookup.get(corpus_passages[i].resume_id, 'dev')}<br>"
+                f"{corpus_passages[i].text[:170].replace(chr(10), ' ')}…"
             )
             for i in idxs
         ]
@@ -136,25 +148,18 @@ def _build_scatter_figure(
                 **_axis_kwargs(sub_coords),
                 mode="markers",
                 name=split_name,
-                marker=dict(
-                    size=5 if is_3d else 7,
-                    color=color,
-                    opacity=opacity,
-                    symbol="circle",
-                ),
+                marker=dict(size=5 if is_3d else 7, color=color, opacity=opacity, symbol="circle"),
                 text=hover_texts,
                 hovertemplate="%{text}<extra></extra>",
             )
         )
 
-    # 2. ESCO Italian Skills
     if len(skills) > 0 and skill_coords.shape[0] == len(skills):
         skill_hover = [
             (
                 f"<b>ESCO Skill: {s.preferred_label_it}</b> ({s.preferred_label_en})<br>"
-                f"Construct: {s.psychological_construct}<br>"
-                f"URI: {s.esco_uri}<br>"
-                f"{s.esco_description_it[:170]}"
+                f"Costrutto: {s.psychological_construct}<br>"
+                f"{s.esco_description_it[:160]}"
             )
             for s in skills
         ]
@@ -162,7 +167,7 @@ def _build_scatter_figure(
             trace_cls(
                 **_axis_kwargs(skill_coords),
                 mode="markers+text",
-                name="ESCO Italian Skills",
+                name="ESCO Skills",
                 text=[s.preferred_label_it for s in skills],
                 textposition="top center",
                 textfont=dict(size=10, color="#047857"),
@@ -177,13 +182,12 @@ def _build_scatter_figure(
             )
         )
 
-    # 3. Uploaded PDF/TXT Résumé Passages projected into existing space
     if len(uploaded_passages) > 0 and uploaded_coords.shape[0] == len(uploaded_passages):
         up_hover = [
             (
-                f"<b>Uploaded CV: {p.passage_id}</b><br>"
-                f"Section: {p.section}<br>"
-                f"{p.text[:180].replace(chr(10), ' ')}…"
+                f"<b>CV caricato: {p.passage_id}</b><br>"
+                f"Sezione: {p.section}<br>"
+                f"{p.text[:170].replace(chr(10), ' ')}…"
             )
             for p in uploaded_passages
         ]
@@ -191,10 +195,10 @@ def _build_scatter_figure(
             trace_cls(
                 **_axis_kwargs(uploaded_coords),
                 mode="markers+text",
-                name="Uploaded Résumé Passages",
+                name="CV caricato",
                 text=[f"Upload #{p.passage_index}" for p in uploaded_passages],
                 textposition="bottom center",
-                textfont=dict(size=10, color="#9333EA"),
+                textfont=dict(size=10, color="#7C3AED"),
                 marker=dict(
                     size=10 if is_3d else 14,
                     color="#A855F7",
@@ -206,13 +210,12 @@ def _build_scatter_figure(
             )
         )
 
-    # 4. Natural-Language Query Vector
     if query_coord is not None and query_coord.shape[0] == 1:
         fig.add_trace(
             trace_cls(
                 **_axis_kwargs(query_coord),
                 mode="markers+text",
-                name="User Query",
+                name="Query",
                 text=["Query"],
                 textposition="top center",
                 textfont=dict(size=11, color="#DC2626"),
@@ -222,7 +225,7 @@ def _build_scatter_figure(
                     symbol="cross" if is_3d else "x",
                     line=dict(width=2, color="#7F1D1D"),
                 ),
-                hovertemplate=f"<b>Natural-Language Query</b><br>{query_text}<extra></extra>",
+                hovertemplate=f"<b>Query in linguaggio naturale</b><br>{query_text}<extra></extra>",
             )
         )
 
@@ -234,70 +237,41 @@ def _build_scatter_figure(
                 yaxis_title=f"{axis_prefix} 2",
                 zaxis_title=f"{axis_prefix} 3",
             ),
-            height=640,
-            margin=dict(l=10, r=10, t=80, b=15),
-            legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0.0),
-            title=dict(text=f"Semantic Embedding Space ({axis_prefix} 3D)", y=0.98),
+            margin=dict(l=12, r=12, t=72, b=16),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.0),
         )
-    else:
-        fig.update_layout(
-            xaxis_title=f"{axis_prefix} 1",
-            yaxis_title=f"{axis_prefix} 2",
-            height=600,
-            margin=dict(l=10, r=10, t=85, b=25),
-            legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0.0),
-            title=dict(text=f"Semantic Embedding Space ({axis_prefix} 2D)", y=0.98),
-            hovermode="closest",
-        )
-    return fig
+        return apply_plotly_theme(fig, height=520)
+
+    fig.update_layout(
+        xaxis_title=f"{axis_prefix} 1",
+        yaxis_title=f"{axis_prefix} 2",
+        margin=dict(l=16, r=20, t=72, b=36),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.0),
+        hovermode="closest",
+    )
+    return apply_plotly_theme(fig, height=470)
 
 
 def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
-    """Render the Semantic Space Explorer page."""
+    """Render the polished Semantic Space Explorer page."""
     del artifacts
-    st.header("Semantic Space Explorer")
-    st.caption(
-        "Interactive 2D/3D PCA & UMAP projection of Italian résumé passages, ESCO skills, uploaded CVs, "
-        "and natural-language queries. Nearest-neighbor similarities are ALWAYS computed in the original "
-        "high-dimensional embedding space."
-    )
-
     passages: list[PassageRecord] = data.get("passages", [])
     skills: list[SkillDefinition] = data.get("skills", [])
     split_manifest: SplitManifest | None = data.get("split_manifest")
     config: dict[str, Any] = data.get("config", {})
 
+    render_page_header(
+        "Semantic Space Explorer",
+        "Proiezione 2D/3D interattiva dei passaggi di CV italiani, competenze ESCO, "
+        "query e nuovi CV caricati (PDF/TXT). I vicini più prossimi sono calcolati nello spazio vettoriale originale.",
+        badges=[
+            ("Proiezione Out-of-Sample", "indigo"),
+            ("Cosine Similarity Originale", "green"),
+        ],
+    )
+
     if not passages:
-        st.warning(
-            "No processed résumé passages found in `data/processed/passages.json`. "
-            "Run `make data` (`scripts/prepare_dataset.py`) to build the Italian JobResQA corpus."
-        )
-        # Still allow uploading a single PDF/TXT to inspect parsing even without corpus
-        uploaded_standalone = st.file_uploader(
-            "Test PDF / TXT Résumé Parsing",
-            type=["pdf", "txt"],
-            key="standalone_resume_upload",
-        )
-        if uploaded_standalone is not None:
-            try:
-                parsed = parse_uploaded_resume(uploaded_standalone.name, uploaded_standalone.getvalue())
-                st.success(f"Parsed {len(parsed)} passages from `{uploaded_standalone.name}` (source='uploaded').")
-                st.dataframe(
-                    pd.DataFrame(
-                        [
-                            {
-                                "passage_id": p.passage_id,
-                                "section": p.section,
-                                "words": p.word_count,
-                                "text": p.text[:220],
-                            }
-                            for p in parsed
-                        ]
-                    ),
-                    hide_index=True,
-                )
-            except ValueError as exc:
-                st.error(str(exc))
+        st.warning("Nessun passaggio elaborato trovato. Esegui `make data` per preparare il corpus.")
         return
 
     split_lookup: dict[str, str] = {}
@@ -307,23 +281,25 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         for rid in split_manifest.dev_resume_ids:
             split_lookup[rid] = "dev"
 
-    # Top control bar
     all_models = [
         *EMBEDDING_MODELS_BY_TRACK["university"],
         *EMBEDDING_MODELS_BY_TRACK["research"],
     ]
-    c1, c2, c3, c4 = st.columns([2.2, 1.1, 1.0, 1.3])
+    default_model = pick_default_cached_model(config)
+    default_idx = all_models.index(default_model) if default_model in all_models else 0
+
+    c1, c2, c3, c4 = st.columns([2.2, 0.95, 0.9, 1.15])
     with c1:
         selected_model = st.selectbox(
-            "Embedding Model (University vs Research)",
+            "Modello di embedding",
             options=all_models,
-            index=0,
+            index=default_idx,
             format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, m),
             key="space_model_select",
         )
     with c2:
         proj_method = st.radio(
-            "Projection",
+            "Proiezione",
             options=["pca", "umap"],
             format_func=lambda x: x.upper(),
             horizontal=True,
@@ -331,7 +307,7 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         )
     with c3:
         n_dims = st.radio(
-            "Dimensions",
+            "Dimensioni",
             options=[2, 3],
             format_func=lambda d: f"{d}D",
             horizontal=True,
@@ -339,61 +315,61 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         )
     with c4:
         split_filter = st.selectbox(
-            "Corpus Split",
-            options=["All Passages", "Dev Split Only", "Held-Out Test Only"],
+            "Split corpus",
+            options=["All Passages", "Dev Only", "Held-Out Test"],
             index=0,
             key="space_split_filter",
         )
 
-    if split_filter == "Dev Split Only":
+    # Full-width quick-query pills so all 5 render cleanly without clipping
+    st.pills(
+        "Query rapide in italiano",
+        options=list(SHORT_PRESET_MAP.keys()),
+        selection_mode="single",
+        key="space_preset_pills",
+        on_change=_sync_space_query_from_pill,
+    )
+
+    q_col, up_col = st.columns([1.45, 1.0])
+    with q_col:
+        st.session_state.setdefault("space_custom_query", "")
+        user_query = st.text_input(
+            "Proietta una query in italiano",
+            placeholder="es. Gestione conflitti e leadership di team interfunzionali",
+            key="space_custom_query",
+        ).strip()
+
+    with up_col:
+        uploaded_file = st.file_uploader(
+            "Carica un CV (PDF o TXT)",
+            type=["pdf", "txt"],
+            key="space_resume_uploader",
+            help="Testo estratto localmente e proiettato nello spazio già adattato senza ri-addestrare la mappa.",
+        )
+
+    if split_filter == "Dev Only":
         filtered_passages = [p for p in passages if split_lookup.get(p.resume_id, "dev") != "test"]
-    elif split_filter == "Held-Out Test Only":
+    elif split_filter == "Held-Out Test":
         filtered_passages = [p for p in passages if split_lookup.get(p.resume_id, "dev") == "test"]
     else:
         filtered_passages = list(passages)
 
     if len(filtered_passages) < 2:
-        st.info("Selected split has fewer than 2 passages; showing full corpus instead.")
         filtered_passages = list(passages)
 
     max_points = len(filtered_passages)
     default_points = min(250, max_points)
-    if max_points > 25:
+    current_points = min(int(st.session_state.get("space_max_passages", default_points)), max_points)
+    with st.expander(f"Impostazioni visualizzazione ({current_points:,} / {max_points:,} passaggi)", expanded=False):
         n_display = st.slider(
-            "Corpus passages to index & project",
+            "Passaggi del corpus da proiettare",
             min_value=min(20, max_points),
             max_value=max_points,
-            value=default_points,
+            value=current_points,
             step=10,
             key="space_max_passages",
         )
-        active_passages = filtered_passages[:n_display]
-    else:
-        active_passages = filtered_passages
-
-    # Interactive query & PDF/TXT résumé upload controls
-    left_ctrl, right_ctrl = st.columns([1.4, 1.2])
-    with left_ctrl:
-        preset_choice = st.selectbox(
-            "Preset Italian HR Query (optional)",
-            options=["— Custom query —", *PRESET_QUERIES_IT],
-            key="space_preset_query",
-        )
-        default_q = "" if preset_choice == "— Custom query —" else preset_choice
-        user_query = st.text_input(
-            "Natural-language Italian query to project onto the semantic space",
-            value=default_q,
-            placeholder="es. Gestione conflitti e leadership di team interfunzionali",
-            key="space_custom_query",
-        ).strip()
-
-    with right_ctrl:
-        uploaded_file = st.file_uploader(
-            "Upload New Italian Résumé (.pdf or .txt) — Projected into Existing Space",
-            type=["pdf", "txt"],
-            key="space_resume_uploader",
-            help="Parsed locally with PyMuPDF (.pdf) or UTF-8 (.txt), embedded with the selected model, and projected via projector.transform().",
-        )
+    active_passages = filtered_passages[:n_display]
 
     uploaded_passages: list[PassageRecord] = []
     if uploaded_file is not None:
@@ -403,14 +379,12 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                 content=uploaded_file.getvalue(),
             )
             st.success(
-                f"Uploaded `{uploaded_file.name}` parsed into **{len(uploaded_passages)}** passage(s) "
-                "and projected onto the already-fitted embedding space."
+                f"Caricato {uploaded_file.name}: {len(uploaded_passages)} passaggi proiettati nello spazio esistente."
             )
         except ValueError as exc:
-            st.error(f"Resume upload error: {exc}")
+            st.error(f"Errore nel caricamento del CV: {exc}")
 
-    # Compute embeddings
-    with st.spinner(f"Computing embeddings with `{selected_model}`…"):
+    with st.spinner(f"Caricamento embedding per {MODEL_DISPLAY_LABELS.get(selected_model, selected_model)}…"):
         corpus_vecs, skill_vecs, retriever, model_status = _cached_corpus_embeddings(
             model_name=selected_model,
             passage_ids_key=tuple(p.passage_id for p in active_passages),
@@ -420,28 +394,21 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
             _config=config,
         )
 
-    if (
-        "unavailable" in model_status.lower()
-        or "fell back" in model_status.lower()
-        or "warning" in model_status.lower()
-    ):
+    if any(k in model_status.lower() for k in ("unavailable", "fell back", "warning")):
         st.info(model_status)
 
-    # Fit projector strictly on corpus (+ ESCO skill) vectors, then .transform() new uploads & query!
     projector = EmbeddingSpaceProjector()
     fit_matrix = (
         np.vstack([corpus_vecs, skill_vecs])
         if skill_vecs.size > 0 and skill_vecs.shape[1] == corpus_vecs.shape[1]
         else corpus_vecs
     )
-    with st.spinner(f"Fitting {proj_method.upper()} ({n_dims}D) projection…"):
-        all_fit_coords = projector.fit_transform(
-            fit_matrix,
-            method=proj_method,
-            n_components=n_dims,
-            random_state=42,
-        )
-
+    all_fit_coords = projector.fit_transform(
+        fit_matrix,
+        method=proj_method,
+        n_components=n_dims,
+        random_state=42,
+    )
     corpus_coords = all_fit_coords[: len(active_passages)]
     skill_coords = (
         all_fit_coords[len(active_passages) :]
@@ -452,7 +419,6 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
     if projector.fallback_reason:
         st.warning(projector.fallback_reason)
 
-    # Out-of-sample projection via projector.transform() for uploaded passages & query
     uploaded_vecs = np.empty((0, corpus_vecs.shape[1]), dtype=np.float64)
     uploaded_coords = np.empty((0, n_dims), dtype=np.float64)
     if uploaded_passages:
@@ -480,7 +446,6 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
             query_vec = q_mat[0]
             query_coord = projector.transform(q_mat)
 
-    # Plot
     fig = _build_scatter_figure(
         n_components=n_dims,
         method_label=projector.method,
@@ -494,57 +459,51 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         query_coord=query_coord,
         query_text=user_query,
     )
-    st.plotly_chart(fig, width="stretch")
+    with st.container(border=True):
+        st.markdown(f"##### Spazio di Embedding ({projector.method.upper()} {n_dims}D · {MODEL_DISPLAY_LABELS.get(selected_model, selected_model)})")
+        st.plotly_chart(fig, width="stretch")
+        if projector.method == "pca" and projector.explained_variance_ratio_ is not None:
+            total_var = float(np.sum(projector.explained_variance_ratio_)) * 100.0
+            st.caption(
+                f"PCA spiega il **{total_var:.1f}%** della varianza ({corpus_vecs.shape[1]} dimensioni originali). "
+                "I vicini sottostanti usano la cosine similarity esatta nello spazio originale."
+            )
+        else:
+            st.caption(
+                f"UMAP {n_dims}D da vettori a {corpus_vecs.shape[1]} dimensioni. "
+                "I vicini sottostanti usano la cosine similarity esatta nello spazio originale."
+            )
 
-    # Variance caption for PCA
-    if projector.method == "pca" and projector.explained_variance_ratio_ is not None:
-        total_var = float(np.sum(projector.explained_variance_ratio_)) * 100.0
-        st.caption(
-            f"PCA explains **{total_var:.1f}%** of variance across {n_dims}D ({corpus_vecs.shape[1]}-dim original space). "
-            "Visual distances in 2D/3D are distorted by dimensionality reduction — inspect true neighbors below."
-        )
-    else:
-        st.caption(
-            f"UMAP non-linear {n_dims}D layout from {corpus_vecs.shape[1]}-dim vectors. "
-            "Neighbor similarities below are computed strictly in the original vector space."
-        )
-
-    # Original-Space Neighbor Inspector
-    st.subheader("Original-Space Nearest Neighbor Inspector")
-    st.caption(
-        "Cosine similarities are calculated directly in the original "
-        f"**{corpus_vecs.shape[1]}-dimensional** embedding space (NOT 2D/3D projected coordinates)."
-    )
-
+    st.subheader("Passaggi più simili (spazio vettoriale originale)")
     target_options: list[tuple[str, np.ndarray, str]] = []
     if query_vec is not None:
-        target_options.append((f"User Query: {user_query[:70]}", query_vec, user_query))
+        target_options.append((f"Query: {user_query[:70]}", query_vec, user_query))
     for idx, up in enumerate(uploaded_passages):
         if idx < uploaded_vecs.shape[0]:
             target_options.append(
-                (f"Uploaded Passage: {up.passage_id} [{up.section}]", uploaded_vecs[idx], up.text)
+                (f"CV caricato: {up.passage_id} [{up.section}]", uploaded_vecs[idx], up.text)
             )
     for idx, sk in enumerate(skills):
         if idx < skill_vecs.shape[0]:
             target_options.append(
-                (f"ESCO Skill: {sk.preferred_label_it}", skill_vecs[idx], sk.esco_description_it)
+                (f"Competenza ESCO: {sk.preferred_label_it}", skill_vecs[idx], sk.esco_description_it)
             )
     for idx, cp in enumerate(active_passages[:30]):
         target_options.append(
-            (f"Corpus Passage: {cp.passage_id} (CV {cp.resume_id})", corpus_vecs[idx], cp.text)
+            (f"Passaggio: {cp.passage_id} (CV {cp.resume_id})", corpus_vecs[idx], cp.text)
         )
 
     if target_options:
-        n_col1, n_col2 = st.columns([3, 1])
+        n_col1, n_col2 = st.columns([3.0, 1.0])
         with n_col1:
             selected_idx = st.selectbox(
-                "Inspect neighbors of",
+                "Ispeziona i vicini di (primi 30 passaggi del corpus + query/upload/ESCO)",
                 options=list(range(len(target_options))),
                 format_func=lambda i: target_options[i][0],
                 key="space_neighbor_target",
             )
         with n_col2:
-            top_k = st.slider("Top-K Neighbors", min_value=3, max_value=15, value=8, key="space_top_k")
+            top_k = st.slider("Top-K", min_value=3, max_value=15, value=8, key="space_top_k")
 
         label, target_vec, target_desc = target_options[selected_idx]
         neighbors = EmbeddingSpaceProjector.find_original_space_neighbors(
@@ -553,7 +512,7 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
             top_k=top_k,
         )
 
-        with st.expander(f"Selected Target Text — {label}", expanded=False):
+        with st.expander(f"Testo selezionato — {label}", expanded=False):
             st.write(target_desc)
 
         rows = []
@@ -562,12 +521,23 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
             rows.append(
                 {
                     "Rank": rank_i,
-                    "Original-Space Cosine": round(cos_sim, 4),
-                    "Passage ID": p.passage_id,
-                    "Resume ID": p.resume_id,
+                    "Cosine": float(np.clip(cos_sim, 0.0, 1.0)),
+                    "CV": p.resume_id,
                     "Split": split_lookup.get(p.resume_id, "dev"),
-                    "Section": p.section,
-                    "Italian Passage Text": p.text,
+                    "Sezione": p.section,
+                    "Testo del passaggio": p.text,
                 }
             )
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.dataframe(
+            pd.DataFrame(rows),
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Cosine": st.column_config.ProgressColumn(
+                    "Cosine Similarity",
+                    format="%.4f",
+                    min_value=0.0,
+                    max_value=1.0,
+                ),
+            },
+        )

@@ -1,4 +1,4 @@
-"""Playwright end-to-end tests for the 5-page Streamlit Semantic Skill Explorer application."""
+"""Playwright end-to-end tests for the 6-page Streamlit Semantic Skill Explorer application."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ APP_PATH = REPO_ROOT / "src" / "semantic_skill_explorer" / "app" / "streamlit_ap
 SYSTEM_CHROME_PATH = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 ALL_PAGES = [
+    ("Overview", "Semantic Skill Explorer"),
     ("Semantic Space Explorer", "Semantic Space Explorer"),
     ("Skill Evidence Graph", "Skill Evidence Knowledge Graph"),
     ("Search & Question Answering", "Search & Grounded Question Answering"),
@@ -56,13 +57,18 @@ def _wait_idle(page: Page, timeout_ms: int = 30000) -> None:
         page.wait_for_selector('[data-testid="stStatusWidget"]', state="hidden", timeout=timeout_ms)
     except Exception:
         pass
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(900)
 
 
 def _assert_zero_exceptions(page: Page, context_name: str) -> None:
     exc_locator = page.locator('[data-testid="stException"]')
     if exc_locator.count() > 0:
         pytest.fail(f"Streamlit exception on {context_name}:\n{exc_locator.first.inner_text()}")
+    html_blocks = page.locator('[data-testid="stHtml"]')
+    for i in range(html_blocks.count()):
+        txt = html_blocks.nth(i).inner_text()
+        if "`" in txt:
+            pytest.fail(f"Literal backtick leaked in st.html on {context_name}: {txt[:120]}")
 
 
 @pytest.fixture(scope="module")
@@ -102,10 +108,9 @@ def streamlit_base_url() -> Iterator[str]:
 
 
 @pytest.mark.e2e
-def test_navigate_all_five_pages_and_upload_resumes(
+def test_navigate_all_six_pages_tabs_and_upload_resumes(
     streamlit_base_url: str, tmp_path: Path
 ) -> None:
-    # Create synthetic Italian .txt and .pdf résumés for upload verification
     txt_file = tmp_path / "synthetic_cv_it.txt"
     txt_file.write_text(
         "ESPERIENZE\n\n"
@@ -135,6 +140,16 @@ def test_navigate_all_five_pages_and_upload_resumes(
         context = browser.new_context(viewport={"width": 1440, "height": 900})
         page = context.new_page()
 
+        console_errors: list[str] = []
+        page_errors: list[str] = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+        page.on(
+            "console",
+            lambda msg: console_errors.append(msg.text)
+            if msg.type == "error" and "favicon" not in msg.text.lower()
+            else None,
+        )
+
         page.goto(streamlit_base_url, wait_until="domcontentloaded", timeout=45000)
         _wait_idle(page)
 
@@ -142,7 +157,13 @@ def test_navigate_all_five_pages_and_upload_resumes(
         assert "Semantic Skill Explorer" in sidebar.inner_text()
         assert "does NOT claim to measure actual psychological competence" in sidebar.inner_text()
 
-        # 1. Navigate across all 5 pages and verify zero Streamlit exceptions
+        # Verify Overview quick workflow button switches page
+        page.get_by_role("button", name="Apri Explorer").click()
+        _wait_idle(page)
+        _assert_zero_exceptions(page, "Overview -> Apri Explorer")
+        assert "Semantic Space Explorer" in page.locator('[data-testid="stAppViewContainer"]').inner_text()
+
+        # Navigate across all 6 pages and verify zero exceptions / leaked backticks
         for nav_label, expected_heading in ALL_PAGES:
             sidebar.get_by_text(nav_label, exact=True).click()
             _wait_idle(page)
@@ -150,10 +171,28 @@ def test_navigate_all_five_pages_and_upload_resumes(
             body_text = page.locator('[data-testid="stAppViewContainer"]').inner_text()
             assert expected_heading in body_text, f"Heading '{expected_heading}' missing on '{nav_label}'"
 
-        # 2. Return to Semantic Space Explorer and upload synthetic .txt and .pdf résumés
+            if nav_label == "Research Dashboard":
+                for tab_name in ("External ATS & AI-ATS Guide", "Tracks & Ablations", "MIL & Local LLM QA", "Training & Diagnostics"):
+                    page.get_by_role("tab", name=tab_name).click()
+                    _wait_idle(page)
+                    _assert_zero_exceptions(page, f"Research Dashboard -> {tab_name}")
+            elif nav_label == "Annotation Studio":
+                for tab_name in ("ESCO Taxonomy & Indicators", "Export, Import & Agreement"):
+                    page.get_by_role("tab", name=tab_name).click()
+                    _wait_idle(page)
+                    _assert_zero_exceptions(page, f"Annotation Studio -> {tab_name}")
+            elif nav_label == "Search & Question Answering":
+                for tab_name in ("Confronto Fianco a Fianco", "QA Grounded su CV"):
+                    page.get_by_role("tab", name=tab_name).click()
+                    _wait_idle(page)
+                    _assert_zero_exceptions(page, f"Search & QA -> {tab_name}")
+
+        # Return to Semantic Space Explorer (switch to TF-IDF so test never triggers heavy local inference)
         sidebar.get_by_text("Semantic Space Explorer", exact=True).click()
         _wait_idle(page)
-        _assert_zero_exceptions(page, "Semantic Space Explorer (return)")
+        page.get_by_role("combobox", name="Modello di embedding").click()
+        page.get_by_role("option", name="TF-IDF Cosine (Baseline Lessicale)").click()
+        _wait_idle(page)
 
         file_input = page.locator('input[type="file"]').first
         file_input.set_input_files(str(txt_file))
@@ -165,6 +204,9 @@ def test_navigate_all_five_pages_and_upload_resumes(
         _wait_idle(page)
         _assert_zero_exceptions(page, "Semantic Space Explorer (PDF upload)")
         assert "synthetic_cv_it.pdf" in page.locator('[data-testid="stAppViewContainer"]').inner_text()
+
+        assert not page_errors, f"Unhandled page errors: {page_errors}"
+        assert not console_errors, f"Console errors: {console_errors}"
 
         context.close()
         browser.close()

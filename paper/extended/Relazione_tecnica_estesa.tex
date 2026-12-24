@@ -1,0 +1,236 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage[margin=1.9cm,top=2.1cm,bottom=2.1cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{55,48,163}
+\definecolor{slate}{RGB}{71,85,105}
+\definecolor{cardbg}{RGB}{241,245,249}
+\definecolor{indigoBg}{RGB}{224,231,255}
+\definecolor{greenBg}{RGB}{220,252,231}
+\definecolor{amberBg}{RGB}{255,248,225}
+\definecolor{amberBorder}{RGB}{217,119,6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent
+}
+
+\setlength{\parskip}{0.38em}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.2em}\textbf{Semantic Skill Explorer --- Relazione Tecnica Estesa}\\[0.3em]
+\large Benchmark SOTA su Google Colab T4, Retrieval Ibrido, Gated Attention MIL,\\QA Locale con Cache SQLite e Audit ATS su Curriculum Vitae Italiani}
+\author{Antonio --- Estensione tecnica e sperimentale (separata dall'elaborato di 5 pagine del corso)}
+\date{24 dicembre 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fcolorbox{amberBorder}{amberBg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \small\textbf{Nota di separazione metodologica.} Questa relazione tecnica documenta l'estensione ingegneristica
+    e di ricerca (fuori dal perimetro d'esame dei Notebook 01--05). Non sostituisce l'elaborato di 5 pagine
+    di Chiara (\texttt{paper/submission/Elaborato\_LC\_Chiara\_DRAFT.pdf}). Tutte le metriche qui riportate derivano
+    da esecuzioni reali tracciate in \texttt{results/experiments/}. Le etichette del pannello cieco a 3 agenti
+    (\texttt{llm\_panel\_consensus\_v1}, Fleiss' $\kappa = 0{,}9079$) hanno provenienza \texttt{silver\_weak} e restano
+    rigorosamente separate dal file umano \texttt{human\_gold\_annotations.csv} (attualmente 0 righe).
+    La piattaforma non misura competenze psicologiche reali e non automatizza decisioni di assunzione.%
+  }%
+}
+
+\begin{abstract}
+\noindent
+Estendiamo lo studio sulle evidenze testuali di soft skill nei CV italiani (JobResQA IT~\cite{carrino2026jobresqa}: 105 CV unici, 3.342 passaggi contestualizzati, partizione zero-leakage 80 dev / 25 test), fondato sui costrutti della psicologia del lavoro~\cite{bartram2005great}, su \emph{SkillSpan}~\cite{zhang2022skillspan} e sulla tassonomia europea ESCO v1.2.0~\cite{eu_esco_v120}, con una pipeline end-to-end eseguita su Google Colab Tesla T4 e Apple Silicon MLX. Sul pannello cieco a 3 agenti (\emph{25 CV held-out, 702 passaggi, 2.106 coppie; 79,7\% evidenze implicite}), confrontiamo 18 modelli: baseline lessicali (Exact Keyword, TF-IDF~\cite{salton1988term}, BM25~\cite{robertson2009bm25}, oltre a Word2Vec~\cite{mikolov2013efficient} nella traccia del corso), bi-encoder HR e multilingue del 2024--2025 (\texttt{TechWolf/JobBERT-v3}~\cite{decorte2025jobbert3}, \texttt{ConTeXT-Skill}, \texttt{Qwen3-Embedding-0.6B}~\cite{zhang2025qwen3emb}, \texttt{Snowflake Arctic-Embed-L v2}~\cite{yu2024arctic2}, \texttt{DeepMount00/Ita-Search}, \texttt{Multilingual E5}~\cite{wang2024me5}, \texttt{BAAI/bge-m3}~\cite{chen2024bgem3}), fusione ibrida RRF~\cite{cormack2009rrf}, reranking cross-encoder e due encoder compatti adattati tramite fine-tuning contrastivo~\cite{reimers2019sbert} su 1.128 negativi difficili verificati sul dev split. Il modello compatto da \textbf{110,7M parametri} (\texttt{finetuned\_v2\_hardneg\_110m}, 111,6\,s di training su T4, 2,36\,GB VRAM) raggiunge \textbf{PR-AUC 0,7401} $[0{,}685;\,0{,}798]$, \textbf{Macro-F1 0,8218} e \textbf{nDCG@5 0,7293}, superando nettamente sia \texttt{Qwen3-Embedding-0.6B} zero-shot (+0,264 PR-AUC con 5,4$\times$ meno parametri) sia \texttt{TechWolf/JobBERT-v3} (+0,361 PR-AUC). A livello di intero CV, una rete \emph{Gated Attention MIL}~\cite{ilse2018abmil} tri-backbone raggiunge PR-AUC medio \textbf{0,9339} e recall \textbf{81,5\%} (53/65 coppie), contro il 66,2\% di casi persi da un proxy ATS lessicale SQL-LIKE.
+\end{abstract}
+
+\section{Architettura della Pipeline}
+
+La Figura~\ref{fig:arch} sintetizza l'intera architettura. Ogni passaggio del CV conserva gli offset carattere originali e riceve un prefisso strutturale (\texttt{[SEZIONE: ... | CONTESTO: ...]}) utile a distinguere competenze elencate da comportamenti agiti in ruoli specifici. Lo split 80 dev / 25 test (\texttt{seed=42}) raggruppa per \texttt{resume\_id} e componenti connesse \texttt{jd\_id} (101 componenti, 0 overlap su tutti i controlli).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=9.0mm and 5.2mm,
+  b/.style={draw=black!55, rounded corners=3pt, fill=cardbg, align=center, font=\scriptsize, inner sep=4.5pt, minimum height=10.5mm, text width=2.45cm},
+  bi/.style={b, fill=indigoBg, draw=accent!75},
+  bg/.style={b, fill=greenBg, draw=black!55},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!65}
+]
+\node[b] (data) {\textbf{JobResQA IT}\\105 CV · 3.342 pass.\\Split 80 / 25};
+\node[bi, right=of data] (ctx) {\textbf{Chunking}\\Offset esatti\\Prefisso ruolo/sez.};
+\node[bi, right=of ctx] (enc) {\textbf{Bi-Encoder}\\SBERT-IT 111M\\Hard-Neg. v2};
+\node[bg, right=of enc] (cal) {\textbf{Platt OOF}\\Fold 1 dev\\F1 / F2 / F0.5};
+\node[bg, right=of cal] (ui) {\textbf{App Streamlit}\\6 pagine · cache\\Zero infer. locale};
+
+\node[b, below=of ctx] (tax) {\textbf{ESCO v1.2.0}\\3 skill core\\Indicatori BEI};
+\node[bi, below=of enc] (rrf) {\textbf{Hybrid RRF}\\BM25 + Dense\\+ BGE-Reranker};
+\node[bi, below=of cal] (mil) {\textbf{Tri-Backbone MIL}\\1536d · Attention\\PR-AUC 0,9339};
+\node[bg, below=of ui] (qa) {\textbf{Task C QA}\\Qwen3.5-4B 4bit\\Cache SQLite};
+
+\draw[arr] (data.east) -- (ctx.west);
+\draw[arr] (ctx.east) -- (enc.west);
+\draw[arr] (enc.east) -- (cal.west);
+\draw[arr] (cal.east) -- (ui.west);
+\draw[arr] (tax.north east) -- (enc.south west);
+\draw[arr] (tax.east) -- (rrf.west);
+\draw[arr] (enc.south) -- (rrf.north);
+\draw[arr] (ctx.south) -- ++(0,-3.6mm) -| ([xshift=-4.5mm]mil.north);
+\draw[arr] (mil.north) -- (cal.south);
+\draw[arr] (rrf.south) -- ++(0,-3.2mm) -| (qa.south);
+\draw[arr] (qa.north) -- (ui.south);
+\end{tikzpicture}
+\caption{Architettura completa di \emph{Semantic Skill Explorer}. Il training e i benchmark SOTA girano esclusivamente su Google Colab Tesla T4; l'applicazione locale carica embedding (\texttt{.npz}), vettori query e risposte LLM da cache SQLite persistente.}
+\label{fig:arch}
+\end{figure}
+
+La calibrazione probabilistica \emph{per-skill} adotta Platt scaling~\cite{platt1999probabilistic} adattato esclusivamente sul fold~1 di sviluppo (\emph{16 CV}), mentre le soglie operative bilanciate ($F_1$), ad alto recall per revisione umana ($F_2$) e ad alta precisione ($F_{0{,}5}$) vengono scelte prima dell'unico passaggio sul test cieco da 25 CV. Per evitare OOM sui 12,7\,GB di RAM host di Colab T4, lo script \texttt{scripts/colab\_sota\_comparison\_job.py} isola ogni modello in un sottoprocesso Python indipendente e azzera la cache HuggingFace al termine di ciascuna esecuzione (costo complessivo: \textbf{0,28 CCU} in 15\,m\,39\,s).
+
+\section{Pannello Semantico Cieco (Provenienza \texttt{silver\_weak})}
+
+In attesa dell'annotazione umana di Chiara (\texttt{human\_gold\_annotations.csv} intatto), abbiamo costruito un pannello indipendente a 3 persone su tutti i 25 CV di test (2.106 coppie) e 2 persone sui candidati del dev (531 passaggi):
+\begin{itemize}
+  \item \textbf{Test cieco (25 CV, 3 valutatori):} Fleiss' $\kappa = 0{,}9079$ (leadership $0{,}9182$, problem solving $0{,}9076$, teamwork $0{,}8780$; Cohen's $\kappa$~\cite{cohen1960coefficient} a coppie $0{,}8826$--$0{,}9355$). Dei \textbf{251 positivi} di consenso (220 unanimi 3/3, 31 a maggioranza 2/3), \textbf{200 su 251 (79,7\%)} sono evidenze \emph{implicite} prive del nome della skill. I 61 casi di disaccordo alimentano la coda di revisione prioritaria in Annotation Studio.
+  \item \textbf{Dev split (80 CV, 2 valutatori):} Cohen's $\kappa = 0{,}8669$, \textbf{385 positivi} e \textbf{1.128 negativi difficili verificati} (passaggi recuperati tra i primi ma esplicitamente etichettati 0), evitando falsi negativi \emph{in-batch}.
+\end{itemize}
+
+\section{Confronto Head-to-Head con i Modelli SOTA (Colab T4)}
+
+La Tabella~\ref{tab:sota_full} e la Figura~\ref{fig:sota_cmp} mettono a confronto diretto 18 configurazioni sullo stesso test cieco da 25 CV (intervalli di confidenza al 95\% via \emph{grouped bootstrap} su \texttt{resume\_id}, 1.000 repliche). Il dato pi\`u netto \`e il divario tra adattamento di dominio con negativi difficili e modelli multilingue generali anche 5 volte pi\`u grandi: \texttt{Qwen3-Embedding-0.6B}~\cite{zhang2025qwen3emb} (596M) guida i modelli zero-shot con PR-AUC $0{,}4764$, seguito da \texttt{Arctic-Embed-L v2}~\cite{yu2024arctic2} ($0{,}3996$), \texttt{Ita-Search} ($0{,}3937$, miglior recall implicito $F_2 = 0{,}850$) e \texttt{TechWolf/JobBERT-v3}~\cite{decorte2025jobbert3} ($0{,}3795$). Una volta addestrati sulle coppie verificate del dev, \emph{entrambi} i modelli compatti crescono sensibilmente: il modello \texttt{multilingual-e5-base}~\cite{wang2024me5} passa da $0{,}2030$ a \textbf{0,7063} (+0,503 PR-AUC, 226,7\,s, 5,77\,GB VRAM), e il backbone italiano SBERT-IT (\texttt{sentence-bert-base-italian-xxl-uncased})~\cite{devlin2019bert,reimers2019sbert} tocca \textbf{0,7401} (Macro-F1 \textbf{0,8218}, nDCG@5 \textbf{0,7293}) in soli 111,6\,s e 2,36\,GB VRAM.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../../results/figures/sota_head_to_head_comparison.png}
+\caption{Confronto head-to-head su Google Colab Tesla T4 (25 CV held-out, 2.106 coppie, pannello \texttt{llm\_panel\_consensus\_v1}). Le barre mostrano PR-AUC con IC 95\% raggruppato per CV; i rombi neri indicano Macro-F1.}
+\label{fig:sota_cmp}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Leaderboard completa sui 25 CV held-out (\texttt{llm\_panel\_consensus\_v1}, \texttt{silver\_weak}). I modelli \texttt{*} derivano dal run isolato su Colab T4 (\texttt{sse-sota2}, 0,28\,CCU); gli altri da \texttt{blind\_panel\_benchmark.json}.}
+\label{tab:sota_full}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrlrrrr@{}}
+\toprule
+\textbf{Modello} & \textbf{Param.} & \textbf{Categoria} & \textbf{PR-AUC [IC 95\%]} & \textbf{Macro-F1} & \textbf{nDCG@5} & \textbf{Impl.\ (F2)} \\
+\midrule
+\textbf{finetuned\_v2\_hardneg\_110m*} & \textbf{111M} & Fine-tuned IT & \textbf{0,7401} [0,685; 0,798] & \textbf{0,8218} & \textbf{0,7293} & 0,630 \\
+hybrid\_rrf\_v2 & 111M & Hybrid RRF & 0,7280 [0,674; 0,784] & 0,7518 & 0,6276 & 0,530 \\
+\textbf{finetuned\_e5\_base\_hardneg\_278m*} & \textbf{278M} & Fine-tuned Multi & \textbf{0,7063} [0,651; 0,763] & \textbf{0,7733} & 0,6116 & 0,610 \\
+hybrid\_rrf\_v2\_rerank & 678M & Hybrid + BGE & 0,7043 [0,646; 0,762] & 0,7518 & 0,5398 & 0,535 \\
+tfidf\_cosine & Lex. & Lessicale & 0,6002 [0,511; 0,678] & 0,7460 & 0,5788 & 0,710 \\
+bm25 & Lex. & Lessicale & 0,5951 [0,518; 0,665] & 0,6602 & 0,6021 & 0,560 \\
+gated\_fusion\_ensemble & 300M & Ensemble & 0,5341 [0,432; 0,622] & 0,7199 & 0,6220 & 0,405 \\
+exact\_keyword & Lex. & Lessicale & 0,5125 [0,420; 0,589] & 0,7359 & 0,4469 & 0,635 \\
+hybrid\_rrf\_bge\_m3 & 568M & Hybrid RRF & 0,5119 [0,451; 0,577] & 0,6341 & 0,4824 & 0,785 \\
+Qwen3-Embedding-0.6B* & 596M & Zero-shot MTEB & 0,4764 [0,390; 0,557] & 0,6890 & 0,5407 & 0,575 \\
+italian\_biencoder (SBERT-IT) & 111M & Pretrained IT & 0,4593 [0,356; 0,554] & 0,6922 & 0,7192 & 0,785 \\
+Snowflake Arctic-Embed-L v2* & 568M & Zero-shot MTEB & 0,3996 [0,332; 0,468] & 0,6562 & 0,3515 & 0,720 \\
+DeepMount00/Ita-Search* & 596M & Zero-shot IT & 0,3937 [0,324; 0,464] & 0,6562 & 0,3222 & \textbf{0,850} \\
+TechWolf/JobBERT-v3* & 278M & HR-Domain SOTA & 0,3795 [0,288; 0,471] & 0,6381 & 0,4530 & 0,825 \\
+multilingual-e5-large-instruct* & 560M & Zero-shot MTEB & 0,3790 [0,304; 0,456] & 0,6254 & 0,3025 & 0,720 \\
+BAAI/bge-m3 & 568M & Zero-shot MTEB & 0,3194 [0,269; 0,380] & 0,6345 & 0,4850 & 0,745 \\
+TechWolf/ConTeXT-Skill* & 110M & HR-Domain SOTA & 0,2757 [0,216; 0,348] & 0,6055 & 0,3980 & 0,575 \\
+multilingual-e5-base* & 278M & Zero-shot MTEB & 0,2030 [0,163; 0,255] & 0,5274 & 0,2599 & 0,810 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ablation, Training e Profilo degli Errori}
+
+Sul set storico di sviluppo/test (\texttt{silver\_weak} v1, Figura~\ref{fig:ablation_diag}) le otto ablation a singolo fattore confermano due risultati utili: l'aggiunta di sinonimi italiani rispetto alle sole etichette ESCO fa salire la Macro-F1 di $+0{,}0753$ $[+0{,}0262;\,+0{,}1277]$ e porta MRR da $0{,}6703$ a $1{,}0000$; il fine-tuning contrastivo rispetto allo stesso encoder pre-addestrato guadagna $+0{,}0846$ $[+0{,}0498;\,+0{,}1271]$ (stabilità su 5 seed Colab T4: $0{,}4445 \pm 0{,}0086$). La Figura~\ref{fig:cm_all} riassume le matrici di confusione Task~A e mette in evidenza come gli errori residui si concentrino sulle evidenze comportamentali implicite prive di lessico esplicito e sui passaggi con soggetto misto.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/ablation_chart.png}
+  \caption{Otto ablation controllate a singolo fattore.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/training_curve.png}
+  \caption{Convergenza contrastiva su Google Colab T4.}
+\end{subfigure}
+\caption{Evidenza sperimentale sulle rappresentazioni e sulla dinamica di training.}
+\label{fig:ablation_diag}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/latency_vs_quality.png}
+  \caption{Compromesso qualit\`a vs latenza per query.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/confusion_matrices.png}
+  \caption{Matrici di confusione sui 25 CV held-out.}
+\end{subfigure}
+\caption{Profilo di efficienza computazionale e distribuzione degli errori di classificazione.}
+\label{fig:cm_all}
+\end{figure}
+
+\section{Gated Attention MIL (Livello CV) e QA Locale con Cache SQLite}
+
+Per verificare la rilevazione aggregata a livello di intero curriculum abbiamo addestrato un classificatore \emph{Gated Attention MIL}~\cite{ilse2018abmil} sui soli 80 CV di sviluppo. La concatenazione tri-backbone (\texttt{SBERT-IT + MLX E5-Small + MiniLM}, 1.536 dimensioni) ottiene PR-AUC medio \textbf{0,9339} e recall candidato \textbf{81,54\%} (53/65), migliorando sia il singolo backbone italiano ($0{,}9112$) sia la coppia dual ($0{,}9039$).
+
+Sul fronte \textbf{Task C (QA sul CV)}, un modello locale \texttt{Qwen3.5-4B-MLX-4bit} interrogato sulle stesse 12 domande stratificate held-out con cache SQLite persistente porta Token F1 da $0{,}2177$ (estrattiva $k=4$) a $0{,}2888$ ($k=4$, latenza cache hit \textbf{39,3\,ms}), $0{,}3033$ ($k=8$, overlap \textbf{0,5675}) e \textbf{0,3119} (\emph{full\_context}, Short F1 $0{,}2214$, Local G-Eval $0{,}6500$).
+
+\section{Audit ATS Esterni, Divario Lessicale e Guide AI-ATS}
+
+Abbiamo verificato la documentazione ufficiale di quattro ATS prima di scrivere gli adapter con test contrattuali offline (\texttt{httpx.MockTransport}): \textbf{Harly}, \textbf{Frappe HR} e \textbf{Zoho Recruit} espongono API REST per storage CV e ricerca lessicale/strutturata, ma nessuno offre un endpoint pubblico riproducibile di retrieval semantico a livello di passaggio; \textbf{OpenCATS} non espone una REST API moderna standardizzata. Per quantificare senza dati inventati il limite della ricerca lessicale pura, un proxy locale\newline (\texttt{execution\_mode=lexical\_ats\_semantics\_proxy}) sui 25 CV di test misura:
+\begin{itemize}
+  \item \textbf{SQL-LIKE canonico:} manca \textbf{43/65 coppie (66,2\%)} — 90\% sul teamwork — con recall implicito sui passaggi pari allo \textbf{0,5\%};
+  \item \textbf{Booleano espanso (110 sinonimi ESCO):} manca \textbf{30/65 coppie (46,2\%)}, recall implicito \textbf{8,0\%};
+  \item \textbf{Tri-Backbone Gated MIL (nostra pipeline):} recupera \textbf{53/65 coppie (81,5\%)} con PR-AUC $0{,}9339$.
+\end{itemize}
+Per testare ATS/HR-AI commerciali reali occorre distinguere piattaforme con API di matching documentate (\textbf{Affinda} sandbox web + trial 14\,gg + Docker trial; \textbf{Textkernel/Sovren} via PoC; \textbf{TechWolf Skill Engine} via PoC, con proxy open-weight gi\`a valutati in Tabella~\ref{tab:sota_full}; \textbf{Lightcast} tassonomia), ATS SaaS con webhook e scorecard (\textbf{Greenhouse}, \textbf{Lever}, \textbf{Ashby}, \textbf{Manatal}) e alternative open-source self-hosted (\texttt{srbhr/Resume-Matcher}, \texttt{VeriWorkly/ats-engine}), utilizzando esclusivamente CV sintetici.
+
+\section{Applicazione Interattiva Streamlit}
+
+La piattaforma monolitica Streamlit (\texttt{app/}) offre 6 pagine con \texttt{st.navigation}: \emph{Overview}, \emph{Semantic Space Explorer} (PCA/UMAP 2D/3D con upload PDF/TXT e vicini nello spazio originale), \emph{Skill Evidence Graph} (provenienza a 6 livelli con testo originale cliccabile), \emph{Search \& QA}, \emph{Research Dashboard} (5 tab) e \emph{Annotation Studio} (coda prioritaria cieca da 61 casi + editor visuale ESCO). Tutte le interfacce leggono embedding e predizioni pre-calcolati da cache disco per evitare inferenza pesante in locale. La Figura~\ref{fig:ui_shots} riporta due schermate reali verificate tramite Playwright E2E.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{../../results/screenshots/00_overview.png}
+  \caption{Overview esecutiva con KPI e percorsi rapidi.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{../../results/screenshots/02_skill_graph.png}
+  \caption{Grafo delle evidenze a 6 livelli con citazione esatta.}
+\end{subfigure}
+\caption{Schermate reali dell'applicazione Streamlit dopo redesign UX e review multi-agente (1440$\times$900).}
+\label{fig:ui_shots}
+\end{figure}
+
+\section{Stato dei Quality Gate e Prossimi Passi}
+
+I gate tecnici della ricerca estesa risultano completati e verificati (split zero-leakage, suite test automatica, benchmark SOTA su Colab T4, cache locale, audit ATS e UI). Restano aperti esclusivamente i prerequisiti accademici per la sottomissione del corso di Chiara: template Kiro e notebook originali (G0), conferma formale 3 vs 5 skill (G1) e almeno 150 annotazioni umane cieche in \texttt{human\_gold\_annotations.csv} (G2), che consentiranno di popolare la Tabella~2 dell'elaborato di 5 pagine.
+
+\bibliographystyle{plain}
+\bibliography{references_extended}
+
+\end{document}

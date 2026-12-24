@@ -14,7 +14,14 @@ import streamlit as st
 from semantic_skill_explorer.app.state import (
     MODEL_DISPLAY_LABELS,
     RETRIEVAL_METHODS_BY_FAMILY,
+    pick_default_cached_model,
     run_retrieval_query,
+)
+from semantic_skill_explorer.app.ui_kit import (
+    friendly_model,
+    pill_html,
+    render_page_header,
+    render_score_bar,
 )
 from semantic_skill_explorer.schemas import (
     EvidenceScore,
@@ -25,21 +32,37 @@ from semantic_skill_explorer.schemas import (
     SplitManifest,
 )
 
-PRESET_SEARCH_QUERIES: list[str] = [
-    "Esperienza nella gestione di team, coordinamento collaboratori e leadership",
-    "Analisi dati, Python, SQL e sviluppo di dashboard di business intelligence",
-    "Gestione relazioni con clienti, trattative commerciali e problem solving",
-    "Pianificazione progetti, rispetto delle scadenze e lavoro in autonomia",
-    "Competenze amministrative, contabilità, bilancio e controllo di gestione",
-]
+SHORT_SEARCH_PRESETS: dict[str, str] = {
+    "Leadership & Team": "Esperienza nella gestione di team, coordinamento collaboratori e leadership",
+    "Dati & Python": "Analisi dati, Python, SQL e sviluppo di dashboard di business intelligence",
+    "Clienti & Problem Solving": "Gestione relazioni con clienti, trattative commerciali e problem solving",
+    "Pianificazione & Autonomia": "Pianificazione progetti, rispetto delle scadenze e lavoro in autonomia",
+    "Contabilità & Budget": "Competenze amministrative, contabilità, bilancio e controllo di gestione",
+}
+
+DEFAULT_QUERY = next(iter(SHORT_SEARCH_PRESETS.values()))
+STOP_HIGHLIGHT_TERMS = {"esperienza", "anni", "lavoro", "attività", "ruolo", "gestione"}
+
+
+def _sync_search_query_from_pill() -> None:
+    chosen = st.session_state.get("search_preset_pills")
+    if chosen and chosen in SHORT_SEARCH_PRESETS:
+        st.session_state["search_query_input"] = SHORT_SEARCH_PRESETS[chosen]
 
 
 def _highlight_terms_html(text: str, terms: list[str], query: str) -> str:
-    """Safely HTML-escape Italian passage text and highlight matched terms/query words."""
     escaped = html.escape(text)
-    candidates = [t.strip() for t in terms if t and len(t.strip()) >= 3]
+    candidates = [
+        t.strip()
+        for t in terms
+        if t and len(t.strip()) >= 3 and t.strip().lower() not in STOP_HIGHLIGHT_TERMS
+    ]
     if not candidates:
-        candidates = [tok for tok in re.findall(r"[a-zA-ZàèéìòùÀÈÉÌÒÙ0-9]{4,}", query)]
+        candidates = [
+            tok
+            for tok in re.findall(r"[a-zA-ZàèéìòùÀÈÉÌÒÙ0-9]{4,}", query)
+            if tok.lower() not in STOP_HIGHLIGHT_TERMS
+        ]
     unique_terms = sorted(set(candidates), key=len, reverse=True)[:12]
     if not unique_terms:
         return escaped
@@ -48,7 +71,7 @@ def _highlight_terms_html(text: str, terms: list[str], query: str) -> str:
         flags=re.IGNORECASE,
     )
     return pattern.sub(
-        r'<mark style="background-color:#FEF08A;padding:0 2px;border-radius:3px;">\1</mark>',
+        r'<mark style="background-color:#FEF08A;color:#0F172A;padding:0 3px;border-radius:3px;">\1</mark>',
         escaped,
     )
 
@@ -64,7 +87,6 @@ def _run_grounded_qa(
     config: dict[str, Any],
     qa_generator: str = "extractive",
 ) -> tuple[QAResult, str]:
-    """Execute grounded QA via `ResumeQAEngine` (Local MLX/PyTorch LLM, API LLM, or Extractive)."""
     start = perf_counter()
     llm_configured = bool(os.getenv("LLM_API_KEY", "").strip())
     use_local = qa_generator == "local_llm"
@@ -79,9 +101,7 @@ def _run_grounded_qa(
             else (resume_passages[0].resume_id if resume_passages else "unknown")
         )
         resume_text = (
-            resume_record.text
-            if resume_record
-            else "\n\n".join(p.text for p in resume_passages)
+            resume_record.text if resume_record else "\n\n".join(p.text for p in resume_passages)
         )
         if selected_example is not None and selected_example.question.strip() == question.strip():
             qa_example = selected_example
@@ -120,20 +140,20 @@ def _run_grounded_qa(
             include_jd=False,
         )
         if result.backend.startswith("local_"):
-            hit_label = "Instant SQLite cache hit" if "[cached]" in result.backend else "Generated live on local GPU & saved to SQLite cache"
-            backend_note = f"Local LLM grounded backend active (`{result.backend}`) — {hit_label}."
+            hit_label = (
+                "Instant SQLite cache hit (<1 ms)"
+                if "[cached]" in result.backend
+                else "Generated and persisted in SQLite cache"
+            )
+            backend_note = f"Backend LLM locale ({result.backend}) — {hit_label}."
         elif use_api and result.backend.startswith("llm:"):
-            backend_note = f"External LLM grounded backend active (`{result.backend}`)."
+            backend_note = f"Backend API esterno ({result.backend})."
         else:
-            backend_note = f"Transparent grounded baseline active (`{result.backend}`)."
+            backend_note = "Baseline estrattiva deterministica attiva (zero inferenza LLM locale)."
         return result, backend_note
     except Exception as exc:
-        fallback_note = (
-            f"`ResumeQAEngine` mode `{mode}` unavailable ({exc}); "
-            "using transparent local extractive TF-IDF fallback."
-        )
+        fallback_note = f"Motore QA non disponibile ({exc}); usata baseline estrattiva TF-IDF."
 
-    # Local TF-IDF extractive fallback if e.g. dense model weights are unavailable offline
     top_k = len(resume_passages) if mode == "full_context" else min(3, len(resume_passages))
     ranked, _, _ = run_retrieval_query(
         model_name="tfidf_cosine",
@@ -149,10 +169,10 @@ def _run_grounded_qa(
     short_ans = (
         top_texts[0][:220].strip() + ("…" if len(top_texts[0]) > 220 else "")
         if top_texts
-        else "Nessuna evidenza testuale pertinente trovata nel curriculum selezionato."
+        else "Nessuna evidenza testuale pertinente trovata."
     )
     explanation = (
-        f"Estratto in modalità `{mode}` dai passaggi più rilevanti ({', '.join(top_ids)}): "
+        f"Estratto in modalità {mode} dai passaggi ({', '.join(top_ids)}): "
         + " | ".join(t[:180].replace("\n", " ") for t in top_texts[:2])
         if top_texts
         else "Nessun passaggio recuperato sopra soglia."
@@ -179,24 +199,26 @@ def _run_grounded_qa(
 
 
 def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
-    """Render Page 3: Search, Grounded QA & Side-by-Side Comparison."""
+    """Render the polished Search & Grounded QA page."""
     del artifacts
-    st.header("Search & Grounded Question Answering")
-    st.caption(
-        "Retrieve behavioral evidence passages across Lexical, Semantic, and Hybrid methods, "
-        "compare two retrieval strategies side-by-side, and run grounded Italian résumé QA."
-    )
-
     passages: list[PassageRecord] = data.get("passages", [])
     resumes: list[ResumeRecord] = data.get("resumes", [])
     qa_examples: list[QAExample] = data.get("qa_examples", [])
     split_manifest: SplitManifest | None = data.get("split_manifest")
     config: dict[str, Any] = data.get("config", {})
 
+    render_page_header(
+        "Search & Grounded Question Answering",
+        "Recupera evidenze comportamentali con metodi lessicali, semantici e ibridi, "
+        "confronta due ranking fianco a fianco e interroga i CV italiani con risposte citate.",
+        badges=[
+            ("Lessicale · Semantico · Ibrido", "indigo"),
+            ("QA Grounded con Cache SQLite", "green"),
+        ],
+    )
+
     if not passages:
-        st.warning(
-            "No processed résumé passages found in `data/processed/passages.json`. Run `make data` first."
-        )
+        st.warning("Nessun passaggio elaborato trovato. Esegui `make data` prima.")
         return
 
     split_lookup: dict[str, str] = {}
@@ -208,9 +230,9 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
 
     tab_search, tab_compare, tab_qa = st.tabs(
         [
-            "Semantic & Lexical Passage Search",
-            "Side-by-Side Method Comparison",
-            "Grounded Résumé QA (Task C)",
+            "Ricerca Passaggi",
+            "Confronto Fianco a Fianco",
+            "QA Grounded su CV",
         ]
     )
 
@@ -219,57 +241,65 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         *RETRIEVAL_METHODS_BY_FAMILY["semantic"],
         *RETRIEVAL_METHODS_BY_FAMILY["hybrid"],
     ]
+    default_dense = pick_default_cached_model(config)
+    dense_is_cached = default_dense != "tfidf_cosine"
 
     # ------------------------------------------------------------------
     # Tab 1: Passage Search
     # ------------------------------------------------------------------
     with tab_search:
-        col_preset, col_family, col_method = st.columns([2.0, 1.0, 1.8])
-        with col_preset:
-            preset_q = st.selectbox(
-                "Preset Italian HR Research Queries",
-                options=PRESET_SEARCH_QUERIES,
-                key="search_preset_select",
-            )
-        with col_family:
-            family = st.selectbox(
-                "Method Family",
-                options=["lexical", "semantic", "hybrid"],
-                format_func=lambda f: f.capitalize(),
-                key="search_family_select",
-            )
-        with col_method:
-            family_methods = RETRIEVAL_METHODS_BY_FAMILY[family]
-            selected_method = st.selectbox(
-                "Retrieval Method",
-                options=family_methods,
-                format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, m),
-                key="search_method_select",
-            )
-
+        st.pills(
+            "Query rapide in italiano",
+            options=list(SHORT_SEARCH_PRESETS.keys()),
+            default="Leadership & Team",
+            selection_mode="single",
+            key="search_preset_pills",
+            on_change=_sync_search_query_from_pill,
+        )
+        st.session_state.setdefault("search_query_input", DEFAULT_QUERY)
         query_text = st.text_input(
-            "Natural-language Italian query",
-            value=preset_q,
+            "Query di ricerca in italiano",
             key="search_query_input",
         ).strip()
 
-        f1, f2 = st.columns([1.2, 2.0])
-        with f1:
-            top_k = st.slider("Top-K Passages", min_value=3, max_value=20, value=8, key="search_top_k")
-        with f2:
-            resume_filter = st.multiselect(
-                "Filter by Résumé ID (optional)",
-                options=sorted({p.resume_id for p in passages}),
-                default=[],
-                key="search_resume_filter",
+        fam_col, m_col = st.columns([1.0, 2.0])
+        with fam_col:
+            family = st.selectbox(
+                "Famiglia",
+                options=["lexical", "semantic", "hybrid"],
+                index=1 if dense_is_cached else 0,
+                format_func=lambda f: {"lexical": "Lessicale", "semantic": "Semantico", "hybrid": "Ibrido"}[f],
+                key="search_family_select",
             )
+        with m_col:
+            family_methods = RETRIEVAL_METHODS_BY_FAMILY[family]
+            def_m_idx = family_methods.index(default_dense) if default_dense in family_methods else 0
+            selected_method = st.selectbox(
+                "Metodo",
+                options=family_methods,
+                index=def_m_idx,
+                format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, friendly_model(m)),
+                key="search_method_select",
+            )
+
+        with st.expander("Filtri (Top-K e ID CV)", expanded=False):
+            f1, f2 = st.columns([1.0, 2.0])
+            with f1:
+                top_k = st.slider("Top-K Passaggi", 3, 20, 8, key="search_top_k")
+            with f2:
+                resume_filter = st.multiselect(
+                    "Filtra per CV ID",
+                    options=sorted({p.resume_id for p in passages}),
+                    default=[],
+                    key="search_resume_filter",
+                )
 
         target_passages = (
             [p for p in passages if p.resume_id in set(resume_filter)] if resume_filter else passages
         )
 
         if query_text and target_passages:
-            with st.spinner(f"Retrieving passages using `{selected_method}`…"):
+            with st.spinner(f"Ricerca con {friendly_model(selected_method)}…"):
                 ranked, latency_ms, status_note = run_retrieval_query(
                     model_name=selected_method,
                     query=query_text,
@@ -279,11 +309,14 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                 )
 
             passage_map = {p.passage_id: p for p in target_passages}
+            max_sc = max((r.score for r in ranked), default=1.0) or 1.0
+            score_label = "Copertura termini" if selected_method == "exact_keyword" else "Score"
+
             m1, m2, m3 = st.columns(3)
-            m1.metric("Results Returned", len(ranked))
-            m2.metric("Query Latency", f"{latency_ms:.1f} ms")
-            m3.metric("Corpus Passages Searched", len(target_passages))
-            if "unavailable" in status_note.lower() or "fell back" in status_note.lower():
+            m1.metric("Risultati", len(ranked))
+            m2.metric("Latenza query", f"{latency_ms:.1f} ms")
+            m3.metric("Corpus indicizzato", f"{len(target_passages):,} passaggi")
+            if any(k in status_note.lower() for k in ("unavailable", "fell back")):
                 st.info(status_note)
 
             for item in ranked:
@@ -293,223 +326,214 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                 split_tag = split_lookup.get(item.resume_id, "dev")
                 highlighted = _highlight_terms_html(full_text, item.matched_terms, query_text)
                 with st.container(border=True):
-                    header_left, header_right = st.columns([3.5, 1.5])
-                    header_left.markdown(
-                        f"**#{item.rank}** · Passage `{item.passage_id}` · **CV `{item.resume_id}`** "
-                        f"· Section `{section}` · Split `{split_tag}`"
+                    hl, hr = st.columns([3.4, 1.35])
+                    with hl:
+                        badges = (
+                            pill_html(f"#{item.rank}", "indigo")
+                            + " "
+                            + pill_html(f"CV {item.resume_id}", "slate")
+                            + " "
+                            + pill_html(section, "slate")
+                            + " "
+                            + pill_html(split_tag, "green" if split_tag == "dev" else "amber")
+                        )
+                        st.html(f'<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.35rem;">{badges}</div>')
+                    with hr:
+                        render_score_bar(float(item.score), max_score=max_sc, label=score_label)
+                    st.html(
+                        f'<div style="font-size:0.93rem;line-height:1.55;color:#0F172A;">{highlighted}</div>'
                     )
-                    header_right.markdown(
-                        f"<div style='text-align:right;'><b>Score: {item.score:.4f}</b></div>",
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(
-                        f"<div style='font-size:0.95rem;line-height:1.5;'>{highlighted}</div>",
-                        unsafe_allow_html=True,
-                    )
-                    if item.matched_terms:
-                        st.caption("Matched terms: " + ", ".join(item.matched_terms[:10]))
 
     # ------------------------------------------------------------------
-    # Tab 2: Side-by-Side Method Comparison
+    # Tab 2: Side-by-Side Comparison
     # ------------------------------------------------------------------
     with tab_compare:
-        st.subheader("Side-by-Side Retrieval Comparison")
         cmp_query = st.text_input(
-            "Comparison Query (Italian)",
-            value=PRESET_SEARCH_QUERIES[0],
+            "Query di confronto (italiano)",
+            value=DEFAULT_QUERY,
             key="cmp_query_input",
         ).strip()
-
-        mc1, mc2, mc3 = st.columns([1.8, 1.8, 1.0])
+        mc1, mc2, mc3 = st.columns([1.8, 1.8, 0.9])
         with mc1:
             method_a = st.selectbox(
-                "Method A",
+                "Metodo A",
                 options=all_methods,
-                index=0,
-                format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, m),
+                index=all_methods.index("bm25") if "bm25" in all_methods else 0,
+                format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, friendly_model(m)),
                 key="cmp_method_a",
             )
         with mc2:
-            default_b = 1 if len(all_methods) > 1 else 0
+            def_b = all_methods.index(default_dense) if default_dense in all_methods else 0
             method_b = st.selectbox(
-                "Method B",
+                "Metodo B",
                 options=all_methods,
-                index=default_b,
-                format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, m),
+                index=def_b,
+                format_func=lambda m: MODEL_DISPLAY_LABELS.get(m, friendly_model(m)),
                 key="cmp_method_b",
             )
         with mc3:
-            cmp_k = st.slider("Top-K", min_value=3, max_value=15, value=8, key="cmp_top_k")
+            cmp_k = st.slider("Top-K", 3, 15, 6, key="cmp_top_k")
 
         if cmp_query:
-            with st.spinner("Running side-by-side comparison…"):
-                res_a, lat_a, note_a = run_retrieval_query(
+            with st.spinner("Confronto metodi di retrieval…"):
+                res_a, lat_a, _ = run_retrieval_query(
                     model_name=method_a, query=cmp_query, passages=passages, top_k=cmp_k, config=config
                 )
-                res_b, lat_b, note_b = run_retrieval_query(
+                res_b, lat_b, _ = run_retrieval_query(
                     model_name=method_b, query=cmp_query, passages=passages, top_k=cmp_k, config=config
                 )
 
-            ids_a = [r.passage_id for r in res_a]
-            ids_b = [r.passage_id for r in res_b]
-            set_a, set_b = set(ids_a), set(ids_b)
+            set_a = {r.passage_id for r in res_a}
+            set_b = {r.passage_id for r in res_b}
             shared = set_a & set_b
             union = set_a | set_b
             jaccard = (len(shared) / len(union)) if union else 0.0
 
             k1, k2, k3, k4 = st.columns(4)
-            k1.metric(f"Shared Passages (Top-{cmp_k})", f"{len(shared)} / {cmp_k}")
-            k2.metric("Jaccard Overlap", f"{jaccard:.2%}")
-            k3.metric(f"Latency A ({method_a})", f"{lat_a:.1f} ms")
-            k4.metric(f"Latency B ({method_b})", f"{lat_b:.1f} ms")
+            k1.metric("Passaggi condivisi", f"{len(shared)} / {cmp_k}")
+            k2.metric("Overlap Jaccard", f"{jaccard:.1%}")
+            k3.metric("Latenza A", f"{lat_a:.1f} ms")
+            k4.metric("Latenza B", f"{lat_b:.1f} ms")
 
-            if "fell back" in note_a.lower():
-                st.caption(f"Method A note: {note_a}")
-            if "fell back" in note_b.lower():
-                st.caption(f"Method B note: {note_b}")
-
-            # Rank Difference Table
-            rank_a_map: dict[str, EvidenceScore] = {r.passage_id: r for r in res_a}
-            rank_b_map: dict[str, EvidenceScore] = {r.passage_id: r for r in res_b}
             passage_lookup = {p.passage_id: p for p in passages}
-            diff_rows = []
-            for pid in dict.fromkeys([*ids_a, *ids_b]):
-                ra = rank_a_map.get(pid)
-                rb = rank_b_map.get(pid)
-                rank_a = ra.rank if ra else None
-                rank_b = rb.rank if rb else None
-                delta = (rank_a - rank_b) if (rank_a is not None and rank_b is not None) else None
-                p = passage_lookup.get(pid)
-                diff_rows.append(
-                    {
-                        "Passage ID": pid,
-                        "Resume ID": p.resume_id if p else "",
-                        f"Rank ({method_a})": rank_a,
-                        f"Rank ({method_b})": rank_b,
-                        "Rank Δ (A - B)": delta,
-                        f"Score ({method_a})": round(ra.score, 4) if ra else None,
-                        f"Score ({method_b})": round(rb.score, 4) if rb else None,
-                        "Snippet": (p.text[:140] + "…") if p else "",
-                    }
-                )
-            st.markdown("#### Rank Overlap & Differences")
-            st.dataframe(pd.DataFrame(diff_rows), hide_index=True, width="stretch")
-
-            # Side-by-side ranked passages
             col_a, col_b = st.columns(2)
             with col_a:
-                st.markdown(f"##### {MODEL_DISPLAY_LABELS.get(method_a, method_a)}")
+                st.markdown(f"**{friendly_model(method_a)}**")
                 for item in res_a:
                     p = passage_lookup.get(item.passage_id)
-                    badge = " 🔗 Shared" if item.passage_id in shared else ""
                     with st.container(border=True):
-                        st.markdown(
-                            f"**#{item.rank}** `{item.passage_id}` (CV `{item.resume_id}`) · "
-                            f"Score `{item.score:.4f}`{badge}"
+                        badge = " " + pill_html("Condiviso", "green") if item.passage_id in shared else ""
+                        st.html(
+                            pill_html(f"#{item.rank}", "indigo")
+                            + " "
+                            + pill_html(f"CV {item.resume_id}", "slate")
+                            + badge
+                            + f' <span style="float:right;font-size:0.8rem;font-weight:700;">{item.score:.4f}</span>'
                         )
-                        st.write((p.text if p else item.text_snippet)[:280])
-
+                        st.write((p.text if p else item.text_snippet)[:260])
             with col_b:
-                st.markdown(f"##### {MODEL_DISPLAY_LABELS.get(method_b, method_b)}")
+                st.markdown(f"**{friendly_model(method_b)}**")
                 for item in res_b:
                     p = passage_lookup.get(item.passage_id)
-                    badge = " 🔗 Shared" if item.passage_id in shared else ""
                     with st.container(border=True):
-                        st.markdown(
-                            f"**#{item.rank}** `{item.passage_id}` (CV `{item.resume_id}`) · "
-                            f"Score `{item.score:.4f}`{badge}"
+                        badge = " " + pill_html("Condiviso", "green") if item.passage_id in shared else ""
+                        st.html(
+                            pill_html(f"#{item.rank}", "indigo")
+                            + " "
+                            + pill_html(f"CV {item.resume_id}", "slate")
+                            + badge
+                            + f' <span style="float:right;font-size:0.8rem;font-weight:700;">{item.score:.4f}</span>'
                         )
-                        st.write((p.text if p else item.text_snippet)[:280])
+                        st.write((p.text if p else item.text_snippet)[:260])
+
+            with st.expander("Tabella completa differenze di rank", expanded=False):
+                rank_a_map: dict[str, EvidenceScore] = {r.passage_id: r for r in res_a}
+                rank_b_map: dict[str, EvidenceScore] = {r.passage_id: r for r in res_b}
+                diff_rows = []
+                for pid in dict.fromkeys([*(r.passage_id for r in res_a), *(r.passage_id for r in res_b)]):
+                    ra, rb = rank_a_map.get(pid), rank_b_map.get(pid)
+                    p = passage_lookup.get(pid)
+                    diff_rows.append(
+                        {
+                            "CV": p.resume_id if p else "",
+                            "Passaggio": pid,
+                            "Rank A": ra.rank if ra else None,
+                            "Rank B": rb.rank if rb else None,
+                            "Score A": round(ra.score, 4) if ra else None,
+                            "Score B": round(rb.score, 4) if rb else None,
+                        }
+                    )
+                st.dataframe(pd.DataFrame(diff_rows), hide_index=True, width="stretch")
 
     # ------------------------------------------------------------------
-    # Tab 3: Grounded Résumé QA (Task C)
+    # Tab 3: Grounded Résumé QA
     # ------------------------------------------------------------------
     with tab_qa:
-        st.subheader("Grounded Italian Résumé Question Answering")
         from semantic_skill_explorer.models.local_llm import is_mlx_lm_available
 
         llm_active = bool(os.getenv("LLM_API_KEY", "").strip())
         local_mlx_ready = is_mlx_lm_available()
-
         gen_options = ["extractive", "local_llm"]
         if llm_active:
             gen_options.append("api_llm")
         gen_labels = {
-            "extractive": "Extractive Baseline (instant, deterministic)",
+            "extractive": "Baseline estrattiva (istantanea, zero GPU)",
             "local_llm": (
-                "Local MLX LLM — Qwen3.5-4B-MLX-4bit (cached in SQLite)"
+                "Qwen3.5-4B-MLX-4bit (cache SQLite)"
                 if local_mlx_ready
-                else "Local PyTorch LLM — Qwen3.5-4B (cached in SQLite)"
+                else "Qwen3.5-4B PyTorch (cache SQLite)"
             ),
-            "api_llm": "External API LLM (LLM_API_KEY)",
+            "api_llm": "API LLM esterna (LLM_API_KEY)",
         }
 
         resume_by_id = {r.resume_id: r for r in resumes}
         resume_ids = sorted({p.resume_id for p in passages})
 
-        qa_c1, qa_c2, qa_c3 = st.columns([1.2, 1.1, 1.7])
+        def _sync_qa_question_from_selection() -> None:
+            rid = st.session_state.get("qa_resume_select")
+            items = [ex for ex in qa_examples if ex.resume_id == rid]
+            idx = int(st.session_state.get("qa_example_select") or 0)
+            if items and 0 <= idx < len(items):
+                st.session_state["qa_question_input"] = items[idx].question
+            else:
+                st.session_state["qa_question_input"] = (
+                    "Quali esperienze di leadership o gestione progetti risultano dal curriculum?"
+                )
+
+        def _reset_qa_example_on_resume_change() -> None:
+            st.session_state["qa_example_select"] = 0
+            _sync_qa_question_from_selection()
+
+        qa_c1, qa_c2, qa_c3 = st.columns([1.1, 1.0, 1.8])
         with qa_c1:
             selected_rid = st.selectbox(
-                "Select Résumé",
+                "CV",
                 options=resume_ids,
-                format_func=lambda rid: f"CV {rid} (split: {split_lookup.get(rid, 'dev')})",
+                format_func=lambda rid: f"CV {rid} ({split_lookup.get(rid, 'dev')})",
                 key="qa_resume_select",
+                on_change=_reset_qa_example_on_resume_change,
             )
         with qa_c2:
             qa_mode = st.selectbox(
-                "QA Grounding Mode",
+                "Modalità grounding",
                 options=["hybrid_rag", "bm25_rag", "dense_rag", "full_context"],
                 key="qa_mode_select",
             )
         with qa_c3:
             qa_generator = st.selectbox(
-                "Answer Generator",
+                "Generatore risposta",
                 options=gen_options,
                 index=0,
                 format_func=lambda g: gen_labels.get(g, g),
                 key="qa_generator_select",
             )
 
-        if qa_generator == "local_llm":
-            st.success(
-                "Local LLM active (`Qwen3.5-4B-MLX-4bit` on MLX GPU / `Qwen3.5-4B` on CUDA) with persistent "
-                "SQLite cache (`data/cache/llm_cache.sqlite`): repeated queries return in <1 ms with zero re-inference."
-            )
-        elif qa_generator == "api_llm":
-            st.success("`LLM_API_KEY` detected — external API grounded LLM generation active.")
-        else:
-            st.info(
-                "Running transparent **extractive grounded baseline** — switch **Answer Generator** "
-                "to **Local MLX LLM** for neural Italian grounded QA with persistent SQLite caching."
-            )
-
         resume_qa_items = [ex for ex in qa_examples if ex.resume_id == selected_rid]
         selected_example: QAExample | None = None
         if resume_qa_items:
             ex_idx = st.selectbox(
-                "JobResQA Benchmark Question for this Résumé (or customize below)",
+                "Domanda JobResQA",
                 options=list(range(len(resume_qa_items))),
                 format_func=lambda i: f"[{resume_qa_items[i].complexity_level}] {resume_qa_items[i].question}",
                 key="qa_example_select",
+                on_change=_sync_qa_question_from_selection,
             )
             selected_example = resume_qa_items[ex_idx]
 
-        qa_question = st.text_input(
-            "Italian Question about the Résumé",
-            value=selected_example.question
+        st.session_state.setdefault(
+            "qa_question_input",
+            selected_example.question
             if selected_example
             else "Quali esperienze di leadership o gestione progetti risultano dal curriculum?",
+        )
+        qa_question = st.text_input(
+            "Domanda sul CV selezionato",
             key="qa_question_input",
         ).strip()
 
         resume_passages = [p for p in passages if p.resume_id == selected_rid]
         if qa_question and resume_passages:
-            spinner_msg = (
-                "Generating grounded Italian answer with Local LLM (or loading from SQLite cache)…"
-                if qa_generator == "local_llm"
-                else "Running grounded QA…"
-            )
-            with st.spinner(spinner_msg):
+            with st.spinner("Esecuzione QA grounded…"):
                 qa_res, backend_note = _run_grounded_qa(
                     question=qa_question,
                     resume_record=resume_by_id.get(selected_rid),
@@ -522,28 +546,32 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
                 )
 
             q1, q2, q3 = st.columns(3)
-            q1.metric("QA Mode", qa_res.mode)
-            q2.metric("Backend", qa_res.backend)
-            q3.metric("Latency", f"{qa_res.latency_ms:.1f} ms")
+            q1.metric("Modalità", qa_res.mode)
+            q2.metric("Backend", qa_res.backend.split(":")[0])
+            q3.metric("Latenza", f"{qa_res.latency_ms:.1f} ms")
             st.caption(backend_note)
 
             with st.container(border=True):
-                st.markdown("##### Grounded Short Answer")
+                st.markdown("##### Risposta sintetica")
                 st.write(qa_res.short_answer)
-                st.markdown("##### Grounded Explanation")
+                st.divider()
+                st.markdown("##### Spiegazione ancorata al CV")
                 st.write(qa_res.explanation)
 
             if qa_res.retrieved_passage_ids:
-                st.markdown("##### Supporting Retrieved Passages")
-                p_map = {p.passage_id: p for p in resume_passages}
-                for pid in qa_res.retrieved_passage_ids:
-                    if pid in p_map:
-                        with st.container(border=True):
-                            st.caption(f"Passage `{pid}` · Section `{p_map[pid].section}`")
-                            st.write(p_map[pid].text)
+                with st.expander(f"Passaggi di supporto ({len(qa_res.retrieved_passage_ids)})", expanded=True):
+                    p_map = {p.passage_id: p for p in resume_passages}
+                    for pid in qa_res.retrieved_passage_ids:
+                        if pid in p_map:
+                            st.html(
+                                pill_html(pid, "indigo")
+                                + " "
+                                + pill_html(p_map[pid].section, "slate")
+                                + f'<div class="sse-evidence-quote">{html.escape(p_map[pid].text)}</div>'
+                            )
 
             if selected_example is not None:
-                with st.expander("Reveal JobResQA Gold Reference Answer & Explanation"):
-                    st.markdown(f"**Complexity Level:** `{selected_example.complexity_level}`")
-                    st.markdown(f"**Gold Short Answer:** {selected_example.short_answer}")
-                    st.markdown(f"**Gold Explanation:** {selected_example.explanation}")
+                with st.expander("Mostra risposta di riferimento JobResQA"):
+                    st.markdown(f"**Complessità:** {selected_example.complexity_level}")
+                    st.markdown(f"**Risposta gold:** {selected_example.short_answer}")
+                    st.markdown(f"**Spiegazione gold:** {selected_example.explanation}")

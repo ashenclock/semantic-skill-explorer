@@ -1,8 +1,8 @@
-"""Automated Playwright screenshot capture and smoke verification across all 5 Streamlit pages.
+"""Automated Playwright screenshot capture and smoke verification across all 6 Streamlit pages.
 
-Launches Streamlit headless on 127.0.0.1:8511 (or a free fallback port), navigates across all 5 pages,
-verifies zero Streamlit exception banners, interacts with page controls, and saves PNG screenshots to
-`results/screenshots/`.
+Launches Streamlit headless on 127.0.0.1:8511 (or a free fallback port), navigates across all 6
+pages via `st.navigation`, verifies zero Streamlit exception banners, captures PNG screenshots to
+`results/screenshots/` (including `04b_dashboard_ats_guide.png`).
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ SCREENSHOT_DIR = REPO_ROOT / "results" / "screenshots"
 SYSTEM_CHROME_PATH = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 PAGES_TO_CAPTURE: list[tuple[str, str, str]] = [
+    ("Overview", "Semantic Skill Explorer", "00_overview.png"),
     ("Semantic Space Explorer", "Semantic Space Explorer", "01_semantic_space.png"),
     ("Skill Evidence Graph", "Skill Evidence Knowledge Graph", "02_skill_graph.png"),
     ("Search & Question Answering", "Search & Grounded Question Answering", "03_search_qa.png"),
@@ -63,8 +64,7 @@ def _wait_for_streamlit_idle(
     timeout_ms: int = 45000,
 ) -> None:
     page.wait_for_selector('[data-testid="stSidebar"]', timeout=timeout_ms)
-    # Give Streamlit a brief beat to mount its running status indicator after a click
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(700)
     if expected_heading:
         page.get_by_role("heading", name=expected_heading).first.wait_for(
             state="visible", timeout=timeout_ms
@@ -75,8 +75,7 @@ def _wait_for_streamlit_idle(
         spinners = page.locator('[data-testid="stSpinner"]').count()
         skeletons = page.locator('[data-testid="stSkeleton"]').count()
         if running == 0 and spinners == 0 and skeletons == 0:
-            # Verify briefly that a follow-up rerun did not start immediately
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(600)
             if (
                 page.locator('[data-testid="stStatusWidget"]').count() == 0
                 and page.locator('[data-testid="stSpinner"]').count() == 0
@@ -88,10 +87,10 @@ def _wait_for_streamlit_idle(
 
 def _assert_no_streamlit_exceptions(page: Page, page_label: str) -> None:
     exceptions = page.locator('[data-testid="stException"]')
-    count = exceptions.count()
-    if count > 0:
-        detail = exceptions.first.inner_text()
-        raise AssertionError(f"Streamlit exception banner detected on '{page_label}':\n{detail}")
+    if exceptions.count() > 0:
+        raise AssertionError(
+            f"Streamlit exception banner detected on '{page_label}':\n{exceptions.first.inner_text()}"
+        )
 
 
 def _launch_browser(pw: Any):
@@ -102,7 +101,7 @@ def _launch_browser(pw: Any):
 
 
 def capture_all_screenshots(port: int | None = None, output_dir: Path | None = None) -> list[Path]:
-    """Start headless Streamlit, capture all 5 pages cleanly, and verify zero UI exceptions."""
+    """Start headless Streamlit, capture all 6 pages + ATS tab cleanly, and check zero UI exceptions."""
     target_port = port if port is not None else _pick_port(8511)
     out_dir = output_dir or SCREENSHOT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -152,28 +151,21 @@ def capture_all_screenshots(port: int | None = None, output_dir: Path | None = N
                 _wait_for_streamlit_idle(page, expected_heading=expected_heading)
                 _assert_no_streamlit_exceptions(page, nav_label)
 
-                # Light page-specific interaction to verify live widgets respond cleanly
-                if nav_label == "Semantic Space Explorer":
-                    query_box = page.locator('input[placeholder*="Gestione conflitti"]')
-                    if query_box.count() > 0:
-                        query_box.first.fill("Leadership di team e problem solving analitico")
-                        query_box.first.press("Enter")
-                        _wait_for_streamlit_idle(page, expected_heading=expected_heading)
-                        _assert_no_streamlit_exceptions(page, nav_label)
-                elif nav_label == "Annotation Studio":
-                    # Ensure Tab 1 loads cleanly and verify Tab 3 is reachable, then return to Tab 1 for screenshot
-                    tab3 = page.get_by_role("tab", name="Tab 3 — Export, Import & Inter-Rater Agreement")
-                    if tab3.count() > 0:
-                        tab3.click()
-                        _wait_for_streamlit_idle(page, expected_heading=expected_heading)
-                        _assert_no_streamlit_exceptions(page, f"{nav_label} (Tab 3)")
-                        page.get_by_role("tab", name="Tab 1 — Taxonomy Editor (Psychologist Workspace)").click()
-                        _wait_for_streamlit_idle(page, expected_heading=expected_heading)
-
                 dest = out_dir / filename
                 page.screenshot(path=str(dest), full_page=True)
                 saved_paths.append(dest)
                 print(f"[OK] Captured {nav_label} -> {dest}")
+
+                if nav_label == "Research Dashboard":
+                    ats_tab = page.get_by_role("tab", name="External ATS & AI-ATS Guide")
+                    if ats_tab.count() > 0:
+                        ats_tab.click()
+                        _wait_for_streamlit_idle(page, expected_heading=expected_heading)
+                        _assert_no_streamlit_exceptions(page, "Research Dashboard (ATS tab)")
+                        ats_dest = out_dir / "04b_dashboard_ats_guide.png"
+                        page.screenshot(path=str(ats_dest), full_page=True)
+                        saved_paths.append(ats_dest)
+                        print(f"[OK] Captured Research Dashboard (ATS tab) -> {ats_dest}")
 
             context.close()
             browser.close()

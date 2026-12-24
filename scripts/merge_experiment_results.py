@@ -206,6 +206,81 @@ def _update_training_smoke_summary(exp_dir: Path, colab_v1_dir: Path) -> dict[st
     return smoke_data.get("smoke_test_run")
 
 
+def plot_sota_head_to_head(df: pd.DataFrame, output_path: Path) -> Path | None:
+    """Plot 300-DPI horizontal grouped comparison: compact fine-tuned vs external 2025-2026 SOTA."""
+    if df is None or df.empty or "model_name" not in df.columns or "pr_auc" not in df.columns:
+        return None
+    work = df.dropna(subset=["pr_auc"]).sort_values("pr_auc", ascending=True).reset_index(drop=True)
+    if work.empty:
+        return None
+
+    sns.set_theme(style="whitegrid", context="paper", font_scale=1.0)
+    plt.rcParams.update(
+        {
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "figure.dpi": 300,
+            "savefig.dpi": 300,
+            "savefig.bbox": "tight",
+        }
+    )
+
+    color_map = {
+        "finetuned_compact": "#4F46E5",
+        "hr_domain_sota": "#0284C7",
+        "zero_shot_sota": "#0EA5E9",
+        "zero_shot_legacy": "#64748B",
+        "hybrid_ensemble": "#10B981",
+        "lexical": "#94A3B8",
+    }
+    colors = [color_map.get(str(c), "#64748B") for c in work.get("category", ["reference"] * len(work))]
+    labels = []
+    for _, r in work.iterrows():
+        pm = r.get("param_count_m")
+        size_tag = f" ({float(pm):.0f}M)" if pd.notna(pm) and float(pm) > 0 else " (lex)"
+        labels.append(f"{r['model_name']}{size_tag}")
+
+    y = np.arange(len(work))
+    pr_vals = work["pr_auc"].to_numpy(dtype=float)
+    xerr = None
+    if "pr_auc_ci_low" in work.columns and "pr_auc_ci_high" in work.columns:
+        lo = np.maximum(0.0, pr_vals - work["pr_auc_ci_low"].fillna(work["pr_auc"]).to_numpy(dtype=float))
+        hi = np.maximum(0.0, work["pr_auc_ci_high"].fillna(work["pr_auc"]).to_numpy(dtype=float) - pr_vals)
+        xerr = np.vstack([lo, hi])
+
+    fig, ax = plt.subplots(figsize=(11.5, max(5.8, len(work) * 0.44 + 1.4)))
+    ax.barh(y, pr_vals, color=colors, height=0.62, edgecolor="#0F172A", linewidth=0.4, alpha=0.93, label="PR-AUC (95% grouped CI)")
+    if xerr is not None:
+        ax.errorbar(pr_vals, y, xerr=xerr, fmt="none", ecolor="#334155", elinewidth=1.0, capsize=2.8)
+    for yi, v in zip(y, pr_vals, strict=True):
+        if v >= 0.14:
+            ax.text(0.015, yi, f"{v:.3f}", va="center", ha="left", fontsize=7.8, color="#FFFFFF", fontweight="bold")
+        else:
+            ax.text(v + 0.015, yi, f"{v:.3f}", va="center", ha="left", fontsize=7.5, color="#0F172A")
+
+    if "macro_f1" in work.columns:
+        f1_vals = work["macro_f1"].fillna(0.0).to_numpy(dtype=float)
+        ax.scatter(f1_vals, y, color="#0F172A", marker="D", s=36, zorder=5, label="Macro-F1")
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=8.8)
+    ax.set_xlim(0.0, 1.02)
+    ax.set_xlabel("Score (25 Held-Out Italian CVs · 2,106 pairs · 1,000-resample grouped bootstrap)")
+    ax.set_title(
+        "Head-to-Head SOTA Comparison on Blind 3-Agent Semantic Consensus\n"
+        "(Indigo = Fine-Tuned Compact ≤300M | Blue = Zero-Shot HR/MTEB SOTA | Green = Hybrid | Slate = Lexical)",
+        fontweight="bold",
+        fontsize=10.8,
+        pad=14,
+    )
+    ax.legend(loc="lower right", frameon=True, fontsize=8.5)
+    fig.tight_layout()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path)
+    plt.close(fig)
+    return output_path
+
+
 def main() -> None:
     exp_dir = resolve_path("results/experiments")
     fig_dir = resolve_path("results/figures")
@@ -290,6 +365,11 @@ def main() -> None:
                 v2_df = pd.concat([v2_df, pd.DataFrame([ens_row])], ignore_index=True)
         out6 = plot_blind_panel_comparison(v2_df, fig_dir / "blind_panel_v2_comparison.png")
         print(f"[fig] blind_panel_v2_comparison.png -> {out6}")
+
+    sota_csv = exp_dir / "sota_head_to_head_benchmark.csv"
+    if sota_csv.exists():
+        out7 = plot_sota_head_to_head(pd.read_csv(sota_csv), fig_dir / "sota_head_to_head_comparison.png")
+        print(f"[fig] sota_head_to_head_comparison.png -> {out7}")
 
     print("[merge] All unified artifacts and 300-DPI figures ready!")
 

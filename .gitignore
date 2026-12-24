@@ -38,3 +38,13 @@ results/colab_sota/
 .streamlit/secrets.toml
 test-results/
 playwright-report/
+
+# LaTeX build artifacts (keep .tex, .bib, .pdf)
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.log
+paper/**/*.out
+paper/**/*.toc
+paper/**/*.fls
+paper/**/*.fdb_latexmk
