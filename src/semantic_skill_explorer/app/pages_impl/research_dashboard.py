@@ -462,6 +462,194 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
         st.dataframe(pd.DataFrame(cal_rows), hide_index=True, width="stretch")
 
     # ------------------------------------------------------------------
+    # 5c. Multi-Agent Blind Semantic Panel & v2 Hard-Negative Benchmark
+    # ------------------------------------------------------------------
+    panel_report: dict[str, Any] = artifacts.get("panel_agreement_report", {})
+    blind_bench: dict[str, Any] = artifacts.get("blind_panel_benchmark", {})
+    if panel_report or blind_bench:
+        st.subheader("Multi-Agent Blind Semantic Panel & v2 Hard-Negative Benchmark")
+        st.caption(
+            "Independent 3-persona blind evaluation (`llm_panel_consensus_v1`: I/O Psychometrician, "
+            "Behavioral Skeptic, Italian Computational Linguist) on all 25 held-out CVs (702 passages, "
+            "2,106 pairs). Strictly separated from `human_gold_annotations.csv`."
+        )
+        test_panel = panel_report.get("heldout_test_panel", {}) if isinstance(panel_report, dict) else {}
+        dev_panel = panel_report.get("dev_candidate_panel", {}) if isinstance(panel_report, dict) else {}
+        if test_panel:
+            p1, p2, p3, p4, p5 = st.columns(5)
+            p1.metric("Test Fleiss' κ (3-rater)", f"{test_panel.get('fleiss_kappa_overall', 0.0):.4f}")
+            p2.metric("Consensus Positives", test_panel.get("consensus_pos", 0))
+            p3.metric("Dev Cohen's κ (2-rater)", f"{dev_panel.get('cohen_kappa', 0.0):.4f}")
+            p4.metric("Dev Hard Negatives", dev_panel.get("verified_hard_negative_pairs", 0))
+            p5.metric("Human Review Queue", panel_report.get("human_review_queue_items", 0))
+
+            pw = test_panel.get("pairwise_cohen_kappa", {})
+            if pw:
+                st.caption(
+                    "Pairwise Cohen's κ (Test): "
+                    + " · ".join(f"`{k}` = {v:.4f}" for k, v in pw.items() if isinstance(v, (int, float)))
+                )
+
+        blind_rows = list(blind_bench.get("summary", [])) if isinstance(blind_bench, dict) else []
+        gated_ens_blind: dict[str, Any] = artifacts.get("gated_ensemble_blind", {})
+        ens_sum = (
+            gated_ens_blind.get("gated_fusion_ensemble", {}).get("summary")
+            if isinstance(gated_ens_blind, dict)
+            else None
+        )
+        if isinstance(ens_sum, dict) and ens_sum.get("model_name") not in {r.get("model_name") for r in blind_rows}:
+            blind_rows.append(ens_sum)
+
+        if blind_rows:
+            blind_df = pd.DataFrame(blind_rows)
+            display_cols = [
+                c
+                for c in (
+                    "model_name",
+                    "macro_f1",
+                    "f1_pos_cal_f1",
+                    "pr_auc",
+                    "brier_score",
+                    "ece",
+                    "implicit_recall_cal_f2",
+                    "ndcg@5",
+                    "mrr",
+                    "latency_ms",
+                )
+                if c in blind_df.columns
+            ]
+            st.dataframe(blind_df[display_cols], hide_index=True, width="stretch")
+            plot_cols = [
+                c
+                for c in ("macro_f1", "f1_pos_cal_f1", "pr_auc", "implicit_recall_cal_f2", "ndcg@5")
+                if c in blind_df.columns
+            ]
+            if plot_cols and "model_name" in blind_df.columns:
+                melted = blind_df.melt(
+                    id_vars=["model_name"],
+                    value_vars=plot_cols,
+                    var_name="Metric",
+                    value_name="Score",
+                )
+                fig_blind = px.bar(
+                    melted,
+                    x="model_name",
+                    y="Score",
+                    color="Metric",
+                    barmode="group",
+                    title="Blind 3-Agent Semantic Panel Comparison (Held-Out 25 CVs, llm_panel_consensus_v1)",
+                )
+                fig_blind.update_layout(height=400, xaxis_tickangle=-20, yaxis_range=[0, 1.05])
+                st.plotly_chart(fig_blind, width="stretch")
+
+        gate_by_skill = (
+            gated_ens_blind.get("gated_fusion_ensemble", {}).get("gate_weights", {}).get("by_skill", {})
+            if isinstance(gated_ens_blind, dict)
+            else {}
+        )
+        if gate_by_skill:
+            with st.expander("Learned Context-Gated Fusion Weights (Per ESCO Skill)"):
+                st.dataframe(
+                    pd.DataFrame.from_dict(gate_by_skill, orient="index").reset_index(names=["ESCO Skill"]),
+                    hide_index=True,
+                    width="stretch",
+                )
+
+    # ------------------------------------------------------------------
+    # 5d. End-to-End Gated Attention MIL & Zero-Shot NLI Diagnostics
+    # ------------------------------------------------------------------
+    mil_data: dict[str, Any] = artifacts.get("gated_attention_mil", {})
+    nli_data: dict[str, Any] = artifacts.get("zero_shot_nli", {})
+    if mil_data or nli_data:
+        st.subheader("Gated Attention MIL (Résumé-Level) & Zero-Shot NLI")
+        mil_skills = mil_data.get("skills", {}) if isinstance(mil_data, dict) else {}
+        if mil_skills:
+            st.markdown(
+                f"**Gated Attention MIL** (Ilse et al., ICML 2018) on `{mil_data.get('backbone', '')}` "
+                f"(`{mil_data.get('split', 'test_heldout')}`, `label_source={mil_data.get('label_source', 'silver_weak')}`):"
+            )
+            mil_rows = []
+            for sid, info in mil_skills.items():
+                cls_i = info.get("classification", {})
+                cal_i = info.get("calibration", {})
+                top_list = info.get("sample_top_attention", [])
+                top_snip = top_list[0]["snippet"] if top_list else ""
+                top_w = top_list[0]["attention_weight"] if top_list else None
+                mil_rows.append(
+                    {
+                        "ESCO Skill": sid,
+                        "PR-AUC": round(float(cal_i.get("pr_auc", 0.0)), 4),
+                        "Micro-F1": round(float(cls_i.get("micro_f1", 0.0)), 4),
+                        "Recall": round(float(cls_i.get("recall_pos", 0.0)), 4),
+                        "Top Attention Weight": top_w,
+                        "Sample Highlighted Evidence": top_snip,
+                    }
+                )
+            st.dataframe(pd.DataFrame(mil_rows), hide_index=True, width="stretch")
+
+        mil_blind_multi = (
+            artifacts.get("gated_ensemble_blind", {}).get("gated_attention_mil_blind_panel", {})
+            if isinstance(artifacts.get("gated_ensemble_blind"), dict)
+            else {}
+        )
+        if mil_blind_multi:
+            st.markdown(
+                "**Multi-Backbone Gated Attention MIL — Blind 3-Agent Semantic Panel (`llm_panel_consensus_v1`, 25 Held-Out CVs):**"
+            )
+            multi_rows = [
+                {
+                    "Backbone(s)": info.get("backbone_name", k),
+                    "Embedding Dim": info.get("embedding_dim"),
+                    "Mean PR-AUC": info.get("mean_pr_auc"),
+                    "Mean Macro-F1": info.get("mean_macro_f1"),
+                    "Leadership PR-AUC": info.get("skills", {}).get("leadership", {}).get("calibration", {}).get("pr_auc"),
+                    "Teamwork PR-AUC": info.get("skills", {}).get("teamwork", {}).get("calibration", {}).get("pr_auc"),
+                    "Problem Solving PR-AUC": info.get("skills", {}).get("problem_solving", {}).get("calibration", {}).get("pr_auc"),
+                }
+                for k, info in mil_blind_multi.items()
+            ]
+            st.dataframe(pd.DataFrame(multi_rows), hide_index=True, width="stretch")
+
+        if nli_data and isinstance(nli_data.get("classification"), dict):
+            n_cls = nli_data["classification"]
+            n_cal = nli_data.get("calibration", {})
+            n_ret = nli_data.get("retrieval", {})
+            st.caption(
+                f"**Zero-Shot NLI** (`{nli_data.get('hf_model', 'mDeBERTa-v3')}`, uncalibrated threshold "
+                f"`{nli_data.get('zero_shot_threshold', 0.5)}`): Macro-F1 = `{n_cls.get('macro_f1', 0.0):.4f}`, "
+                f"PR-AUC = `{n_cal.get('pr_auc', 0.0):.4f}`, ECE = `{n_cal.get('ece', 0.0):.4f}`, "
+                f"MRR = `{n_ret.get('mrr', 0.0):.4f}` (negative result: raw NLI collapses to all-positive "
+                "under 95% negative imbalance without Stage-1 pre-filtering + OOF calibration)."
+            )
+
+    # ------------------------------------------------------------------
+    # 5e. Local MLX LLM Grounded QA & SQLite Cache Telemetry
+    # ------------------------------------------------------------------
+    local_qa: dict[str, Any] = artifacts.get("local_llm_qa", {})
+    if local_qa and isinstance(local_qa.get("summary"), dict):
+        st.subheader("Local LLM Grounded QA (`Qwen3.5-4B-MLX-4bit` + SQLite Cache)")
+        l_sum = local_qa["summary"]
+        st.caption(
+            f"Backend: `{local_qa.get('backend', '')}` · Mode: `{local_qa.get('qa_mode', 'hybrid_rag')}` · "
+            f"Slice: {local_qa.get('num_examples', 0)} stratified held-out test QA pairs. "
+            f"{l_sum.get('local_geval_note', '')}"
+        )
+        q1, q2, q3, q4, q5 = st.columns(5)
+        q1.metric("LLM Token F1", f"{l_sum.get('local_llm_mean_token_f1', 0.0):.4f}", delta=f"{(l_sum.get('local_llm_mean_token_f1', 0.0) - l_sum.get('extractive_mean_token_f1', 0.0)):+.4f} vs ext.")
+        q2.metric("Evidence Overlap", f"{l_sum.get('local_llm_mean_evidence_overlap', 0.0):.4f}", delta=f"{(l_sum.get('local_llm_mean_evidence_overlap', 0.0) - l_sum.get('extractive_mean_evidence_overlap', 0.0)):+.4f} vs ext.")
+        lg_val = l_sum.get("local_geval_mean_score")
+        q3.metric("Local G-Eval (4B)", f"{lg_val:.4f}" if isinstance(lg_val, (int, float)) else "n/a")
+        q4.metric("Cold Mean Latency", f"{l_sum.get('mean_latency_ms', 0.0):.0f} ms")
+        rep_ms = l_sum.get("cached_repeat_latency_ms")
+        q5.metric("SQLite Cache Hit", f"{rep_ms:.1f} ms" if isinstance(rep_ms, (int, float)) else "n/a")
+
+        modes_comp: dict[str, Any] = artifacts.get("local_llm_qa_modes", {})
+        modes_rows = modes_comp.get("summary", []) if isinstance(modes_comp, dict) else []
+        if modes_rows:
+            st.markdown("**Task C Mode Comparison (Same 12 Stratified Held-Out Questions):**")
+            st.dataframe(pd.DataFrame(modes_rows), hide_index=True, width="stretch")
+
+    # ------------------------------------------------------------------
     # 6. External ATS Capability & Contract Audit Table
     # ------------------------------------------------------------------
     st.subheader("External ATS Capability & Contract Audit")
@@ -498,3 +686,35 @@ def render(data: dict[str, Any], artifacts: dict[str, Any]) -> None:
             ]
         )
         st.dataframe(ats_df, hide_index=True, width="stretch")
+
+    ats_gap: dict[str, Any] = artifacts.get("ats_lexical_gap", {})
+    gap_filters = ats_gap.get("lexical_ats_filters", []) if isinstance(ats_gap, dict) else []
+    if gap_filters:
+        st.markdown("#### Lexical-ATS Filter Gap Analysis (Proxy — NOT a Live Third-Party API Call)")
+        st.caption(str(ats_gap.get("disclaimer", "")))
+        gap_rows = [
+            {
+                "Filter Proxy": f.get("filter_name"),
+                "Candidate Recall": f.get("candidate_recall_overall"),
+                "Candidates Missed": f.get("candidates_missed_overall"),
+                "Miss Rate": f"{float(f.get('candidate_miss_rate', 0.0)):.1%}",
+                "Candidate False Positives": f.get("candidate_false_positives_overall"),
+                "Passage Recall": f.get("passage_recall_overall"),
+                "Implicit Passage Recall": f.get("passage_implicit_recall_overall"),
+            }
+            for f in gap_filters
+        ]
+        tri_ref = (ats_gap.get("semantic_pipeline_references") or {}).get("tri_backbone_gated_mil")
+        if isinstance(tri_ref, dict):
+            gap_rows.append(
+                {
+                    "Filter Proxy": "tri_backbone_gated_mil (Semantic Skill Explorer)",
+                    "Candidate Recall": tri_ref.get("candidate_recall_overall"),
+                    "Candidates Missed": f"recalled {tri_ref.get('candidates_recalled', '')}",
+                    "Miss Rate": "PR-AUC " + str(tri_ref.get("mean_pr_auc")),
+                    "Candidate False Positives": None,
+                    "Passage Recall": None,
+                    "Implicit Passage Recall": None,
+                }
+            )
+        st.dataframe(pd.DataFrame(gap_rows), hide_index=True, width="stretch")

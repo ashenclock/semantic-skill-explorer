@@ -1,0 +1,622 @@
+{
+  "generated_at": "2026-12-24T20:20:49.718813+00:00",
+  "status": "real_executed",
+  "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+  "split": "test_heldout_stratified_slice",
+  "num_examples": 12,
+  "judge_note": "Local G-Eval scored by Qwen3.5-4B-MLX-4bit (judge_source='local_llm'); not directly equivalent to frontier GPT-4o G-Eval.",
+  "summary": [
+    {
+      "mode": "extractive_hybrid_rag_k4",
+      "n_examples": 12,
+      "mean_token_f1": 0.2177,
+      "mean_short_answer_f1": 0.1572,
+      "mean_evidence_overlap": 0.4163,
+      "mean_local_geval": null,
+      "mean_latency_ms": 61.3
+    },
+    {
+      "mode": "qwen35_4b_hybrid_rag_k4",
+      "n_examples": 12,
+      "mean_token_f1": 0.2888,
+      "mean_short_answer_f1": 0.1621,
+      "mean_evidence_overlap": 0.4848,
+      "mean_local_geval": 0.6333,
+      "mean_latency_ms": 39.3
+    },
+    {
+      "mode": "qwen35_4b_hybrid_rag_k8",
+      "n_examples": 12,
+      "mean_token_f1": 0.3033,
+      "mean_short_answer_f1": 0.1828,
+      "mean_evidence_overlap": 0.5675,
+      "mean_local_geval": 0.65,
+      "mean_latency_ms": 17414.1
+    },
+    {
+      "mode": "qwen35_4b_full_context",
+      "n_examples": 12,
+      "mean_token_f1": 0.3119,
+      "mean_short_answer_f1": 0.2214,
+      "mean_evidence_overlap": 0.5135,
+      "mean_local_geval": 0.65,
+      "mean_latency_ms": 16171.2
+    }
+  ],
+  "cache_stats": {
+    "db_path": "/Users/antonio/Desktop/semantic-skill-explorer/data/cache/llm_cache.sqlite",
+    "total_entries": 72,
+    "total_cache_hits": 25,
+    "size_kb": 92.0,
+    "by_model": [
+      {
+        "backend": "mlx",
+        "model_id": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "entries": 72,
+        "avg_cold_latency_ms": 17836.4
+      }
+    ]
+  },
+  "details": {
+    "extractive_hybrid_rag_k4": [
+      {
+        "example_id": "it-af49e52a0255",
+        "complexity_level": "Basic",
+        "token_f1": 0.2385,
+        "short_answer_f1": 0.25,
+        "evidence_overlap": 0.8182,
+        "latency_ms": 34.168,
+        "local_geval_score": null,
+        "short_answer": "Posizione lavorativa Analista di Ricerca Senior ed Editor/trice Medico/a"
+      },
+      {
+        "example_id": "it-8e197e82e079",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.1667,
+        "short_answer_f1": 0.1818,
+        "evidence_overlap": 0.25,
+        "latency_ms": 56.66,
+        "local_geval_score": null,
+        "short_answer": "Posizione Docente e Ricercatore/trice Associato/a in Neurobiologia"
+      },
+      {
+        "example_id": "it-cb2807b52ac6",
+        "complexity_level": "Complex",
+        "token_f1": 0.2835,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.5789,
+        "latency_ms": 56.288,
+        "local_geval_score": null,
+        "short_answer": "• Competenza nella conformità normativa e garanzia della qualità"
+      },
+      {
+        "example_id": "it-678623255be6",
+        "complexity_level": "Basic",
+        "token_f1": 0.2569,
+        "short_answer_f1": 0.5333,
+        "evidence_overlap": 0.4545,
+        "latency_ms": 90.02,
+        "local_geval_score": null,
+        "short_answer": "Coordinatore/trice Amministrativo/a"
+      },
+      {
+        "example_id": "it-aff5897fa320",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.1488,
+        "short_answer_f1": 0.2,
+        "evidence_overlap": 0.1429,
+        "latency_ms": 77.344,
+        "local_geval_score": null,
+        "short_answer": "• Guida di team interfunzionali nella progettazione e implementazione di nuovi studi clinici."
+      },
+      {
+        "example_id": "it-d986d7e24aad",
+        "complexity_level": "Complex",
+        "token_f1": 0.1951,
+        "short_answer_f1": 0.0952,
+        "evidence_overlap": 0.2222,
+        "latency_ms": 56.475,
+        "local_geval_score": null,
+        "short_answer": "• Guida di team interfunzionali nella progettazione e implementazione di nuovi studi clinici."
+      },
+      {
+        "example_id": "it-93f623cc11ad",
+        "complexity_level": "Basic",
+        "token_f1": 0.2677,
+        "short_answer_f1": 0.15,
+        "evidence_overlap": 0.3333,
+        "latency_ms": 57.868,
+        "local_geval_score": null,
+        "short_answer": "Professionista della supply chain dinamico/a e orientato/a ai dettagli con oltre un decennio di esperienza in logistica, gestione delle scorte e supervisione immobiliare."
+      },
+      {
+        "example_id": "it-8121b41cf275",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2541,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.5789,
+        "latency_ms": 63.221,
+        "local_geval_score": null,
+        "short_answer": "Priorità all'eccellente ospitalità e alla consegna rapida del servizio gestendo al contempo i costi del personale e l'inventario."
+      },
+      {
+        "example_id": "it-d293e8cc036c",
+        "complexity_level": "Complex",
+        "token_f1": 0.1769,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.3333,
+        "latency_ms": 51.861,
+        "local_geval_score": null,
+        "short_answer": "Identificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti."
+      },
+      {
+        "example_id": "it-73d7bbe3acfd",
+        "complexity_level": "Basic",
+        "token_f1": 0.2333,
+        "short_answer_f1": 0.4762,
+        "evidence_overlap": 0.7143,
+        "latency_ms": 62.335,
+        "local_geval_score": null,
+        "short_answer": "Informazione non dichiarata esplicitamente; passaggio più rilevante: [AZIENDA] - Consulente - Stratega dell'Infrastruttura Tecnologica    2015 ad Oggi"
+      },
+      {
+        "example_id": "it-4467142bd595",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2339,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.4444,
+        "latency_ms": 58.536,
+        "local_geval_score": null,
+        "short_answer": "Informazione non dichiarata esplicitamente; passaggio più rilevante: Vice Responsabile"
+      },
+      {
+        "example_id": "it-8b2f02de74c2",
+        "complexity_level": "Complex",
+        "token_f1": 0.1569,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.125,
+        "latency_ms": 70.752,
+        "local_geval_score": null,
+        "short_answer": "Supporto Telecomunicazioni - Familiare"
+      }
+    ],
+    "qwen35_4b_hybrid_rag_k4": [
+      {
+        "example_id": "it-af49e52a0255",
+        "complexity_level": "Basic",
+        "token_f1": 0.4107,
+        "short_answer_f1": 0.5882,
+        "evidence_overlap": 0.9091,
+        "latency_ms": 30.844,
+        "local_geval_score": 1.0,
+        "local_geval_band": "10-10: 100% correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "La posizione più recente del candidato è **Direttore/trice della Ricerca Clinica**."
+      },
+      {
+        "example_id": "it-8e197e82e079",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2143,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.375,
+        "latency_ms": 33.86,
+        "local_geval_score": 0.2,
+        "local_geval_band": "0-2: Factually incorrect.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "No, il background educativo del candidato non supera le qualifiche preferite; al contrario, il curriculum è coerente con il ruolo richiesto."
+      },
+      {
+        "example_id": "it-cb2807b52ac6",
+        "complexity_level": "Complex",
+        "token_f1": 0.359,
+        "short_answer_f1": 0.0426,
+        "evidence_overlap": 0.4737,
+        "latency_ms": 36.227,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "Il candidato è ben posizionato per implementare il programma di conformità e garanzia della qualità, poiché possiede una competenza esplicita in questo ambito e ha supervisionato la conformità normativa e la qualità in progetti di ricerca clinica."
+      },
+      {
+        "example_id": "it-678623255be6",
+        "complexity_level": "Basic",
+        "token_f1": 0.3548,
+        "short_answer_f1": 0.1667,
+        "evidence_overlap": 0.4545,
+        "latency_ms": 51.492,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "## Sì"
+      },
+      {
+        "example_id": "it-aff5897fa320",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2361,
+        "short_answer_f1": 0.2581,
+        "evidence_overlap": 0.3571,
+        "latency_ms": 45.732,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "Il candidato possiede circa 9 anni di esperienza rilevante nella gestione di studi clinici in posizioni di leadership (dall'ottobre 2015 al presente)."
+      },
+      {
+        "example_id": "it-d986d7e24aad",
+        "complexity_level": "Complex",
+        "token_f1": 0.2025,
+        "short_answer_f1": 0.0541,
+        "evidence_overlap": 0.2778,
+        "latency_ms": 38.289,
+        "local_geval_score": 0.0,
+        "local_geval_band": "0-2: Factually incorrect.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "Il candidato non è qualificato per fungere da contatto principale per le decisioni relative al progetto negli studi clinici, poiché il curriculum non menziona alcuna pubblicazione o presentazione."
+      },
+      {
+        "example_id": "it-93f623cc11ad",
+        "complexity_level": "Basic",
+        "token_f1": 0.2393,
+        "short_answer_f1": 0.0625,
+        "evidence_overlap": 0.5556,
+        "latency_ms": 37.535,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "Il curriculum del candidato non menziona alcuna esperienza specifica nella revisione o nella gestione della documentazione medica."
+      },
+      {
+        "example_id": "it-8121b41cf275",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.3417,
+        "short_answer_f1": 0.069,
+        "evidence_overlap": 0.5789,
+        "latency_ms": 40.371,
+        "local_geval_score": 0.6,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "L'esperienza del candidato nella gestione dell'inventario e delle forniture si allinea **parzialmente** con i requisiti della posizione, poiché include esplicitamente la gestione dell'inventario e l'ordinazione di merci, ma manca di esperienza specifica nella gestione dei turni degli infermieri (RN) o nella pianificazione delle riunioni infermieristiche."
+      },
+      {
+        "example_id": "it-d293e8cc036c",
+        "complexity_level": "Complex",
+        "token_f1": 0.2323,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.2778,
+        "latency_ms": 38.722,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "Il candidato non ha esperienza esplicita nella gestione dei dati o nella reportistica per il settore sanitario."
+      },
+      {
+        "example_id": "it-73d7bbe3acfd",
+        "complexity_level": "Basic",
+        "token_f1": 0.3617,
+        "short_answer_f1": 0.5882,
+        "evidence_overlap": 0.8571,
+        "latency_ms": 39.957,
+        "local_geval_score": 1.0,
+        "local_geval_band": "10-10: 100% correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "La posizione più recente del candidato è **Consulente - Stratega dell'Infrastruttura Tecnologica**."
+      },
+      {
+        "example_id": "it-4467142bd595",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2817,
+        "short_answer_f1": 0.0606,
+        "evidence_overlap": 0.3889,
+        "latency_ms": 40.895,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "La storia lavorativa del candidato suggerisce adattabilità al turno serale (15:30-mezzanotte) in quanto ha ricoperto ruoli operativi con responsabilità di gestione dei turni e servizi clienti in contesti ad alto ritmo, inclusi un ristorante Quick Service (2009-2013) e una catena di negozi convenienza (2020-2021), dove la gestione delle operazioni si è svolta durante gli orari di punta."
+      },
+      {
+        "example_id": "it-8b2f02de74c2",
+        "complexity_level": "Complex",
+        "token_f1": 0.2316,
+        "short_answer_f1": 0.0556,
+        "evidence_overlap": 0.3125,
+        "latency_ms": 37.5,
+        "local_geval_score": 0.6,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit [cached]",
+        "short_answer": "Il curriculum del candidato non fornisce prove esplicithe della preparazione per gestire il supporto sia al personale clinico che non clinico in un contesto sanitario."
+      }
+    ],
+    "qwen35_4b_hybrid_rag_k8": [
+      {
+        "example_id": "it-af49e52a0255",
+        "complexity_level": "Basic",
+        "token_f1": 0.5349,
+        "short_answer_f1": 0.5263,
+        "evidence_overlap": 0.9091,
+        "latency_ms": 15737.283,
+        "local_geval_score": 1.0,
+        "local_geval_band": "10-10: 100% correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "La posizione più recente del/la candidato/a è **Direttore/trice della Ricerca Clinica**."
+      },
+      {
+        "example_id": "it-8e197e82e079",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.25,
+        "latency_ms": 14471.158,
+        "local_geval_score": 0.0,
+        "local_geval_band": "0-2: Factually incorrect.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "No, il background educativo del candidato non supera le qualifiche preferite; al contrario, il curriculum è coerente con il ruolo richiesto."
+      },
+      {
+        "example_id": "it-cb2807b52ac6",
+        "complexity_level": "Complex",
+        "token_f1": 0.359,
+        "short_answer_f1": 0.0426,
+        "evidence_overlap": 0.4211,
+        "latency_ms": 12688.784,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato è ben posizionato per implementare il programma di conformità e garanzia della qualità, poiché possiede una competenza esplicita in questo ambito e ha supervisionato la conformità normativa e ai protocolli durante il suo ruolo attuale."
+      },
+      {
+        "example_id": "it-678623255be6",
+        "complexity_level": "Basic",
+        "token_f1": 0.3226,
+        "short_answer_f1": 0.1667,
+        "evidence_overlap": 0.6364,
+        "latency_ms": 16647.877,
+        "local_geval_score": 0.6,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "## Sì"
+      },
+      {
+        "example_id": "it-aff5897fa320",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2273,
+        "short_answer_f1": 0.2963,
+        "evidence_overlap": 0.5714,
+        "latency_ms": 18355.687,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato possiede circa 10 anni di esperienza direttamente rilevante nella gestione di studi clinici in posizioni di leadership."
+      },
+      {
+        "example_id": "it-d986d7e24aad",
+        "complexity_level": "Complex",
+        "token_f1": 0.2555,
+        "short_answer_f1": 0.2128,
+        "evidence_overlap": 0.6111,
+        "latency_ms": 19527.032,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato è altamente qualificato per fungere da contatto principale per le decisioni negli studi clinici, grazie alla sua esperienza diretta nella conduzione di studi, nella gestione di team multidisciplinari e nella collaborazione con sponsor e comitati normativi."
+      },
+      {
+        "example_id": "it-93f623cc11ad",
+        "complexity_level": "Basic",
+        "token_f1": 0.2148,
+        "short_answer_f1": 0.1538,
+        "evidence_overlap": 0.6667,
+        "latency_ms": 13993.133,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato ha esperienza nella gestione e classificazione di documenti, ma non ha esperienza specifica nel settore medico o nella revisione della documentazione clinica."
+      },
+      {
+        "example_id": "it-8121b41cf275",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.3779,
+        "short_answer_f1": 0.0909,
+        "evidence_overlap": 0.7895,
+        "latency_ms": 19809.349,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "L'esperienza del candidato nella gestione dell'inventario e delle forniture si allinea **parzialmente** con i requisiti della posizione, poiché include attività simili ma non esplicitamente legate al settore sanitario o alla gestione degli infermieri."
+      },
+      {
+        "example_id": "it-d293e8cc036c",
+        "complexity_level": "Complex",
+        "token_f1": 0.25,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.3889,
+        "latency_ms": 17774.41,
+        "local_geval_score": 0.8,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato ha una preparazione **parziale e limitata** nella gestione dei dati e della reportistica per questa posizione sanitaria."
+      },
+      {
+        "example_id": "it-73d7bbe3acfd",
+        "complexity_level": "Basic",
+        "token_f1": 0.3636,
+        "short_answer_f1": 0.5882,
+        "evidence_overlap": 0.8571,
+        "latency_ms": 16545.919,
+        "local_geval_score": 1.0,
+        "local_geval_band": "10-10: 100% correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "La posizione più recente del candidato è **Consulente - Stratega dell'Infrastruttura Tecnologica**."
+      },
+      {
+        "example_id": "it-4467142bd595",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2756,
+        "short_answer_f1": 0.0435,
+        "evidence_overlap": 0.3333,
+        "latency_ms": 22563.321,
+        "local_geval_score": 0.8,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "La storia lavorativa del candidato suggerisce adattabilità al turno serale (15:30-mezzanotte) in quanto ha ricoperto ruoli operativi con turni serali o notturni in tutte le sue esperienze precedenti, gestendo regolarmente il personale durante le ore di punta della sera."
+      },
+      {
+        "example_id": "it-8b2f02de74c2",
+        "complexity_level": "Complex",
+        "token_f1": 0.2588,
+        "short_answer_f1": 0.0727,
+        "evidence_overlap": 0.375,
+        "latency_ms": 20855.183,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il/la candidato/a non ha dimostrato alcuna preparazione specifica per gestire il supporto sia al personale clinico che non clinico in un contesto sanitario, poiché il suo curriculum non include esperienze in ambito sanitario né competenze esplicitamente legate alla gestione di team infermieristici."
+      }
+    ],
+    "qwen35_4b_full_context": [
+      {
+        "example_id": "it-af49e52a0255",
+        "complexity_level": "Basic",
+        "token_f1": 0.525,
+        "short_answer_f1": 0.5882,
+        "evidence_overlap": 1.0,
+        "latency_ms": 11178.023,
+        "local_geval_score": 1.0,
+        "local_geval_band": "10-10: 100% correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "La posizione più recente del candidato è **Direttore/trice della Ricerca Clinica**."
+      },
+      {
+        "example_id": "it-8e197e82e079",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.1538,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.125,
+        "latency_ms": 11866.968,
+        "local_geval_score": 0.1,
+        "local_geval_band": "0-2: Factually incorrect.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "No, il background educativo del candidato non è menzionato nel curriculum fornito."
+      },
+      {
+        "example_id": "it-cb2807b52ac6",
+        "complexity_level": "Complex",
+        "token_f1": 0.3439,
+        "short_answer_f1": 0.0444,
+        "evidence_overlap": 0.5263,
+        "latency_ms": 13229.512,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato è ben posizionato per implementare il programma di conformità e garanzia della qualità, poiché possiede una competenza esplicita in questo ambito e una storia consolidata nella supervisione di studi clinici conformi alle normative."
+      },
+      {
+        "example_id": "it-678623255be6",
+        "complexity_level": "Basic",
+        "token_f1": 0.3738,
+        "short_answer_f1": 0.5455,
+        "evidence_overlap": 0.4545,
+        "latency_ms": 13839.889,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Sì, il candidato ha esperienza diretta come Coordinatore/trice Amministrativo/a."
+      },
+      {
+        "example_id": "it-aff5897fa320",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.2959,
+        "short_answer_f1": 0.3077,
+        "evidence_overlap": 0.8571,
+        "latency_ms": 20423.704,
+        "local_geval_score": 0.6,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato possiede circa 10 anni di esperienza rilevante nella gestione di studi clinici in posizioni di leadership."
+      },
+      {
+        "example_id": "it-d986d7e24aad",
+        "complexity_level": "Complex",
+        "token_f1": 0.2304,
+        "short_answer_f1": 0.1455,
+        "evidence_overlap": 0.2778,
+        "latency_ms": 16876.995,
+        "local_geval_score": 0.8,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato è altamente qualificato per fungere da contatto principale per le decisioni negli studi clinici, grazie alla sua esperienza diretta nella supervisione della gestione e dell'esecuzione di progetti di ricerca clinica e alla guida di team interfunzionali nella progettazione e implementazione di nuovi studi."
+      },
+      {
+        "example_id": "it-93f623cc11ad",
+        "complexity_level": "Basic",
+        "token_f1": 0.2791,
+        "short_answer_f1": 0.1538,
+        "evidence_overlap": 0.6667,
+        "latency_ms": 13180.027,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato non ha esperienza esplicita nella revisione della documentazione medica; possiede solo esperienza generica nella gestione e classificazione di documenti in ambito logistico."
+      },
+      {
+        "example_id": "it-8121b41cf275",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.3478,
+        "short_answer_f1": 0.0741,
+        "evidence_overlap": 0.4737,
+        "latency_ms": 17984.161,
+        "local_geval_score": 0.3,
+        "local_geval_band": "3-6: Mostly correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "L'esperienza del candidato nella gestione dell'inventario e delle forniture si allinea **parzialmente** con i requisiti della posizione, poiché include esplicitamente la gestione dell'inventario e l'ordinazione di merci, ma non menziona la gestione delle forniture mediche o cliniche specificamente richiesta dal ruolo."
+      },
+      {
+        "example_id": "it-d293e8cc036c",
+        "complexity_level": "Complex",
+        "token_f1": 0.3051,
+        "short_answer_f1": 0.0,
+        "evidence_overlap": 0.4444,
+        "latency_ms": 16995.277,
+        "local_geval_score": 0.9,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato ha una preparazione **parziale e limitata** nella gestione dei dati e della reportistica per questa posizione sanitaria."
+      },
+      {
+        "example_id": "it-73d7bbe3acfd",
+        "complexity_level": "Basic",
+        "token_f1": 0.4533,
+        "short_answer_f1": 0.5882,
+        "evidence_overlap": 0.8571,
+        "latency_ms": 13388.061,
+        "local_geval_score": 1.0,
+        "local_geval_band": "10-10: 100% correct.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "La posizione più recente del candidato è **Consulente - Stratega dell'Infrastruttura Tecnologica**."
+      },
+      {
+        "example_id": "it-4467142bd595",
+        "complexity_level": "Intermediate",
+        "token_f1": 0.1961,
+        "short_answer_f1": 0.0526,
+        "evidence_overlap": 0.1667,
+        "latency_ms": 23572.012,
+        "local_geval_score": 0.2,
+        "local_geval_band": "0-2: Factually incorrect.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il curriculum del candidato non fornisce evidenze esplicithe di adattamento a un turno serale (15:30-mezzanotte), poiché tutte le esperienze lavorative riportate si concentrano su orari diurni o turni standard di lavoro."
+      },
+      {
+        "example_id": "it-8b2f02de74c2",
+        "complexity_level": "Complex",
+        "token_f1": 0.2385,
+        "short_answer_f1": 0.1569,
+        "evidence_overlap": 0.3125,
+        "latency_ms": 21519.646,
+        "local_geval_score": 0.8,
+        "local_geval_band": "7-9: Correct but missing minor details.",
+        "backend": "local_mlx:mlx-community/Qwen3.5-4B-MLX-4bit",
+        "short_answer": "Il candidato ha esperienza amministrativa e di supporto in contesti operativi, ma il curriculum non evidenzia esplicitamente la gestione di un team clinico (infermieri) né competenze specifiche per l'organizzazione dei turni degli infermieri registrati (RN) in un ambiente sanitario."
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "model_name": "zero_shot_nli",
+  "hf_model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "split": "test_heldout",
+  "label_source": "silver_weak",
+  "execution_status": "real_executed",
+  "zero_shot_threshold": 0.5,
+  "classification": {
+    "macro_f1": 0.04835065521915951,
+    "micro_f1": 0.05080721747388414,
+    "precision_macro": 0.02540360873694207,
+    "recall_macro": 0.5,
+    "precision_pos": 0.05080721747388414,
+    "recall_pos": 1.0,
+    "f1_pos": 0.09670131043831902,
+    "implicit_recall": 1.0,
+    "explicit_recall": 1.0,
+    "confusion_matrix": [
+      [
+        0,
+        1999
+      ],
+      [
+        0,
+        107
+      ]
+    ],
+    "support_total": 2106,
+    "support_pos": 107,
+    "support_neg": 1999,
+    "implicit_support": 69,
+    "explicit_support": 38
+  },
+  "retrieval": {
+    "mrr": 0.45085470085470086,
+    "num_queries": 3.0,
+    "p@1": 0.3333333333333333,
+    "r@1": 0.009523809523809523,
+    "ndcg@1": 0.1111111111111111,
+    "p@3": 0.2222222222222222,
+    "r@3": 0.01569664902998236,
+    "ndcg@3": 0.07821312100379275,
+    "p@5": 0.20000000000000004,
+    "r@5": 0.0218694885361552,
+    "ndcg@5": 0.07275651752812563,
+    "p@10": 0.20000000000000004,
+    "r@10": 0.0437389770723104,
+    "ndcg@10": 0.08557826554725717
+  },
+  "calibration": {
+    "pr_auc": 0.0710385486803412,
+    "pr_auc_calibrated": 0.0710385486803412,
+    "brier_score": 0.9400652210030913,
+    "ece": 0.9442285898177826
+  },
+  "latency_ms_per_query": 9209.21
+}

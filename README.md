@@ -2,9 +2,9 @@
 
 A reproducible, leakage-free research platform for **behavioral skill evidence classification (Task A)**, **semantic evidence retrieval (Task B)**, and **résumé-based question answering (Task C)** on Italian résumés ([JobResQA-IT](https://github.com/Avature/jobresqa-benchmark), [arXiv:2601.23183](https://arxiv.org/abs/2601.23183)) grounded in the **EU ESCO v1.2.0 Italian taxonomy**.
 
-Designed from the ground up for **dual-platform execution**:
-- **Apple Silicon (macOS M1/M2/M3/M4):** native **Apple MLX** (`mlx` + `mlx-embeddings`) and **PyTorch MPS** (`configs/apple_mlx.yaml`).
-- **NVIDIA GPU (RTX 4060 8 GB VRAM, CUDA):** automatic CUDA detection, `bf16`/`fp16` mixed precision, gradient accumulation, gradient checkpointing, peak VRAM telemetry, and 5-seed contrastive training (`configs/rtx4060_8gb.yaml`).
+Designed for **dual-platform execution**:
+- **Apple Silicon (M1/M2/M3/M4):** native **Apple MLX** (`mlx`, `mlx-embeddings`, **`mlx-lm`** with **`Qwen3.5-4B-MLX-4bit`**) and **PyTorch MPS** (`configs/apple_mlx.yaml`).
+- **NVIDIA GPU (RTX 4060 8 GB / Google Colab T4–L4 CUDA):** automatic CUDA detection, `bf16`/`fp16` mixed precision, gradient accumulation, gradient checkpointing, peak VRAM telemetry (`configs/rtx4060_8gb.yaml`, `configs/colab_l4_24gb.yaml`).
 - **CPU fallback:** deterministic offline execution everywhere.
 
 > **Ethical & Scientific Non-Diagnostic Disclaimer**  
@@ -12,147 +12,115 @@ Designed from the ground up for **dual-platform execution**:
 
 ---
 
-## 1. Installation & Environment Setup
+## 1. Installation & Quickstart
 
-Requires **Python 3.11–3.12** (3.12 recommended; prebuilt wheels for PyTorch, Gensim, MLX, and Playwright) and [`uv`](https://docs.astral.sh/uv/).
+Requires **Python 3.11–3.12** (3.12 recommended) and [`uv`](https://docs.astral.sh/uv/).
 
-### Option A — macOS Apple Silicon (MLX + PyTorch MPS)
+### macOS Apple Silicon (MLX + PyTorch MPS)
 ```zsh
 git clone https://github.com/ashenclock/semantic-skill-explorer.git
 cd semantic-skill-explorer
 make setup-mlx
-# or manually:
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -r requirements-mlx.txt
-uv pip install --python .venv/bin/python --no-deps -e .
 ```
 
-### Option B — NVIDIA RTX 4060 8 GB VRAM (Linux / Windows CUDA 12.4)
+### NVIDIA RTX 4060 8 GB (Linux / Windows CUDA 12.4)
 ```bash
 git clone https://github.com/ashenclock/semantic-skill-explorer.git
 cd semantic-skill-explorer
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cu124
-uv pip install --python .venv/bin/python -r requirements-cuda.txt
-uv pip install --python .venv/bin/python --no-deps -e .
+make setup-cuda
 ```
 
-### Optional Environment Variables (Never Commit `.env`)
+### Exact Reproduction Commands
 ```bash
-cp .env.example .env
-# Optional: set LLM_API_KEY / LLM_BASE_URL / LLM_MODEL for live LLM QA & Avature G-Eval judge
-# Optional: set HARLY_*, FRAPPE_HR_*, ZOHO_RECRUIT_* for live synthetic-CV ATS tests
-```
+# 1. Download, validate, segment (contextual chunks, 100% span fidelity) & build zero-leakage splits
+make data
 
----
+# 2. Precompute & persist embedding caches (.npz) + SQLite query/pair/LLM caches (zero repeat inference)
+make precompute
 
-## 2. Exact Execution Commands
-
-```bash
-# 1. Download, validate, deduplicate, segment & build zero-leakage splits (25 test / 80 dev 5-fold)
-.venv/bin/python scripts/prepare_dataset.py
-
-# 2a. Fast baseline run (University track + BM25 + lexical ablations)
-.venv/bin/python scripts/run_experiments.py --fast
-
-# 2b. Full Apple Silicon run (University + Research + MLX + Reranker + Contrastive Smoke + 8 Ablations + Calibration)
+# 3. Run full benchmark + 8 ablations + OOF Platt calibration
 .venv/bin/python scripts/run_experiments.py --config configs/apple_mlx.yaml --include-neural --include-reranker --smoke-train
 
-# 2c. Full NVIDIA RTX 4060 8 GB run (CUDA bf16, gradient checkpointing, 5-seed capable)
-.venv/bin/python scripts/run_experiments.py --config configs/rtx4060_8gb.yaml --include-neural --include-reranker --smoke-train
+# 4. Run blind multi-agent panel consensus, gated ensemble, ATS gap proxy, and local LLM QA mode comparison
+.venv/bin/python scripts/build_panel_consensus.py <panel_annotation_dir>
+.venv/bin/python scripts/run_gated_ensemble_blind_panel.py
+.venv/bin/python scripts/run_ats_lexical_gap_analysis.py
+.venv/bin/python scripts/run_local_llm_qa_modes.py
 
-# 3. Task C Résumé QA Benchmark (full_context vs bm25_rag vs dense_rag vs hybrid_rag; add --use-live-geval if LLM_API_KEY set)
-.venv/bin/python scripts/run_qa_benchmark.py --config configs/apple_mlx.yaml --include-jd
+# 5. Colab CUDA v2 Hard-Negative + Contextual Chunking job & unified merge + 6 publication figures
+colab exec -s sse-v2 --timeout 0 -f scripts/colab_v2_hardneg_job.py
+.venv/bin/python scripts/merge_experiment_results.py
 
-# 4. External ATS Capability & Contract Audit (Harly, Frappe HR, Zoho Recruit, OpenCATS — synthetic CVs only)
-.venv/bin/python scripts/run_ats_audit.py
+# 6. Task C Résumé QA benchmark (136 held-out questions) & External ATS contract audit
+make qa
+make ats
 
-# 5. Launch the 5-page interactive Streamlit Research Application
-.venv/bin/python -m streamlit run src/semantic_skill_explorer/app/streamlit_app.py
+# 7. Launch the 5-page Streamlit Research App
+make app
 
-# 6. Run automated test suite (unit + contract + Playwright E2E) and lint
-.venv/bin/python -m ruff check src tests scripts
+# 8. Lint, full test suite (unit + contract + cache + gated ensemble + Playwright E2E), and screenshots
+make lint
 .venv/bin/python -m pytest -v -m "not live_api"
-
-# 7. Capture fresh Playwright screenshots of all 5 Streamlit pages
-.venv/bin/python scripts/capture_screenshots.py
+make screenshots
 ```
 
 ---
 
-## 3. Dataset & Zero-Leakage Validation Summary (`jobresqa.it.tsv`)
+## 2. Dataset & Zero-Leakage Protocol (`jobresqa.it.tsv`)
 
 - **581 QA rows** (`language="it"`, `Complex`: 214, `Intermediate`: 213, `Basic`: 154)
-- **105 unique résumés** (`105` unique SHA-256 text hashes; mean `523.7` words), segmented into **3,342 section-aware Italian passages** (`100%` exact `char_start:char_end` span fidelity)
-- **Anomalies detected & handled:** `101` unique `jd_id`s map to `103` distinct JD text hashes (`jd_id` `14301` & `9073` have 2 text variants); `4` JDs are shared by 2 résumés each -> grouped into **101 connected components** before splitting
-- **Verified Zero-Leakage Splits (`seed=42`, 0/7 overlaps):**
-  - **Development:** **80 résumés** (78 groups, 2,640 passages) across 5 balanced `StratifiedGroupKFold` folds (16 résumés/fold)
-  - **Held-Out Test:** **25 résumés** (23 groups, 702 passages) — never touched during training, threshold tuning, or calibration
-- **Strict Label Separation:** `data/annotations/human_gold_annotations.csv` (empty, reserved for human psychologists) is strictly separated from `data/annotations/silver_labels.csv` (`label_source="silver_weak"`).
+- **105 unique résumés** (SHA-256 deduplicated), segmented into **3,342 section-aware contextual Italian passages** (`[SEZIONE: ... | CONTESTO: ...]`, `100%` exact `char_start:char_end` span integrity)
+- **101 unique `jd_id`s** (`103` JD hashes; `4` shared JDs grouped into **101 bipartite connected components**)
+- **Zero-leakage split (`seed=42`, 0/7 overlaps):** **80 dev résumés** (`5` folds, `2,640` passages) + **25 held-out test résumés** (`702` passages, `2,106` pairs)
+- **Strict label governance:**
+  - `data/annotations/human_gold_annotations.csv`: untouched (header-only), reserved strictly for human psychologists.
+  - `data/annotations/llm_panel_silver_{dev,test,consensus}.csv`: 3-persona blind semantic panel (`psychometrician`, `skeptic`, `linguist`, **Fleiss' $\kappa = 0.9079$**, `200/251 = 79.7%` implicit; `61` disagreements queued in `human_priority_review_queue.csv`). Explicitly tagged `label_source="silver_weak"`, `annotator_id="llm_panel_consensus_v1"`.
+  - `data/annotations/silver_labels.csv`: initial rule-assisted `silver_weak` baseline labels.
 
 ---
 
-## 4. Real Executed Benchmark Results (Apple M1 `mps` + `MLX 0.33.0`, Held-Out Test: 25 CVs / 702 Passages)
+## 3. Unified Real Benchmark Results (Held-Out Test: 25 CVs / 702 Passages)
 
-> **Provenance Notice:** Task A & Task B results below are evaluated against `label_source="silver_weak"` (all thresholds and per-skill Platt calibrators fitted strictly out-of-fold on `dev_cv`). Because `silver_weak` rules use lexical patterns for explicit matches, `exact_keyword` exhibits expected lexical circularity on explicit items (`1.000`) while missing ~70% of implicit behavioral evidence (`0.3043`). Human gold annotation via **Annotation Studio** is required for unbiased publication metrics.
+### A. Blind 3-Agent Semantic Panel Consensus (`llm_panel_consensus_v1`, 2,106 Pairs, 79.7% Implicit)
 
-### Task A (Classification + OOF Platt Calibration) & Task B (Retrieval)
+| Model | Hardware | Macro-F1 (95% CI) | Cal. Pos-F1 | PR-AUC (95% CI) | Brier | Impl. Rec (F2) | MRR | nDCG@5 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **`finetuned_v2_hardneg`** *(110M + ctx + hard neg)* | Colab T4 (`bf16`) | **`0.8220`** `[0.794, 0.852]` | `0.4899` | **`0.7412`** `[0.690, 0.798]` | `0.0817` | `0.645` | **`1.0000`** | **`0.7293`** |
+| `hybrid_rrf_v2` *(BM25 + v2)* | Colab T4 (`bf16`) | `0.7518` `[0.713, 0.786]` | `0.4663` | `0.7280` `[0.674, 0.784]` | `0.1351` | `0.530` | **`1.0000`** | `0.6276` |
+| `hybrid_rrf_v2_rerank` *(+ **`BGE-Reranker-v2-m3`**)* | Colab T4 (`bf16`) | `0.7518` `[0.713, 0.786]` | **`0.5362`** | `0.7043` `[0.646, 0.762]` | `0.1053` | `0.535` | **`1.0000`** | `0.5398` |
+| `tfidf_cosine` | Colab T4 / CPU | `0.7460` `[0.719, 0.774]` | `0.4254` | `0.6002` `[0.511, 0.678]` | `0.1318` | `0.710` | **`1.0000`** | `0.5788` |
+| `exact_keyword` | Colab T4 / CPU | `0.7359` `[0.699, 0.765]` | `0.4459` | `0.5125` `[0.420, 0.589]` | `0.1352` | `0.635` | `0.8333` | `0.4469` |
+| `gated_fusion_ensemble` *(5 cached models + sections)* | Apple M1 (MLX+MPS) | `0.7199` `[0.680, 0.752]` | `0.5180` | `0.5341` `[0.432, 0.622]` | `0.0833` | `0.405` | **`1.0000`** | `0.6220` |
+| `italian_biencoder` *(pretrained SBERT-IT)* | Colab T4 (`bf16`) | `0.6922` `[0.645, 0.733]` | `0.2951` | `0.4593` `[0.356, 0.554]` | `0.1265` | **`0.785`** | **`1.0000`** | `0.7192` |
+| `bm25` *(Okapi)* | Colab T4 / CPU | `0.6602` `[0.612, 0.708]` | `0.5330` | `0.5951` `[0.518, 0.665]` | **`0.0753`** | `0.560` | **`1.0000`** | `0.6021` |
+| `bge_m3_zeroshot` *(**`BAAI/bge-m3`**, 568M)* | Colab T4 (`bf16`) | `0.6345` `[0.597, 0.672]` | `0.2760` | `0.3194` `[0.269, 0.380]` | `0.1298` | `0.745` | `0.8333` | `0.4850` |
+| `hybrid_rrf_bge_m3` | Colab T4 (`bf16`) | `0.6341` `[0.584, 0.677]` | `0.3789` | `0.5119` `[0.451, 0.577]` | `0.1352` | **`0.785`** | **`1.0000`** | `0.4824` |
 
-| Track | Model | Status | Macro-F1 | PR-AUC | Brier | ECE | Implicit Recall (`F1`) | Implicit Recall (`F2` Human-Review) | MRR | nDCG@5 | Latency (ms/q) |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| University | `exact_keyword` | Real Executed | `0.8428` | `0.5554` | `0.0480` | `0.0105` | `0.3043` | `0.0725` | `1.0000` | `0.6408` | `97.4` |
-| University | `tfidf_cosine` | Real Executed | `0.7213` | `0.5130` | `0.0459` | `0.0104` | `0.3043` | `0.3913` | `1.0000` | `0.4911` | `55.7` |
-| University | `word2vec_cbow` *(105-CV smoke)* | Smoke Test | `0.5390` | `0.1684` | `0.0480` | `0.0107` | `0.0435` | `0.1449` | `0.8333` | `0.4110` | `23.0` |
-| University | `word2vec_skipgram` *(105-CV smoke)* | Smoke Test | `0.5436` | `0.1495` | `0.0475` | `0.0153` | `0.0435` | `0.4638` | `0.2421` | `0.2640` | `23.3` |
-| Research | `bm25` | Real Executed | `0.7330` | `0.5317` | **`0.0336`** | `0.0125` | `0.2754` | **`0.6957`** | `1.0000` | `0.4969` | `24.7` |
-| Research | `italian_biencoder` *(BERT-IT XXL)* | Real Executed | `0.6522` | `0.2670` | `0.0438` | `0.0106` | `0.3043` | **`0.5217`** | `0.7000` | `0.4464` | `1372.4` |
-| Research | `multilingual_biencoder` *(MiniLM-L12)* | Real Executed | `0.6575` | `0.3224` | `0.0411` | **`0.0066`** | `0.1594` | `0.4348` | `0.4861` | `0.2001` | `485.0` |
-| Research | `finetuned_italian_biencoder` *(4-step MPS smoke)* | Smoke Test | `0.6352` | `0.2878` | `0.0439` | `0.0127` | **`0.3478`** | `0.4493` | `0.6944` | `0.4027` | `1390.2` |
-| Research | `hybrid_rrf` *(BM25 + IT Bi-Encoder)* | Real Executed | `0.6967` | `0.4354` | `0.0480` | `0.0106` | `0.2319` | `0.3043` | `0.8333` | `0.4607` | `132.7` |
-| Research | `hybrid_rrf_rerank` *(+ mMarco Cross-Encoder)* | Real Executed | `0.6967` | `0.4201` | `0.0420` | `0.0171` | `0.2319` | `0.3913` | `0.8333` | **`0.4979`** | `1890.9` |
-| Research | `mlx_embedding` *(Apple MLX E5-Small)* | Real Executed | `0.5945` | `0.2189` | `0.0478` | `0.0103` | `0.2319` | `0.3333` | `0.8333` | `0.3833` | `4496.2` |
+### B. Résumé-Level Multi-Backbone Gated Attention MIL (Ilse et al., ICML 2018)
+- **Blind Panel (25 held-out CVs):** **`tri_it_mlx_multi`** (`[SBERT-IT ; MLX E5 ; MiniLM]`): **`mean PR-AUC = 0.9339`**, **`mean Macro-F1 = 0.5880`**, **`81.54%` candidate recall (`53/65`)** (vs `italian_biencoder` `0.9112`, `dual_it_plus_mlx` `0.9039`, `mlx_embedding` `0.8928`).
+- **Lexical-ATS Filter Gap Proxy (`execution_mode="lexical_ats_semantics_proxy"`, NOT live API):** `ats_sql_like_canonical` misses **`43/65` (`66.2%`)** candidates (`0.5%` implicit passage recall); `ats_boolean_expanded` misses **`30/65` (`46.2%`)** (`8.0%` implicit passage recall).
 
-### Controlled Single-Factor Ablation Study (All 8/8 Executed)
+### C. Legacy `silver_weak` CUDA v1 + Apple MLX & Controlled Ablations
+- Full 11-model benchmark (`results/experiments/benchmark_results.csv`), all 8/8 controlled ablations (`ablation_results.csv`), 5-seed training stability (`colab_5seed_training.json`, `mean val = 0.4445 ± 0.0086`, peak VRAM `2.50 GB`), `BGE-M3` Gated Attention MIL (`leadership` PR-AUC `0.9746`), and honest negative Zero-Shot NLI result (`mDeBERTa-v3` raw `0.5`: `PR-AUC = 0.0710`, `ECE = 0.9442`).
 
-| Ablation | Status | Baseline Macro-F1 | Variant Macro-F1 | $\Delta$ Macro-F1 | $\Delta$ Implicit Recall | $\Delta$ nDCG@5 |
-|---|---|---:|---:|---:|---:|---:|
-| 1. `keyword_vs_tfidf` | Real Executed | `0.7890` | `0.7337` | `-0.0553` | **`+0.1014`** | `-0.1083` |
-| 2. `labels_vs_synonyms` | Real Executed | `0.6542` | `0.7337` | **`+0.0796`** | `+0.0000` | **`+0.3160`** |
-| 3. `synonyms_vs_indicators` | Real Executed | `0.7337` | `0.7213` | `-0.0124` | **`+0.0870`** | `-0.0029` |
-| 4. `cbow_vs_skipgram` | Smoke Test | `0.5390` | `0.5436` | `+0.0046` | `+0.0000` | `-0.1470` |
-| 5. `pretrained_vs_finetuned` | Smoke Test | `0.6522` | `0.6352` | `-0.0170` | **`+0.0435`** | `-0.0437` |
-| 6. `bm25_vs_dense` | Real Executed | `0.7330` | `0.6522` | `-0.0808` | **`+0.0290`** | `-0.0505` |
-| 7. `dense_vs_hybrid` | Real Executed | `0.6522` | `0.6967` | **`+0.0445`** | `-0.0725` | **`+0.0143`** |
-| 8. `hybrid_without_vs_with_reranking` | Real Executed | `0.6967` | `0.6967` | `+0.0000` | `+0.0000` | **`+0.0372`** |
+### D. Task C Résumé QA — Local **`Qwen3.5-4B-MLX-4bit`** (Apple M1 8 GB, 12 Stratified Held-Out Questions)
 
-### Task C — Résumé QA Benchmark (136 Held-Out Test QA Pairs, Anti-Leakage Enforced)
+| Mode | Token F1 | Short Answer F1 | Evidence Overlap | Local G-Eval (4B) | Mean Latency |
+|---|---:|---:|---:|---:|---:|
+| `extractive_hybrid_rag_k4` | `0.2177` | `0.1572` | `0.4163` | — | `61.3 ms` |
+| `qwen35_4b_hybrid_rag_k4` *(SQLite cached)* | `0.2888` | `0.1621` | `0.4848` | `0.6333` | **`39.3 ms`** |
+| **`qwen35_4b_hybrid_rag_k8`** *(contextual)* | `0.3033` | `0.1828` | **`0.5675`** | **`0.6500`** | `17.4 s` *(cold; cached after)* |
+| **`qwen35_4b_full_context`** *(capped 3k chars)* | **`0.3119`** | **`0.2214`** | `0.5135` | **`0.6500`** | `16.2 s` *(cold; cached after)* |
 
-| Mode | Status | Token F1 | Explanation F1 | Evidence Overlap | Basic F1 | Intermediate F1 | Complex F1 | Latency (ms) | Live G-Eval |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `full_context` | Real Executed | `0.1723` | `0.1371` | `0.2107` | `0.1654` | `0.1722` | `0.1771` | `2.8` | `None` *(offline proxy)* |
-| `bm25_rag` | Real Executed | `0.1859` | `0.1724` | `0.3123` | `0.1646` | `0.1913` | `0.1942` | `2.8` | `None` *(offline proxy)* |
-| **`dense_rag`** | Real Executed | **`0.1954`** | **`0.1830`** | `0.3353` | **`0.1811`** | `0.2002` | **`0.1999`** | `423.3` | `None` *(offline proxy)* |
-| **`hybrid_rag`** | Real Executed | `0.1931` | `0.1796` | **`0.3543`** | `0.1810` | **`0.2020`** | `0.1917` | `19.7` | `None` *(offline proxy)* |
-
-### Contrastive Training Smoke Test (`mps` `fp16`, Dev-Only Verified Pairs)
-- `nickprock/sentence-bert-base-italian-xxl-uncased`: `798` verified train pairs / `64` val pairs, `batch_size=4`, `grad_accum=2`, `max_seq_length=192`, `gradient_checkpointing=True`, `4` steps in **`56.71 s`**, peak **`1,270.44 MB`** MPS VRAM / **`912.67 MB`** RSS, loss `0.0451`, val cosine separation `0.2058`. Full 5-seed training (`configs/rtx4060_8gb.yaml`) is ready to run on NVIDIA RTX 4060 8 GB.
+*(Full 136-question extractive Task C comparison across `full_context`, `bm25_rag`, `dense_rag`, and `hybrid_rag` is in `results/experiments/qa_benchmark.csv`.)*
 
 ---
 
-## 5. Additional Research Capabilities
-- **Zero-Shot NLI Entailment (`models/zero_shot_nli.py`):** Multilingual `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` for zero-shot Italian behavioral evidence detection without lexical silver-label bias.
-- **Gated Attention Pooling & E2E Résumé MIL (`models/gated_attention.py`):** Token-level gated attention pooling and résumé-level Multiple Instance Learning (Ilse et al., ICML 2018) with interpretable per-passage attention weights.
-- **Tunable BM25 / BM25F (`models/lexical.py`):** Configurable `(k1, b)` and section-level field weights (`ESPERIENZA`, `PROGETTI`, `SINTESI`, `COMPETENZE`).
-- **5-Page Interactive Streamlit App:** Semantic Space Explorer (2D/3D PCA & UMAP + PDF/TXT upload & projection + original-space cosine neighbors), Skill Evidence Graph (6-layer NetworkX+Plotly with clickable verbatim passage provenance), Search & QA (side-by-side comparison), Research Dashboard (benchmarks + calibration + ablations + ATS audit), and Annotation Studio (ESCO taxonomy editor + human gold annotator + Cohen's κ / Fleiss' κ / Krippendorff's α).
-
----
-
-## 6. Repository Structure & Documentation
-- [docs/methodology.md](docs/methodology.md) — Experimental design, zero-leakage protocol, University vs Research separation
-- [docs/dataset_and_annotations.md](docs/dataset_and_annotations.md) — Validated JobResQA-IT schema, anomalies, ESCO v1.2 URIs, silver vs gold governance
-- [docs/ats_benchmark_audit.md](docs/ats_benchmark_audit.md) — Verified API audit of Harly, Frappe HR, Zoho Recruit, OpenCATS
-- [docs/sota_comparison.md](docs/sota_comparison.md) — SOTA comparison (JobBERT, SkillSpan, BGE-M3, Zero-Shot NLI, SPLADE, Avature JobResQA)
-- [docs/status_and_blockers.md](docs/status_and_blockers.md) — Honest record of completed runs, smoke tests, and pending NVIDIA RTX 4060 / human gold items
-- [notebooks/01_university_experiment_tfidf_word2vec.ipynb](notebooks/01_university_experiment_tfidf_word2vec.ipynb) — Isolated university track notebook
-- `results/figures/` — 5 publication-ready 300 DPI PNG figures generated solely from executed runs
-- `results/screenshots/` — 5 Playwright screenshots of the running Streamlit app
+## 4. Documentation & Artifacts
+- [docs/methodology.md](docs/methodology.md) — Experimental design, zero-leakage protocol, University vs Research tracks
+- [docs/dataset_and_annotations.md](docs/dataset_and_annotations.md) — JobResQA-IT schema, anomalies, ESCO v1.2 URIs, silver vs gold governance
+- [docs/ats_benchmark_audit.md](docs/ats_benchmark_audit.md) — Verified API audit (Harly, Frappe HR, Zoho Recruit, OpenCATS) + Lexical-ATS Filter Gap proxy
+- [docs/sota_comparison.md](docs/sota_comparison.md) — Full SOTA comparison, blind panel v2, multi-backbone MIL, Zero-Shot NLI, and next upgrades
+- [docs/status_and_blockers.md](docs/status_and_blockers.md) — Verified runs, smoke tests, and remaining human/API items
+- `results/figures/` — 6 publication-ready 300-DPI PNG figures generated strictly from real executed runs
+- `results/screenshots/` — 5 Playwright screenshots of the running 5-page Streamlit app

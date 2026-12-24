@@ -1,0 +1,162 @@
+{
+  "label_source": "silver_weak",
+  "best_val_metric": 0.458939,
+  "best_seed_dir": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_seed404",
+  "runs": [
+    {
+      "run_id": "contrastive_4a515cb3",
+      "status": "completed",
+      "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+      "device": "cuda",
+      "mixed_precision": "bf16",
+      "seed": 42,
+      "train_pairs_count": 774,
+      "val_pairs_count": 183,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 2,
+      "max_seq_length": 256,
+      "gradient_checkpointing": true,
+      "epochs_completed": 3,
+      "steps_completed": 75,
+      "elapsed_seconds": 297.1044,
+      "peak_vram_mb": 2496.79,
+      "peak_rss_mb": 2193.61,
+      "loss_history": [
+        0.042499,
+        0.024476,
+        0.01888
+      ],
+      "val_metric_history": [
+        0.315131,
+        0.421344,
+        0.4436
+      ],
+      "checkpoint_path": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_seed42",
+      "notes": "Verified-pair contrastive fine-tuning (completed) on cuda (bf16); train_pairs=774, val_pairs=183, steps=75."
+    },
+    {
+      "run_id": "contrastive_fa33cca5",
+      "status": "completed",
+      "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+      "device": "cuda",
+      "mixed_precision": "bf16",
+      "seed": 101,
+      "train_pairs_count": 774,
+      "val_pairs_count": 183,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 2,
+      "max_seq_length": 256,
+      "gradient_checkpointing": true,
+      "epochs_completed": 3,
+      "steps_completed": 75,
+      "elapsed_seconds": 311.8419,
+      "peak_vram_mb": 2498.62,
+      "peak_rss_mb": 2269.5,
+      "loss_history": [
+        0.043137,
+        0.02492,
+        0.019382
+      ],
+      "val_metric_history": [
+        0.343227,
+        0.421333,
+        0.437171
+      ],
+      "checkpoint_path": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_seed101",
+      "notes": "Verified-pair contrastive fine-tuning (completed) on cuda (bf16); train_pairs=774, val_pairs=183, steps=75."
+    },
+    {
+      "run_id": "contrastive_87b31360",
+      "status": "completed",
+      "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+      "device": "cuda",
+      "mixed_precision": "bf16",
+      "seed": 202,
+      "train_pairs_count": 774,
+      "val_pairs_count": 183,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 2,
+      "max_seq_length": 256,
+      "gradient_checkpointing": true,
+      "epochs_completed": 3,
+      "steps_completed": 75,
+      "elapsed_seconds": 317.0148,
+      "peak_vram_mb": 2489.7,
+      "peak_rss_mb": 2270.02,
+      "loss_history": [
+        0.037958,
+        0.02357,
+        0.017893
+      ],
+      "val_metric_history": [
+        0.325357,
+        0.41024,
+        0.447213
+      ],
+      "checkpoint_path": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_seed202",
+      "notes": "Verified-pair contrastive fine-tuning (completed) on cuda (bf16); train_pairs=774, val_pairs=183, steps=75."
+    },
+    {
+      "run_id": "contrastive_7b463e91",
+      "status": "completed",
+      "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+      "device": "cuda",
+      "mixed_precision": "bf16",
+      "seed": 303,
+      "train_pairs_count": 774,
+      "val_pairs_count": 183,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 2,
+      "max_seq_length": 256,
+      "gradient_checkpointing": true,
+      "epochs_completed": 3,
+      "steps_completed": 75,
+      "elapsed_seconds": 317.5687,
+      "peak_vram_mb": 2501.61,
+      "peak_rss_mb": 2270.18,
+      "loss_history": [
+        0.041698,
+        0.026417,
+        0.019502
+      ],
+      "val_metric_history": [
+        0.32223,
+        0.42901,
+        0.435587
+      ],
+      "checkpoint_path": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_seed303",
+      "notes": "Verified-pair contrastive fine-tuning (completed) on cuda (bf16); train_pairs=774, val_pairs=183, steps=75."
+    },
+    {
+      "run_id": "contrastive_82fbc031",
+      "status": "completed",
+      "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+      "device": "cuda",
+      "mixed_precision": "bf16",
+      "seed": 404,
+      "train_pairs_count": 774,
+      "val_pairs_count": 183,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 2,
+      "max_seq_length": 256,
+      "gradient_checkpointing": true,
+      "epochs_completed": 3,
+      "steps_completed": 75,
+      "elapsed_seconds": 312.5512,
+      "peak_vram_mb": 2503.38,
+      "peak_rss_mb": 2270.35,
+      "loss_history": [
+        0.040179,
+        0.022712,
+        0.017241
+      ],
+      "val_metric_history": [
+        0.369916,
+        0.444255,
+        0.458939
+      ],
+      "checkpoint_path": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_seed404",
+      "notes": "Verified-pair contrastive fine-tuning (completed) on cuda (bf16); train_pairs=774, val_pairs=183, steps=75."
+    }
+  ]
+}

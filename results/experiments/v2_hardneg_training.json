@@ -1,0 +1,33 @@
+{
+  "run_id": "contrastive_1915a9a5",
+  "status": "completed",
+  "model_name": "nickprock/sentence-bert-base-italian-xxl-uncased",
+  "device": "cuda",
+  "mixed_precision": "bf16",
+  "seed": 42,
+  "train_pairs_count": 868,
+  "val_pairs_count": 255,
+  "batch_size": 16,
+  "gradient_accumulation_steps": 2,
+  "max_seq_length": 256,
+  "gradient_checkpointing": true,
+  "epochs_completed": 4,
+  "steps_completed": 112,
+  "elapsed_seconds": 464.3688,
+  "peak_vram_mb": 2495.95,
+  "peak_rss_mb": 2221.99,
+  "loss_history": [
+    0.04674,
+    0.025231,
+    0.018834,
+    0.015538
+  ],
+  "val_metric_history": [
+    0.241548,
+    0.367416,
+    0.400125,
+    0.415106
+  ],
+  "checkpoint_path": "/content/semantic-skill-explorer/models/checkpoints/finetuned_italian_biencoder_v2_hardneg",
+  "notes": "Verified-pair contrastive fine-tuning (completed) on cuda (bf16); train_pairs=868, val_pairs=255, steps=112."
+}

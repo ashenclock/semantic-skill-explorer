@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T12:07:22.155097+00:00",
+  "generated_at": "2026-12-23T14:05:35.973104+00:00",
   "label_source": "silver_weak",
   "split": "test_heldout",
   "models": {
@@ -570,14 +570,14 @@
     "tfidf_cosine": {
       "summary": {
         "total_records": 2106,
-        "tp": 41,
-        "tn": 1971,
-        "fp": 28,
-        "fn": 66,
-        "missed_implicit_count": 48,
-        "missed_explicit_count": 18,
-        "false_positive_rate": 0.014007003501750876,
-        "false_negative_rate": 0.616822429906542
+        "tp": 38,
+        "tn": 1975,
+        "fp": 24,
+        "fn": 69,
+        "missed_implicit_count": 50,
+        "missed_explicit_count": 19,
+        "false_positive_rate": 0.01200600300150075,
+        "false_negative_rate": 0.6448598130841121
       },
       "top_false_positives": [
         {
@@ -1307,39 +1307,39 @@
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 22,
+          "tp": 20,
           "tn": 635,
           "fp": 13,
-          "fn": 32,
-          "missed_implicit": 16
+          "fn": 34,
+          "missed_implicit": 17
         },
         "problem_solving": {
           "tp": 8,
-          "tn": 660,
-          "fp": 7,
+          "tn": 662,
+          "fp": 5,
           "fn": 27,
           "missed_implicit": 25
         },
         "teamwork": {
-          "tp": 11,
-          "tn": 676,
-          "fp": 8,
-          "fn": 7,
-          "missed_implicit": 7
+          "tp": 10,
+          "tn": 678,
+          "fp": 6,
+          "fn": 8,
+          "missed_implicit": 8
         }
       }
     },
     "word2vec_cbow": {
       "summary": {
         "total_records": 2106,
-        "tp": 6,
-        "tn": 1996,
-        "fp": 3,
-        "fn": 101,
+        "tp": 7,
+        "tn": 1994,
+        "fp": 5,
+        "fn": 100,
         "missed_implicit_count": 66,
-        "missed_explicit_count": 35,
-        "false_positive_rate": 0.0015007503751875938,
-        "false_negative_rate": 0.9439252336448598
+        "missed_explicit_count": 34,
+        "false_positive_rate": 0.0025012506253126563,
+        "false_negative_rate": 0.9345794392523364
       },
       "top_false_positives": [
         {
@@ -1377,6 +1377,30 @@
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "•     Consulenza ai dirigenti sull'aggiornamento dei protocolli di sicurezza, VPN e misure di crittografia dei dati.\n    Head of Network Administration   2008 al 2012\n    Direzione della transizione strategica dei servizi IT verso nuove sedi, supervisione di team nella progettazi"
+        },
+        {
+          "passage_id": "01346_p017",
+          "resume_id": "01346",
+          "skill_id": "leadership",
+          "model_name": "word2vec_cbow",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.999895,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Supervisione e Motivazione dei Dipendenti - Completato\nFebbraio 2022\nIncoraggiamento del successo del team e identificazione delle aree di miglioramento\nStato: Completato"
+        },
+        {
+          "passage_id": "01280_p011",
+          "resume_id": "01280",
+          "skill_id": "teamwork",
+          "model_name": "word2vec_cbow",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.999895,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "¨   Sviluppo del Team: Ho sviluppato un team efficace gestendo la distribuzione del carico di lavoro per soddisfare sia i requisiti dei pazienti che del personale, migliorando la soddisfazione.\n¨   Conformità alle Politiche: Ho migliorato i processi di conformità con procedure se"
         }
       ],
       "top_false_negatives": [
@@ -1495,7 +1519,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998055,
+          "score": 0.998054,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
@@ -1531,7 +1555,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998358,
+          "score": 0.998357,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Collaborazione con strutture mediche esterne per organizzare test diagnostici necessari."
@@ -1561,18 +1585,6 @@
           "text_snippet": "- Leadership del Team\n- Pianificazione del Budget"
         },
         {
-          "passage_id": "01375_p005",
-          "resume_id": "01375",
-          "skill_id": "leadership",
-          "model_name": "word2vec_cbow",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.998419,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Competenza nei Sistemi Dati HR\n- Coaching di Leadership Esecutiva"
-        },
-        {
           "passage_id": "01381_p003",
           "resume_id": "01381",
           "skill_id": "leadership",
@@ -1585,13 +1597,25 @@
           "text_snippet": "- Forti capacità di leadership e gestione del team"
         },
         {
+          "passage_id": "01375_p005",
+          "resume_id": "01375",
+          "skill_id": "leadership",
+          "model_name": "word2vec_cbow",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.99842,
+          "explicitness": "explicit",
+          "matched_terms": [],
+          "text_snippet": "- Competenza nei Sistemi Dati HR\n- Coaching di Leadership Esecutiva"
+        },
+        {
           "passage_id": "01347_p009",
           "resume_id": "01347",
           "skill_id": "leadership",
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998439,
+          "score": 0.99844,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
@@ -1603,7 +1627,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998492,
+          "score": 0.998491,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
@@ -1701,7 +1725,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998055,
+          "score": 0.998054,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
@@ -1737,7 +1761,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998358,
+          "score": 0.998357,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Collaborazione con strutture mediche esterne per organizzare test diagnostici necessari."
@@ -1749,7 +1773,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998439,
+          "score": 0.99844,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
@@ -1761,7 +1785,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998492,
+          "score": 0.998491,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
@@ -1773,7 +1797,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998497,
+          "score": 0.998496,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Sviluppo di studi di fattibilità e programmi di riduzione dei costi."
@@ -1785,7 +1809,7 @@
           "model_name": "word2vec_cbow",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.998599,
+          "score": 0.998598,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
@@ -1803,6 +1827,18 @@
           "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
         },
         {
+          "passage_id": "01309_p001",
+          "resume_id": "01309",
+          "skill_id": "problem_solving",
+          "model_name": "word2vec_cbow",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.998688,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Esperto finanziario con vasta esperienza nella progettazione e implementazione di politiche fiscali, controllo delle procedure operative e promozione dell'efficienza finanziaria in ambienti multinazionali. Alla ricerca di un ruolo senior in ambito finanziario dove le mie competen"
+        },
+        {
           "passage_id": "01371_p004",
           "resume_id": "01371",
           "skill_id": "problem_solving",
@@ -1813,18 +1849,6 @@
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Formazione e Sviluppo\n- Risoluzione dei Conflitti"
-        },
-        {
-          "passage_id": "01309_p001",
-          "resume_id": "01309",
-          "skill_id": "problem_solving",
-          "model_name": "word2vec_cbow",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.998689,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Esperto finanziario con vasta esperienza nella progettazione e implementazione di politiche fiscali, controllo delle procedure operative e promozione dell'efficienza finanziaria in ambienti multinazionali. Alla ricerca di un ruolo senior in ambito finanziario dove le mie competen"
         },
         {
           "passage_id": "01280_p006",
@@ -1865,10 +1889,10 @@
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 4,
-          "tn": 647,
-          "fp": 1,
-          "fn": 50,
+          "tp": 5,
+          "tn": 646,
+          "fp": 2,
+          "fn": 49,
           "missed_implicit": 25
         },
         "problem_solving": {
@@ -1880,8 +1904,8 @@
         },
         "teamwork": {
           "tp": 2,
-          "tn": 682,
-          "fp": 2,
+          "tn": 681,
+          "fp": 3,
           "fn": 16,
           "missed_implicit": 14
         }
@@ -1890,14 +1914,14 @@
     "word2vec_skipgram": {
       "summary": {
         "total_records": 2106,
-        "tp": 7,
-        "tn": 1990,
-        "fp": 9,
-        "fn": 100,
-        "missed_implicit_count": 66,
+        "tp": 5,
+        "tn": 1992,
+        "fp": 7,
+        "fn": 102,
+        "missed_implicit_count": 68,
         "missed_explicit_count": 34,
-        "false_positive_rate": 0.004502251125562781,
-        "false_negative_rate": 0.9345794392523364
+        "false_positive_rate": 0.003501750875437719,
+        "false_negative_rate": 0.9532710280373832
       },
       "top_false_positives": [
         {
@@ -1943,7 +1967,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.991944,
+          "score": 0.991943,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "¨   Sviluppo del Team: Ho sviluppato un team efficace gestendo la distribuzione del carico di lavoro per soddisfare sia i requisiti dei pazienti che del personale, migliorando la soddisfazione.\n¨   Conformità alle Politiche: Ho migliorato i processi di conformità con procedure se"
@@ -1967,7 +1991,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.990627,
+          "score": 0.990628,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "Supervisione e Motivazione dei Dipendenti - Completato\nFebbraio 2022\nIncoraggiamento del successo del team e identificazione delle aree di miglioramento\nStato: Completato"
@@ -1983,30 +2007,6 @@
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "- Gestione di volontari e coordinamento con le autorità locali per garantire il regolare svolgimento dei progetti di miglioramento della comunità."
-        },
-        {
-          "passage_id": "01376_p009",
-          "resume_id": "01376",
-          "skill_id": "leadership",
-          "model_name": "word2vec_skipgram",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.989911,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "•     Direzione della costruzione, sviluppo e apertura di un nuovo centro tecnologico, coordinamento con team multidisciplinari di costruttori, fornitori e personale. Consegna di un progetto da oltre 2,5 milioni di dollari nei tempi previsti e sotto budget."
-        },
-        {
-          "passage_id": "01277_p013",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "word2vec_skipgram",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.989305,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Consulente per il Capitale Umano presso [AZIENDA]\nMarzo 2014 - Giugno 2016\nFornitura di consulenza sui processi HR end-to-end in uno stabilimento ad alta efficienza. Concentrazione su negoziazioni sindacali, conformità normativa, selezione dei candidati e strategie di retention d"
         }
       ],
       "top_false_negatives": [
@@ -2029,7 +2029,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.770791,
+          "score": 0.770792,
           "explicitness": "explicit",
           "matched_terms": [],
           "text_snippet": "- Premio per l'Eccellenza nella Leadership, [AZIENDA]\n- Medaglia al Merito Distinto"
@@ -2053,7 +2053,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.823753,
+          "score": 0.823752,
           "explicitness": "explicit",
           "matched_terms": [],
           "text_snippet": "- Forti capacità di leadership e gestione del team"
@@ -2065,7 +2065,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.824784,
+          "score": 0.824781,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
@@ -2077,7 +2077,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.831255,
+          "score": 0.831254,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
@@ -2089,7 +2089,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.844619,
+          "score": 0.84462,
           "explicitness": "explicit",
           "matched_terms": [],
           "text_snippet": "[UNIVERSITÀ]\nMaster in Leadership delle Risorse Umane\nFocus su Legislazione del Lavoro e Sviluppo Professionale"
@@ -2101,7 +2101,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.846883,
+          "score": 0.846884,
           "explicitness": "explicit",
           "matched_terms": [],
           "text_snippet": "Premio per l'Eccellenza nella Leadership\nRiconoscimento Nazionale come Sostenitore di Talenti"
@@ -2161,7 +2161,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.878338,
+          "score": 0.878339,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Sviluppo di studi di fattibilità e programmi di riduzione dei costi."
@@ -2173,7 +2173,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.878422,
+          "score": 0.878425,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di misure di riduzione dei costi senza compromettere la qualità."
@@ -2197,7 +2197,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.878873,
+          "score": 0.878875,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
@@ -2221,7 +2221,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.880477,
+          "score": 0.880478,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
@@ -2245,7 +2245,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.890715,
+          "score": 0.890714,
           "explicitness": "explicit",
           "matched_terms": [],
           "text_snippet": "- Pianificazione strategica e implementazione\n   - Eccellenti capacità di leadership e gestione del team"
@@ -2259,7 +2259,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.824784,
+          "score": 0.824781,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
@@ -2271,7 +2271,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.831255,
+          "score": 0.831254,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
@@ -2307,7 +2307,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.878338,
+          "score": 0.878339,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Sviluppo di studi di fattibilità e programmi di riduzione dei costi."
@@ -2319,7 +2319,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.878422,
+          "score": 0.878425,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di misure di riduzione dei costi senza compromettere la qualità."
@@ -2343,7 +2343,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.878873,
+          "score": 0.878875,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
@@ -2367,7 +2367,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.880477,
+          "score": 0.880478,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
@@ -2391,7 +2391,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.893969,
+          "score": 0.89397,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
@@ -2403,7 +2403,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.896763,
+          "score": 0.896764,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Direzione di un team di oltre 130 specialisti della manutenzione, ottimizzazione dei flussi di lavoro e della gestione delle risorse."
@@ -2415,7 +2415,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.897577,
+          "score": 0.89758,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
@@ -2439,7 +2439,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.900702,
+          "score": 0.900703,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
@@ -2463,7 +2463,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.910114,
+          "score": 0.910115,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
@@ -2475,7 +2475,7 @@
           "model_name": "word2vec_skipgram",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.910953,
+          "score": 0.910952,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Iniziativa Strategie di Coinvolgimento: Sviluppo di strategie di coinvolgimento dei clienti per riduzione dei tempi di attesa e miglioramento della soddisfazione."
@@ -2496,8 +2496,8 @@
       "per_skill_error_counts": {
         "leadership": {
           "tp": 5,
-          "tn": 643,
-          "fp": 5,
+          "tn": 645,
+          "fp": 3,
           "fn": 49,
           "missed_implicit": 25
         },
@@ -2509,25 +2509,25 @@
           "missed_implicit": 27
         },
         "teamwork": {
-          "tp": 2,
+          "tp": 0,
           "tn": 680,
           "fp": 4,
-          "fn": 16,
-          "missed_implicit": 14
+          "fn": 18,
+          "missed_implicit": 16
         }
       }
     },
     "bm25": {
       "summary": {
         "total_records": 2106,
-        "tp": 44,
-        "tn": 1970,
-        "fp": 29,
-        "fn": 63,
-        "missed_implicit_count": 50,
-        "missed_explicit_count": 13,
-        "false_positive_rate": 0.014507253626813406,
-        "false_negative_rate": 0.5887850467289719
+        "tp": 55,
+        "tn": 1944,
+        "fp": 55,
+        "fn": 52,
+        "missed_implicit_count": 43,
+        "missed_explicit_count": 9,
+        "false_positive_rate": 0.02751375687843922,
+        "false_negative_rate": 0.48598130841121495
       },
       "top_false_positives": [
         {
@@ -3257,25 +3257,25 @@
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 26,
-          "tn": 632,
-          "fp": 16,
-          "fn": 28,
-          "missed_implicit": 15
+          "tp": 34,
+          "tn": 620,
+          "fp": 28,
+          "fn": 20,
+          "missed_implicit": 11
         },
         "problem_solving": {
           "tp": 10,
-          "tn": 662,
-          "fp": 5,
+          "tn": 661,
+          "fp": 6,
           "fn": 25,
           "missed_implicit": 25
         },
         "teamwork": {
-          "tp": 8,
-          "tn": 676,
-          "fp": 8,
-          "fn": 10,
-          "missed_implicit": 10
+          "tp": 11,
+          "tn": 663,
+          "fp": 21,
+          "fn": 7,
+          "missed_implicit": 7
         }
       }
     },
@@ -3479,7 +3479,7 @@
           "model_name": "italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.659732,
+          "score": 0.659731,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "Professionista motivato/a nell'amministrazione d'ufficio con vasta esperienza nella gestione di diverse responsabilità amministrative, tecniche e di supporto esecutivo.\nEccellenza nel superare le sfide organizzative con strategie innovative, ottenendo maggiore efficienza, miglior"
@@ -3721,7 +3721,7 @@
           "model_name": "italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.445206,
+          "score": 0.445207,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
@@ -3903,7 +3903,7 @@
           "model_name": "italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.445206,
+          "score": 0.445207,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
@@ -4044,75 +4044,75 @@
     "multilingual_biencoder": {
       "summary": {
         "total_records": 2106,
-        "tp": 34,
-        "tn": 1944,
-        "fp": 55,
-        "fn": 73,
-        "missed_implicit_count": 58,
-        "missed_explicit_count": 15,
-        "false_positive_rate": 0.02751375687843922,
-        "false_negative_rate": 0.6822429906542056
+        "tp": 29,
+        "tn": 1926,
+        "fp": 73,
+        "fn": 78,
+        "missed_implicit_count": 56,
+        "missed_explicit_count": 22,
+        "false_positive_rate": 0.03651825912956478,
+        "false_negative_rate": 0.7289719626168224
       },
       "top_false_positives": [
         {
-          "passage_id": "01280_p005",
-          "resume_id": "01280",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.747716,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "•       Leader ben organizzato/a e flessibile, abile nell'ispirare i team a raggiungere risultati eccezionali; ama affrontare nuove sfide ed eccelle in ambienti dinamici."
-        },
-        {
-          "passage_id": "01376_p001",
+          "passage_id": "01376_p002",
           "resume_id": "01376",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.722644,
+          "score": 0.622467,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "Leader Tecnologico/a innovativo/a e orientato/a agli obiettivi con una comprovata esperienza nella supervisione di progetti ad alto impatto in contesti aziendali estesi. Dimostra competenza nel dirigere sistemi tecnologici aziendali che migliorano lo sviluppo del business e l'eff"
+          "text_snippet": "Gestione Strategica - Ottimizzazione Data Center - Sviluppo Roadmap IT - Implementazione Sistemi\nGestione Fornitori - Strategie di Migrazione - Progettazione Sistemi - Governance dei Dati - Gestione Applicazioni\nAllocazione Risorse - Leadership e Sviluppo Team - Pianificazione Fi"
         },
         {
-          "passage_id": "01381_p016",
-          "resume_id": "01381",
+          "passage_id": "01280_p006",
+          "resume_id": "01280",
           "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.706679,
+          "score": 0.617868,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Sviluppo di solide relazioni di lavoro con le squadre, i subappaltatori e i clienti per facilitare una comunicazione efficace."
+          "text_snippet": "Operazioni e Procedure Sanitarie | Amministrazione Medica | Leadership e Sviluppo del Team\nAssistenza Completa al Paziente | Valutazioni Sanitarie | Collegamento con la Comunità | Coordinamento delle Risorse\nImplementazione e Progettazione di Politiche | Coordinamento delle Attiv"
         },
         {
-          "passage_id": "01301_p005",
+          "passage_id": "01301_p010",
+          "resume_id": "01301",
+          "skill_id": "teamwork",
+          "model_name": "multilingual_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.615153,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Supervisione di un team di membri del personale, gestendo reclutamento, formazione, valutazione del carico di lavoro e valutazioni delle prestazioni per migliorare la produttività all'interno del dipartimento. Utilizzo di competenze di gestione della supply chain per garantire un"
+        },
+        {
+          "passage_id": "01301_p015",
           "resume_id": "01301",
           "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.654877,
+          "score": 0.613718,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Capacità di gestire e formare team in modo efficace"
+          "text_snippet": "Esecuzione di attività logistiche e di programma mantenendo i rapporti con funzionari/e e agenzie governative. Guida di iniziative educative per gruppi sfollati e facilitazione di compiti amministrativi relativi alla gestione delle risorse e al mantenimento dei registri. Supporto"
         },
         {
-          "passage_id": "01343_p006",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
+          "passage_id": "01301_p012",
+          "resume_id": "01301",
+          "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.65325,
+          "score": 0.610399,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Altamente organizzato/a con capacità di stabilire priorità\n- Adattabile a nuovi ambienti e sfide"
+          "text_snippet": "Direzione di operazioni logistiche e ruoli di supporto amministrativo, enfatizzando la programmazione meticolosa e il coordinamento delle risorse. Assistenza nella conduzione dell'inventario annuale delle forniture e supporto ai processi di gestione stipendi garantendo copertura "
         },
         {
           "passage_id": "01371_p007",
@@ -4121,130 +4121,106 @@
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.652613,
+          "score": 0.604516,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "- Assistenza ai membri del team nella risoluzione efficace delle sfide legate al lavoro."
         },
         {
-          "passage_id": "01375_p000",
-          "resume_id": "01375",
-          "skill_id": "leadership",
+          "passage_id": "01300_p018",
+          "resume_id": "01300",
+          "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.645901,
+          "score": 0.598784,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "[NOME]\nStrategista delle Risorse Umane / Consulente Dirigente per lo Sviluppo Organizzativo"
+          "text_snippet": "- Guida di un team in un progetto per ottimizzare i processi di comunicazione, migliorando la soddisfazione dei clienti"
         },
         {
-          "passage_id": "01277_p002",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.639279,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista dinamico/a delle Risorse Umane con oltre un decennio di esperienza nella guida di iniziative di capitale umano presso importanti stabilimenti produttivi. Competente nella gestione strategica delle HR, nelle relazioni con i dipendenti e nello sviluppo organizzativo."
-        },
-        {
-          "passage_id": "01280_p008",
+          "passage_id": "01280_p002",
           "resume_id": "01280",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.629806,
+          "score": 0.597115,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "¨   Pianificazione a Lungo Termine: Ho formulato ed eseguito piani attraverso comitati regolari per garantire la preparazione all'accreditamento e mantenere le credenziali del programma.\n¨   Miglioramento della Qualità: Ho tradotto i metodi di miglioramento della qualità in inizi"
+          "text_snippet": "•       Competenza nella formulazione e implementazione di linee guida, processi e pratiche che rispettano gli standard normativi e i benchmark del settore, migliorando l'efficienza operativa, minimizzando gli errori e aumentando la soddisfazione del paziente."
         },
         {
-          "passage_id": "01321_p015",
-          "resume_id": "01321",
+          "passage_id": "01280_p005",
+          "resume_id": "01280",
           "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.627965,
+          "score": 0.596127,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Sviluppo di Programmi di Formazione Manageriale per Nuovi/e Leader"
+          "text_snippet": "•       Leader ben organizzato/a e flessibile, abile nell'ispirare i team a raggiungere risultati eccezionali; ama affrontare nuove sfide ed eccelle in ambienti dinamici."
         },
         {
-          "passage_id": "01376_p005",
-          "resume_id": "01376",
+          "passage_id": "01343_p014",
+          "resume_id": "01343",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.626945,
+          "score": 0.595073,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "Supporto alla progettazione di una strategia infrastrutturale integrata, garantendo una selezione ottimale dei prodotti per l'integrazione dell'infrastruttura. Conduzione di workshop e sessioni strategiche con i clienti per sviluppare e validare piani di migrazione, stabilendo nu"
+          "text_snippet": "• Risoluzione tempestiva delle problematiche relative ai processi per mantenere un flusso operativo impeccabile."
         },
         {
-          "passage_id": "01375_p008",
-          "resume_id": "01375",
-          "skill_id": "teamwork",
-          "model_name": "multilingual_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.622913,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Coordinatore/trice Risorse Umane - Operazioni Industriali presso [AZIENDA]\nAgosto 2014 - Presente (9 anni 2 mesi)\n  Coordinamento di collaborazioni strategiche HR con team esecutivi per migliorare l'efficienza operativa multi-sito e la soddisfazione dei dipendenti. Guida di profe"
-        },
-        {
-          "passage_id": "01375_p002",
-          "resume_id": "01375",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.620936,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista dinamico/a delle Risorse Umane con comprovata esperienza nell'ottimizzazione dell'efficacia organizzativa e nella guida di iniziative strategiche per la forza lavoro. Con oltre 19 anni di esperienza in diversi ambienti aziendali, specializzato/a nella coltivazione "
-        },
-        {
-          "passage_id": "01283_p002",
-          "resume_id": "01283",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.620109,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista motivato/a nell'amministrazione d'ufficio con vasta esperienza nella gestione di diverse responsabilità amministrative, tecniche e di supporto esecutivo.\nEccellenza nel superare le sfide organizzative con strategie innovative, ottenendo maggiore efficienza, miglior"
-        },
-        {
-          "passage_id": "01343_p023",
+          "passage_id": "01343_p036",
           "resume_id": "01343",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.586364,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
+        },
+        {
+          "passage_id": "01301_p010",
+          "resume_id": "01301",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.579733,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Supervisione di un team di membri del personale, gestendo reclutamento, formazione, valutazione del carico di lavoro e valutazioni delle prestazioni per migliorare la produttività all'interno del dipartimento. Utilizzo di competenze di gestione della supply chain per garantire un"
+        },
+        {
+          "passage_id": "01371_p007",
+          "resume_id": "01371",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.577268,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Assistenza ai membri del team nella risoluzione efficace delle sfide legate al lavoro."
+        },
+        {
+          "passage_id": "01280_p003",
+          "resume_id": "01280",
           "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.618996,
+          "score": 0.576245,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "• Formazione dei membri del team per garantire continuità nei processi aziendali durante potenziali interruzioni."
-        },
-        {
-          "passage_id": "01281_p001",
-          "resume_id": "01281",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.615614,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista attento ai dettagli in cerca di una posizione dove poter sfruttare le competenze organizzative e amministrative complete, insieme alla capacità di collaborare efficacemente con team diversificati."
+          "text_snippet": "•       Solida base nell'assistenza infermieristica clinica in diverse aree, con avvio di programmi di sviluppo e promozione di una cultura di miglioramento continuo; dedicato/a alla sinergia con team interdisciplinari per eccellere nella cura del paziente e coltivare un'atmosfer"
         },
         {
           "passage_id": "01343_p036",
@@ -4253,96 +4229,84 @@
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.612515,
+          "score": 0.573086,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
         },
         {
-          "passage_id": "01280_p010",
-          "resume_id": "01280",
+          "passage_id": "01300_p018",
+          "resume_id": "01300",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.608747,
+          "score": 0.573049,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "¨   Collaborazione Educativa: Ho organizzato e collaborato a programmi di formazione per la risposta alle emergenze per i soccorritori in prima linea, aumentando la loro competenza nella fornitura delle cure.\n¨   Educazione della Comunità: Ho guidato campagne per aumentare la con"
+          "text_snippet": "- Guida di un team in un progetto per ottimizzare i processi di comunicazione, migliorando la soddisfazione dei clienti"
         },
         {
-          "passage_id": "01375_p018",
-          "resume_id": "01375",
+          "passage_id": "01301_p013",
+          "resume_id": "01301",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.572986,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Facilitazione di una comunicazione efficace e del supporto clienti, fornendo un'interazione eccellente con il personale a livello locale e internazionale. Gestione autonoma di situazioni ad alta pressione, dimostrando flessibilità e risolvendo conflitti in vari settori. Padronanz"
+        },
+        {
+          "passage_id": "01344_p014",
+          "resume_id": "01344",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.570965,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Applicazione di metodologie agili per lo sviluppo continuo delle funzionalità del servizio clienti, migliorando le metriche di soddisfazione degli utenti."
+        },
+        {
+          "passage_id": "01381_p009",
+          "resume_id": "01381",
           "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.606773,
+          "score": 0.567094,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "[UNIVERSITÀ]\nLaurea in Scienze dell'Amministrazione Aziendale (Magna Cum Laude)\nIndirizzo in Strategia delle Risorse Umane"
+          "text_snippet": "- Supervisione della pianificazione dei progetti, dell'allocazione della manodopera e della delega dei compiti."
         },
         {
-          "passage_id": "01373_p004",
-          "resume_id": "01373",
-          "skill_id": "leadership",
+          "passage_id": "01280_p012",
+          "resume_id": "01280",
+          "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.604691,
+          "score": 0.565914,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "•   Ruolo di Supervisore Facente Funzione in numerose occasioni per supervisionare il personale a contratto e mantenere la conformità di sicurezza"
+          "text_snippet": "¨   Competenza in Terapia Intensiva: Ho fornito cure approfondite e compassionevoli all'interno degli ambienti di terapia intensiva.\n¨   Competenza nella Comunicazione: Ho mantenuto una comunicazione efficace con tutti gli stakeholder per favorire cure coese.\n¨   Fornitura del Tr"
         }
       ],
       "top_false_negatives": [
         {
-          "passage_id": "01343_p033",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.079481,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
-        },
-        {
           "passage_id": "01347_p023",
           "resume_id": "01347",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.08698,
+          "score": 0.393872,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
-        },
-        {
-          "passage_id": "01346_p013",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.123208,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
-        },
-        {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.149349,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
         },
         {
           "passage_id": "01371_p017",
@@ -4351,46 +4315,22 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.186553,
+          "score": 0.396295,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Implementato un progetto di miglioramento dell'efficienza, che ha aumentato la produttività complessiva del 15% nell'arco di sei mesi presso [AZIENDA]."
         },
         {
-          "passage_id": "01309_p022",
-          "resume_id": "01309",
+          "passage_id": "01375_p011",
+          "resume_id": "01375",
           "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.215023,
+          "score": 0.414684,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "- Guida di un progetto per implementare misure economicamente vantaggiose, ottenendo una riduzione del 20% delle spese"
-        },
-        {
-          "passage_id": "01317_p029",
-          "resume_id": "01317",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.221114,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Guida di un progetto innovativo per lo sviluppo di un nuovo protocollo terapeutico per malattie neurologiche resistenti al trattamento."
-        },
-        {
-          "passage_id": "01344_p021",
-          "resume_id": "01344",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.259088,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Ottimizzazione delle prestazioni mobili utilizzando tecniche avanzate di caching e animazione, elevando gli standard dell'interfaccia utente."
+          "text_snippet": "Responsabile del Personale e delle Relazioni del Lavoro presso [AZIENDA]\nAprile 2008 - Maggio 2011 (3 anni 1 mese)\n  Negoziazione di accordi sindacali critici e ottimizzazione delle politiche HR per snellire le operazioni e ridurre le spese in ambienti multi-struttura."
         },
         {
           "passage_id": "01283_p012",
@@ -4399,46 +4339,22 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.267539,
+          "score": 0.419104,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
         },
         {
-          "passage_id": "01301_p008",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
+          "passage_id": "01375_p015",
+          "resume_id": "01375",
+          "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.281352,
+          "score": 0.421692,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accurata e il monitoraggio del ciclo di vita. Guida degli sforzi di inventario fisico per più proprietà, sia di proprietà che"
-        },
-        {
-          "passage_id": "01347_p008",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.293556,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Consulenza di servizio principale responsabile della diagnosi e facilitazione delle riparazioni dei veicoli."
-        },
-        {
-          "passage_id": "01309_p016",
-          "resume_id": "01309",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.314295,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
+          "text_snippet": "Esperto/a Senior in Gestione del Personale\nConsiglio Professionale di Certificazione HR"
         },
         {
           "passage_id": "01321_p014",
@@ -4447,70 +4363,34 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.314431,
+          "score": 0.423257,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
         },
         {
-          "passage_id": "01346_p014",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.318726,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
-        },
-        {
-          "passage_id": "01281_p016",
-          "resume_id": "01281",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.32817,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
-        },
-        {
-          "passage_id": "01350_p016",
-          "resume_id": "01350",
+          "passage_id": "01301_p008",
+          "resume_id": "01301",
           "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.331675,
+          "score": 0.429875,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "- Collaborazione con fornitori di assicurazioni e professionisti sanitari per la gestione delle prescrizioni."
+          "text_snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accurata e il monitoraggio del ciclo di vita. Guida degli sforzi di inventario fisico per più proprietà, sia di proprietà che"
         },
         {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
+          "passage_id": "01381_p015",
+          "resume_id": "01381",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.333591,
+          "score": 0.434677,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
-        },
-        {
-          "passage_id": "01347_p024",
-          "resume_id": "01347",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.347985,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+          "text_snippet": "- Implementazione di misure di riduzione dei costi senza compromettere la qualità."
         },
         {
           "passage_id": "01283_p012",
@@ -4519,72 +4399,156 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.350406,
+          "score": 0.43493,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
         },
         {
-          "passage_id": "01376_p009",
-          "resume_id": "01376",
+          "passage_id": "01346_p014",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435188,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
+        },
+        {
+          "passage_id": "01375_p020",
+          "resume_id": "01375",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435471,
+          "explicitness": "explicit",
+          "matched_terms": [],
+          "text_snippet": "Premio per l'Eccellenza nella Leadership\nRiconoscimento Nazionale come Sostenitore di Talenti"
+        },
+        {
+          "passage_id": "01346_p013",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435756,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
+        },
+        {
+          "passage_id": "01347_p024",
+          "resume_id": "01347",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435766,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+        },
+        {
+          "passage_id": "01375_p019",
+          "resume_id": "01375",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435854,
+          "explicitness": "explicit",
+          "matched_terms": [],
+          "text_snippet": "[UNIVERSITÀ]\nMaster in Leadership delle Risorse Umane\nFocus su Legislazione del Lavoro e Sviluppo Professionale"
+        },
+        {
+          "passage_id": "01277_p012",
+          "resume_id": "01277",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.437976,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Direttore/trice del Capitale Umano presso [AZIENDA]\nGiugno 2016 - Presente\nGuida di strategie HR complete presso uno dei principali centri di lavorazione del legname in Nord America. Gestione di funzioni HR chiave come il coinvolgimento dei dipendenti, i protocolli di sicurezza, "
+        },
+        {
+          "passage_id": "01343_p033",
+          "resume_id": "01343",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.440306,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
+        },
+        {
+          "passage_id": "01336_p001",
+          "resume_id": "01336",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.441099,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Professionista militare esperto con vasta competenza nella Supervisione della Manutenzione Aeronautica e nella Gestione della Qualità che si estende per oltre 15 anni. Abile nel guidare team diversificati per raggiungere obiettivi strategici in condizioni difficili. Impegnato nel"
+        },
+        {
+          "passage_id": "01344_p009",
+          "resume_id": "01344",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.448952,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Gestione di un team di sviluppatori nel miglioramento delle funzionalità per progetti di integrazione dati clienti, aumentando le attivazioni giornaliere del 20%."
+        },
+        {
+          "passage_id": "01283_p002",
+          "resume_id": "01283",
           "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.350493,
+          "score": 0.450528,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "•     Direzione della costruzione, sviluppo e apertura di un nuovo centro tecnologico, coordinamento con team multidisciplinari di costruttori, fornitori e personale. Consegna di un progetto da oltre 2,5 milioni di dollari nei tempi previsti e sotto budget."
+          "text_snippet": "Professionista motivato/a nell'amministrazione d'ufficio con vasta esperienza nella gestione di diverse responsabilità amministrative, tecniche e di supporto esecutivo.\nEccellenza nel superare le sfide organizzative con strategie innovative, ottenendo maggiore efficienza, miglior"
+        },
+        {
+          "passage_id": "01286_p028",
+          "resume_id": "01286",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.450789,
+          "explicitness": "explicit",
+          "matched_terms": [],
+          "text_snippet": "- Certificazione Tester di Gas Autorizzato\n   - Leadership per Supervisori nella Formazione sulla Sicurezza"
         }
       ],
       "missed_implicit_evidence": [
         {
-          "passage_id": "01343_p033",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.079481,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
-        },
-        {
           "passage_id": "01347_p023",
           "resume_id": "01347",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.08698,
+          "score": 0.393872,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
-        },
-        {
-          "passage_id": "01346_p013",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.123208,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
-        },
-        {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.149349,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
         },
         {
           "passage_id": "01371_p017",
@@ -4593,46 +4557,22 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.186553,
+          "score": 0.396295,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Implementato un progetto di miglioramento dell'efficienza, che ha aumentato la produttività complessiva del 15% nell'arco di sei mesi presso [AZIENDA]."
         },
         {
-          "passage_id": "01309_p022",
-          "resume_id": "01309",
+          "passage_id": "01375_p011",
+          "resume_id": "01375",
           "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.215023,
+          "score": 0.414684,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "- Guida di un progetto per implementare misure economicamente vantaggiose, ottenendo una riduzione del 20% delle spese"
-        },
-        {
-          "passage_id": "01317_p029",
-          "resume_id": "01317",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.221114,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Guida di un progetto innovativo per lo sviluppo di un nuovo protocollo terapeutico per malattie neurologiche resistenti al trattamento."
-        },
-        {
-          "passage_id": "01344_p021",
-          "resume_id": "01344",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.259088,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Ottimizzazione delle prestazioni mobili utilizzando tecniche avanzate di caching e animazione, elevando gli standard dell'interfaccia utente."
+          "text_snippet": "Responsabile del Personale e delle Relazioni del Lavoro presso [AZIENDA]\nAprile 2008 - Maggio 2011 (3 anni 1 mese)\n  Negoziazione di accordi sindacali critici e ottimizzazione delle politiche HR per snellire le operazioni e ridurre le spese in ambienti multi-struttura."
         },
         {
           "passage_id": "01283_p012",
@@ -4641,46 +4581,22 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.267539,
+          "score": 0.419104,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
         },
         {
-          "passage_id": "01301_p008",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
+          "passage_id": "01375_p015",
+          "resume_id": "01375",
+          "skill_id": "leadership",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.281352,
+          "score": 0.421692,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accurata e il monitoraggio del ciclo di vita. Guida degli sforzi di inventario fisico per più proprietà, sia di proprietà che"
-        },
-        {
-          "passage_id": "01347_p008",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.293556,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Consulenza di servizio principale responsabile della diagnosi e facilitazione delle riparazioni dei veicoli."
-        },
-        {
-          "passage_id": "01309_p016",
-          "resume_id": "01309",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.314295,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
+          "text_snippet": "Esperto/a Senior in Gestione del Personale\nConsiglio Professionale di Certificazione HR"
         },
         {
           "passage_id": "01321_p014",
@@ -4689,70 +4605,34 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.314431,
+          "score": 0.423257,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
         },
         {
-          "passage_id": "01346_p014",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.318726,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
-        },
-        {
-          "passage_id": "01281_p016",
-          "resume_id": "01281",
-          "skill_id": "problem_solving",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.32817,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
-        },
-        {
-          "passage_id": "01350_p016",
-          "resume_id": "01350",
+          "passage_id": "01301_p008",
+          "resume_id": "01301",
           "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.331675,
+          "score": 0.429875,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "- Collaborazione con fornitori di assicurazioni e professionisti sanitari per la gestione delle prescrizioni."
+          "text_snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accurata e il monitoraggio del ciclo di vita. Guida degli sforzi di inventario fisico per più proprietà, sia di proprietà che"
         },
         {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
+          "passage_id": "01381_p015",
+          "resume_id": "01381",
           "skill_id": "problem_solving",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.333591,
+          "score": 0.434677,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
-        },
-        {
-          "passage_id": "01347_p024",
-          "resume_id": "01347",
-          "skill_id": "leadership",
-          "model_name": "multilingual_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.347985,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+          "text_snippet": "- Implementazione di misure di riduzione dei costi senza compromettere la qualità."
         },
         {
           "passage_id": "01283_p012",
@@ -4761,59 +4641,179 @@
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.350406,
+          "score": 0.43493,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
         },
         {
-          "passage_id": "01376_p009",
-          "resume_id": "01376",
+          "passage_id": "01346_p014",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435188,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
+        },
+        {
+          "passage_id": "01346_p013",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435756,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
+        },
+        {
+          "passage_id": "01347_p024",
+          "resume_id": "01347",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.435766,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+        },
+        {
+          "passage_id": "01277_p012",
+          "resume_id": "01277",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.437976,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Direttore/trice del Capitale Umano presso [AZIENDA]\nGiugno 2016 - Presente\nGuida di strategie HR complete presso uno dei principali centri di lavorazione del legname in Nord America. Gestione di funzioni HR chiave come il coinvolgimento dei dipendenti, i protocolli di sicurezza, "
+        },
+        {
+          "passage_id": "01343_p033",
+          "resume_id": "01343",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.440306,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
+        },
+        {
+          "passage_id": "01336_p001",
+          "resume_id": "01336",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.441099,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Professionista militare esperto con vasta competenza nella Supervisione della Manutenzione Aeronautica e nella Gestione della Qualità che si estende per oltre 15 anni. Abile nel guidare team diversificati per raggiungere obiettivi strategici in condizioni difficili. Impegnato nel"
+        },
+        {
+          "passage_id": "01344_p009",
+          "resume_id": "01344",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.448952,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Gestione di un team di sviluppatori nel miglioramento delle funzionalità per progetti di integrazione dati clienti, aumentando le attivazioni giornaliere del 20%."
+        },
+        {
+          "passage_id": "01283_p002",
+          "resume_id": "01283",
           "skill_id": "teamwork",
           "model_name": "multilingual_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.350493,
+          "score": 0.450528,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "•     Direzione della costruzione, sviluppo e apertura di un nuovo centro tecnologico, coordinamento con team multidisciplinari di costruttori, fornitori e personale. Consegna di un progetto da oltre 2,5 milioni di dollari nei tempi previsti e sotto budget."
+          "text_snippet": "Professionista motivato/a nell'amministrazione d'ufficio con vasta esperienza nella gestione di diverse responsabilità amministrative, tecniche e di supporto esecutivo.\nEccellenza nel superare le sfide organizzative con strategie innovative, ottenendo maggiore efficienza, miglior"
+        },
+        {
+          "passage_id": "01309_p016",
+          "resume_id": "01309",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.452118,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
+        },
+        {
+          "passage_id": "01376_p005",
+          "resume_id": "01376",
+          "skill_id": "leadership",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.457297,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Supporto alla progettazione di una strategia infrastrutturale integrata, garantendo una selezione ottimale dei prodotti per l'integrazione dell'infrastruttura. Conduzione di workshop e sessioni strategiche con i clienti per sviluppare e validare piani di migrazione, stabilendo nu"
+        },
+        {
+          "passage_id": "01301_p001",
+          "resume_id": "01301",
+          "skill_id": "problem_solving",
+          "model_name": "multilingual_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.461484,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Professionista della supply chain dinamico/a e orientato/a ai dettagli con oltre un decennio di esperienza in logistica, gestione delle scorte e supervisione immobiliare. Impegnato/a nell'ottimizzazione delle efficienze operative e nella fornitura di un servizio clienti di alto l"
         }
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 27,
-          "tn": 628,
-          "fp": 20,
-          "fn": 27,
-          "missed_implicit": 17
+          "tp": 16,
+          "tn": 634,
+          "fp": 14,
+          "fn": 38,
+          "missed_implicit": 21
         },
         "problem_solving": {
-          "tp": 4,
-          "tn": 649,
-          "fp": 18,
-          "fn": 31,
-          "missed_implicit": 26
+          "tp": 7,
+          "tn": 633,
+          "fp": 34,
+          "fn": 28,
+          "missed_implicit": 23
         },
         "teamwork": {
-          "tp": 3,
-          "tn": 667,
-          "fp": 17,
-          "fn": 15,
-          "missed_implicit": 15
+          "tp": 6,
+          "tn": 659,
+          "fp": 25,
+          "fn": 12,
+          "missed_implicit": 12
         }
       }
     },
     "finetuned_italian_biencoder": {
       "summary": {
         "total_records": 2106,
-        "tp": 43,
-        "tn": 1878,
-        "fp": 121,
-        "fn": 64,
-        "missed_implicit_count": 45,
-        "missed_explicit_count": 19,
-        "false_positive_rate": 0.060530265132566284,
-        "false_negative_rate": 0.5981308411214953
+        "tp": 47,
+        "tn": 1964,
+        "fp": 35,
+        "fn": 60,
+        "missed_implicit_count": 46,
+        "missed_explicit_count": 14,
+        "false_positive_rate": 0.017508754377188594,
+        "false_negative_rate": 0.5607476635514018
       },
       "top_false_positives": [
         {
@@ -4823,142 +4823,34 @@
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.801546,
+          "score": 0.937443,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "•       Solida base nell'assistenza infermieristica clinica in diverse aree, con avvio di programmi di sviluppo e promozione di una cultura di miglioramento continuo; dedicato/a alla sinergia con team interdisciplinari per eccellere nella cura del paziente e coltivare un'atmosfer"
         },
         {
-          "passage_id": "01277_p014",
-          "resume_id": "01277",
-          "skill_id": "leadership",
+          "passage_id": "01273_p006",
+          "resume_id": "01273",
+          "skill_id": "teamwork",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.792526,
+          "score": 0.893728,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "Specialista delle Risorse Umane presso [AZIENDA]\nGennaio 2013 - Marzo 2014\nSupervisione di tutte le funzioni delle risorse umane in un sito produttivo non sindacalizzato. Implementazione di solidi sistemi di supporto per i dipendenti, iniziative per la salute e processi di reclut"
-        },
-        {
-          "passage_id": "01277_p013",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.788866,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Consulente per il Capitale Umano presso [AZIENDA]\nMarzo 2014 - Giugno 2016\nFornitura di consulenza sui processi HR end-to-end in uno stabilimento ad alta efficienza. Concentrazione su negoziazioni sindacali, conformità normativa, selezione dei candidati e strategie di retention d"
-        },
-        {
-          "passage_id": "01376_p001",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.782457,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Leader Tecnologico/a innovativo/a e orientato/a agli obiettivi con una comprovata esperienza nella supervisione di progetti ad alto impatto in contesti aziendali estesi. Dimostra competenza nel dirigere sistemi tecnologici aziendali che migliorano lo sviluppo del business e l'eff"
+          "text_snippet": "Collaborazione a un'iniziativa di sviluppo aziendale per ottimizzare i processi di servizio clienti"
         },
         {
           "passage_id": "01375_p008",
           "resume_id": "01375",
-          "skill_id": "leadership",
+          "skill_id": "teamwork",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.781403,
+          "score": 0.893012,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "Coordinatore/trice Risorse Umane - Operazioni Industriali presso [AZIENDA]\nAgosto 2014 - Presente (9 anni 2 mesi)\n  Coordinamento di collaborazioni strategiche HR con team esecutivi per migliorare l'efficienza operativa multi-sito e la soddisfazione dei dipendenti. Guida di profe"
-        },
-        {
-          "passage_id": "01300_p001",
-          "resume_id": "01300",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.769401,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista adattabile con oltre 5 anni di esperienza nell'interazione e supporto clienti, con l'obiettivo di sfruttare forti competenze comunicative e capacità di risoluzione dei problemi in un ambiente dinamico. Alla ricerca di opportunità nel management e ruoli più ampi per"
-        },
-        {
-          "passage_id": "01277_p002",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.769028,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista dinamico/a delle Risorse Umane con oltre un decennio di esperienza nella guida di iniziative di capitale umano presso importanti stabilimenti produttivi. Competente nella gestione strategica delle HR, nelle relazioni con i dipendenti e nello sviluppo organizzativo."
-        },
-        {
-          "passage_id": "01280_p003",
-          "resume_id": "01280",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.766331,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "•       Solida base nell'assistenza infermieristica clinica in diverse aree, con avvio di programmi di sviluppo e promozione di una cultura di miglioramento continuo; dedicato/a alla sinergia con team interdisciplinari per eccellere nella cura del paziente e coltivare un'atmosfer"
-        },
-        {
-          "passage_id": "01283_p002",
-          "resume_id": "01283",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.763498,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista motivato/a nell'amministrazione d'ufficio con vasta esperienza nella gestione di diverse responsabilità amministrative, tecniche e di supporto esecutivo.\nEccellenza nel superare le sfide organizzative con strategie innovative, ottenendo maggiore efficienza, miglior"
-        },
-        {
-          "passage_id": "01280_p011",
-          "resume_id": "01280",
-          "skill_id": "teamwork",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.762015,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "¨   Sviluppo del Team: Ho sviluppato un team efficace gestendo la distribuzione del carico di lavoro per soddisfare sia i requisiti dei pazienti che del personale, migliorando la soddisfazione.\n¨   Conformità alle Politiche: Ho migliorato i processi di conformità con procedure se"
-        },
-        {
-          "passage_id": "01280_p006",
-          "resume_id": "01280",
-          "skill_id": "teamwork",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.760611,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Operazioni e Procedure Sanitarie | Amministrazione Medica | Leadership e Sviluppo del Team\nAssistenza Completa al Paziente | Valutazioni Sanitarie | Collegamento con la Comunità | Coordinamento delle Risorse\nImplementazione e Progettazione di Politiche | Coordinamento delle Attiv"
-        },
-        {
-          "passage_id": "01281_p028",
-          "resume_id": "01281",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.759692,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Volontario/a presso [ORGANIZZAZIONE], supportando mansioni amministrative e programmi di sensibilizzazione della comunità."
         },
         {
           "passage_id": "01346_p004",
@@ -4967,70 +4859,46 @@
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.758754,
+          "score": 0.871784,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "Consulente Finanziario/a\nSoluzioni Finanziarie Semplificate - [CITTÀ], [STATO]\nMarzo 2014 a Novembre 2020\nFocalizzazione su marketing, promozione strategica e mantenimento di strategie di crescita coerenti per lo sviluppo del team. Fornitura di un servizio clienti eccezionale e c"
         },
         {
-          "passage_id": "01376_p005",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.752961,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Supporto alla progettazione di una strategia infrastrutturale integrata, garantendo una selezione ottimale dei prodotti per l'integrazione dell'infrastruttura. Conduzione di workshop e sessioni strategiche con i clienti per sviluppare e validare piani di migrazione, stabilendo nu"
-        },
-        {
-          "passage_id": "01371_p001",
-          "resume_id": "01371",
+          "passage_id": "01281_p001",
+          "resume_id": "01281",
           "skill_id": "teamwork",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.752849,
+          "score": 0.869802,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "Coordinatore/trice Operativo/a dedicato/a con una forte attenzione alla leadership e alla coesione del team, che cerca di sfruttare la vasta esperienza nell'ottimizzazione della produttività e nel guidare il successo del team in un ambiente di lavoro impegnativo."
+          "text_snippet": "Professionista attento ai dettagli in cerca di una posizione dove poter sfruttare le competenze organizzative e amministrative complete, insieme alla capacità di collaborare efficacemente con team diversificati."
         },
         {
-          "passage_id": "01301_p012",
-          "resume_id": "01301",
-          "skill_id": "leadership",
+          "passage_id": "01343_p036",
+          "resume_id": "01343",
+          "skill_id": "teamwork",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.750606,
+          "score": 0.860686,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "Direzione di operazioni logistiche e ruoli di supporto amministrativo, enfatizzando la programmazione meticolosa e il coordinamento delle risorse. Assistenza nella conduzione dell'inventario annuale delle forniture e supporto ai processi di gestione stipendi garantendo copertura "
+          "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
         },
         {
-          "passage_id": "01317_p009",
-          "resume_id": "01317",
-          "skill_id": "leadership",
+          "passage_id": "01343_p018",
+          "resume_id": "01343",
+          "skill_id": "teamwork",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.750209,
+          "score": 0.860308,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "• Sviluppo di programmi di formazione per i/le project manager clinici/che per migliorare le competenze e le capacità del personale."
-        },
-        {
-          "passage_id": "01375_p002",
-          "resume_id": "01375",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.749484,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista dinamico/a delle Risorse Umane con comprovata esperienza nell'ottimizzazione dell'efficacia organizzativa e nella guida di iniziative strategiche per la forza lavoro. Con oltre 19 anni di esperienza in diversi ambienti aziendali, specializzato/a nella coltivazione "
+          "text_snippet": "• Conduzione di sessioni di formazione del team per migliorare le competenze."
         },
         {
           "passage_id": "01346_p017",
@@ -5039,156 +4907,168 @@
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.749481,
+          "score": 0.857275,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "Supervisione e Motivazione dei Dipendenti - Completato\nFebbraio 2022\nIncoraggiamento del successo del team e identificazione delle aree di miglioramento\nStato: Completato"
         },
         {
-          "passage_id": "01339_p008",
-          "resume_id": "01339",
+          "passage_id": "01301_p005",
+          "resume_id": "01301",
           "skill_id": "leadership",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.749124,
+          "score": 0.856153,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Utilizzo del processo decisionale indipendente per amministrazione di valutazioni dei bambini e coordinamento di servizi di supporto"
+          "text_snippet": "- Capacità di gestire e formare team in modo efficace"
+        },
+        {
+          "passage_id": "01300_p010",
+          "resume_id": "01300",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.854741,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Contributo al successo del team dimostrando forte attitudine al servizio clienti"
+        },
+        {
+          "passage_id": "01300_p018",
+          "resume_id": "01300",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.85192,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Guida di un team in un progetto per ottimizzare i processi di comunicazione, migliorando la soddisfazione dei clienti"
+        },
+        {
+          "passage_id": "01301_p005",
+          "resume_id": "01301",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.851795,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Capacità di gestire e formare team in modo efficace"
+        },
+        {
+          "passage_id": "01375_p008",
+          "resume_id": "01375",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.850732,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Coordinatore/trice Risorse Umane - Operazioni Industriali presso [AZIENDA]\nAgosto 2014 - Presente (9 anni 2 mesi)\n  Coordinamento di collaborazioni strategiche HR con team esecutivi per migliorare l'efficienza operativa multi-sito e la soddisfazione dei dipendenti. Guida di profe"
+        },
+        {
+          "passage_id": "01280_p002",
+          "resume_id": "01280",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.84876,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "•       Competenza nella formulazione e implementazione di linee guida, processi e pratiche che rispettano gli standard normativi e i benchmark del settore, migliorando l'efficienza operativa, minimizzando gli errori e aumentando la soddisfazione del paziente."
+        },
+        {
+          "passage_id": "01347_p009",
+          "resume_id": "01347",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.846406,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
+        },
+        {
+          "passage_id": "01347_p024",
+          "resume_id": "01347",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.838183,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+        },
+        {
+          "passage_id": "01343_p032",
+          "resume_id": "01343",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.834404,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Guidato con successo team in progetti di migrazione di sistemi e miglioramento della reportistica finanziaria."
+        },
+        {
+          "passage_id": "01286_p017",
+          "resume_id": "01286",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.833387,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Coordinamento interdisciplinare per un'esecuzione fluida del progetto."
+        },
+        {
+          "passage_id": "01371_p009",
+          "resume_id": "01371",
+          "skill_id": "teamwork",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.826533,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Gestione di un team fino a 30 dipendenti, programmazione dei turni e formazione del personale per la competenza nelle mansioni."
+        },
+        {
+          "passage_id": "01343_p018",
+          "resume_id": "01343",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.825735,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "• Conduzione di sessioni di formazione del team per migliorare le competenze."
         }
       ],
       "top_false_negatives": [
         {
-          "passage_id": "01371_p017",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.421321,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Implementato un progetto di miglioramento dell'efficienza, che ha aumentato la produttività complessiva del 15% nell'arco di sei mesi presso [AZIENDA]."
-        },
-        {
-          "passage_id": "01347_p023",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.423433,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
-        },
-        {
           "passage_id": "01281_p021",
           "resume_id": "01281",
           "skill_id": "problem_solving",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.424241,
+          "score": 0.338634,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Collaborazione con strutture mediche esterne per organizzare test diagnostici necessari."
-        },
-        {
-          "passage_id": "01343_p033",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.441784,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
-        },
-        {
-          "passage_id": "01286_p028",
-          "resume_id": "01286",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.480419,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Certificazione Tester di Gas Autorizzato\n   - Leadership per Supervisori nella Formazione sulla Sicurezza"
-        },
-        {
-          "passage_id": "01347_p008",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.482295,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Consulenza di servizio principale responsabile della diagnosi e facilitazione delle riparazioni dei veicoli."
-        },
-        {
-          "passage_id": "01336_p029",
-          "resume_id": "01336",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.498026,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Premio per l'Eccellenza nella Leadership, [AZIENDA]\n- Medaglia al Merito Distinto"
-        },
-        {
-          "passage_id": "01350_p016",
-          "resume_id": "01350",
-          "skill_id": "teamwork",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.502215,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Collaborazione con fornitori di assicurazioni e professionisti sanitari per la gestione delle prescrizioni."
-        },
-        {
-          "passage_id": "01371_p004",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.50693,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Formazione e Sviluppo\n- Risoluzione dei Conflitti"
-        },
-        {
-          "passage_id": "01309_p022",
-          "resume_id": "01309",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.508264,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un progetto per implementare misure economicamente vantaggiose, ottenendo una riduzione del 20% delle spese"
-        },
-        {
-          "passage_id": "01309_p016",
-          "resume_id": "01309",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.512443,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
         },
         {
           "passage_id": "01346_p013",
@@ -5197,120 +5077,22 @@
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.512677,
+          "score": 0.41179,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
         },
         {
-          "passage_id": "01346_p014",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.51493,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
-        },
-        {
-          "passage_id": "01283_p012",
-          "resume_id": "01283",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.519742,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
-        },
-        {
-          "passage_id": "01281_p016",
-          "resume_id": "01281",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.519973,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
-        },
-        {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.530363,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
-        },
-        {
-          "passage_id": "01283_p012",
-          "resume_id": "01283",
+          "passage_id": "01277_p009",
+          "resume_id": "01277",
           "skill_id": "leadership",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.537686,
+          "score": 0.412217,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
-        },
-        {
-          "passage_id": "01309_p029",
-          "resume_id": "01309",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.542893,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Riconosciuto/a per la leadership eccezionale nella strategia aziendale, 2015."
-        },
-        {
-          "passage_id": "01338_p004",
-          "resume_id": "01338",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.546447,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida e ottimizzazione dei processi di bilancio dell'organizzazione e garanzia dell'allineamento con gli obiettivi strategici."
-        },
-        {
-          "passage_id": "01347_p009",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.547709,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
-        }
-      ],
-      "missed_implicit_evidence": [
-        {
-          "passage_id": "01371_p017",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.421321,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Implementato un progetto di miglioramento dell'efficienza, che ha aumentato la produttività complessiva del 15% nell'arco di sei mesi presso [AZIENDA]."
+          "text_snippet": "- Sistemi Informativi HR\n- Programmi di Orientamento del Personale"
         },
         {
           "passage_id": "01347_p023",
@@ -5319,202 +5101,166 @@
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.423433,
+          "score": 0.418853,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
         },
         {
-          "passage_id": "01281_p021",
-          "resume_id": "01281",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.424241,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Collaborazione con strutture mediche esterne per organizzare test diagnostici necessari."
-        },
-        {
-          "passage_id": "01343_p033",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.441784,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
-        },
-        {
-          "passage_id": "01347_p008",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.482295,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Consulenza di servizio principale responsabile della diagnosi e facilitazione delle riparazioni dei veicoli."
-        },
-        {
-          "passage_id": "01350_p016",
-          "resume_id": "01350",
-          "skill_id": "teamwork",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.502215,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Collaborazione con fornitori di assicurazioni e professionisti sanitari per la gestione delle prescrizioni."
-        },
-        {
-          "passage_id": "01371_p004",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.50693,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Formazione e Sviluppo\n- Risoluzione dei Conflitti"
-        },
-        {
-          "passage_id": "01309_p022",
-          "resume_id": "01309",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.508264,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un progetto per implementare misure economicamente vantaggiose, ottenendo una riduzione del 20% delle spese"
-        },
-        {
-          "passage_id": "01309_p016",
-          "resume_id": "01309",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.512443,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
-        },
-        {
-          "passage_id": "01346_p013",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.512677,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
-        },
-        {
-          "passage_id": "01346_p014",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.51493,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
-        },
-        {
-          "passage_id": "01283_p012",
-          "resume_id": "01283",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.519742,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
-        },
-        {
-          "passage_id": "01281_p016",
-          "resume_id": "01281",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.519973,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
-        },
-        {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.530363,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
-        },
-        {
-          "passage_id": "01283_p012",
-          "resume_id": "01283",
-          "skill_id": "leadership",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.537686,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
-        },
-        {
-          "passage_id": "01338_p004",
-          "resume_id": "01338",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.546447,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida e ottimizzazione dei processi di bilancio dell'organizzazione e garanzia dell'allineamento con gli obiettivi strategici."
-        },
-        {
-          "passage_id": "01347_p009",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "finetuned_italian_biencoder",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.547709,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
-        },
-        {
-          "passage_id": "01381_p025",
+          "passage_id": "01381_p001",
           "resume_id": "01381",
-          "skill_id": "teamwork",
+          "skill_id": "problem_solving",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.548688,
+          "score": 0.458748,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "- Facilitazione del processo di vendita, inclusa la negoziazione delle offerte e la collaborazione con i team legali per accelerare le chiusure."
+          "text_snippet": "---------------------\nProject manager dinamico/a e orientato/a ai risultati con una solida storia di successi nella gestione di progetti di costruzione su larga scala. Esperto/a nell'ottimizzazione dei processi, nella leadership di team e nel garantire standard di qualità per rag"
+        },
+        {
+          "passage_id": "01281_p016",
+          "resume_id": "01281",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.470691,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
+        },
+        {
+          "passage_id": "01371_p002",
+          "resume_id": "01371",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.484627,
+          "explicitness": "explicit",
+          "matched_terms": [],
+          "text_snippet": "- Leadership Efficace e Gestione del Team\n- Forti Capacità di Risoluzione dei Problemi"
+        },
+        {
+          "passage_id": "01346_p014",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.495385,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
+        },
+        {
+          "passage_id": "01280_p006",
+          "resume_id": "01280",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.506233,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Operazioni e Procedure Sanitarie | Amministrazione Medica | Leadership e Sviluppo del Team\nAssistenza Completa al Paziente | Valutazioni Sanitarie | Collegamento con la Comunità | Coordinamento delle Risorse\nImplementazione e Progettazione di Politiche | Coordinamento delle Attiv"
+        },
+        {
+          "passage_id": "01347_p009",
+          "resume_id": "01347",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.506655,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
+        },
+        {
+          "passage_id": "01343_p033",
+          "resume_id": "01343",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.511064,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
+        },
+        {
+          "passage_id": "01371_p004",
+          "resume_id": "01371",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.516391,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Formazione e Sviluppo\n- Risoluzione dei Conflitti"
+        },
+        {
+          "passage_id": "01317_p024",
+          "resume_id": "01317",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.51945,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
+        },
+        {
+          "passage_id": "01317_p024",
+          "resume_id": "01317",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.523623,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
+        },
+        {
+          "passage_id": "01347_p008",
+          "resume_id": "01347",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.533198,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Consulenza di servizio principale responsabile della diagnosi e facilitazione delle riparazioni dei veicoli."
+        },
+        {
+          "passage_id": "01332_p029",
+          "resume_id": "01332",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.535753,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Iniziativa Strategie di Coinvolgimento: Sviluppo di strategie di coinvolgimento dei clienti per riduzione dei tempi di attesa e miglioramento della soddisfazione."
+        },
+        {
+          "passage_id": "01338_p004",
+          "resume_id": "01338",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.561137,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Guida e ottimizzazione dei processi di bilancio dell'organizzazione e garanzia dell'allineamento con gli obiettivi strategici."
         },
         {
           "passage_id": "01347_p024",
@@ -5523,59 +5269,313 @@
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.554622,
+          "score": 0.568265,
           "explicitness": "implicit",
           "matched_terms": [],
           "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
         },
         {
-          "passage_id": "01301_p024",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
+          "passage_id": "01332_p003",
+          "resume_id": "01332",
+          "skill_id": "problem_solving",
           "model_name": "finetuned_italian_biencoder",
           "y_true": 1,
           "y_pred": 0,
-          "score": 0.555208,
+          "score": 0.576749,
+          "explicitness": "explicit",
+          "matched_terms": [],
+          "text_snippet": "- Lavoro di Squadra\n- Risoluzione dei Problemi"
+        },
+        {
+          "passage_id": "01277_p002",
+          "resume_id": "01277",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.58939,
           "explicitness": "implicit",
           "matched_terms": [],
-          "text_snippet": "- Guidato un team interfunzionale per progettare una strategia di allocazione delle risorse che ha ridotto gli sprechi del 15%."
+          "text_snippet": "Professionista dinamico/a delle Risorse Umane con oltre un decennio di esperienza nella guida di iniziative di capitale umano presso importanti stabilimenti produttivi. Competente nella gestione strategica delle HR, nelle relazioni con i dipendenti e nello sviluppo organizzativo."
+        }
+      ],
+      "missed_implicit_evidence": [
+        {
+          "passage_id": "01281_p021",
+          "resume_id": "01281",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.338634,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Collaborazione con strutture mediche esterne per organizzare test diagnostici necessari."
+        },
+        {
+          "passage_id": "01346_p013",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.41179,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Foglio Rosa\n\nCertificazione di Sicurezza Alimentare\n\nValutazioni\n\nOperazioni di Ospitalità - Competente\nLuglio 2021\nValutazione delle opzioni di alloggio per gli ospiti e individuazione di errori nei sistemi di prenotazione\nPrestazione: Competente"
+        },
+        {
+          "passage_id": "01277_p009",
+          "resume_id": "01277",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.412217,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Sistemi Informativi HR\n- Programmi di Orientamento del Personale"
+        },
+        {
+          "passage_id": "01347_p023",
+          "resume_id": "01347",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.418853,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
+        },
+        {
+          "passage_id": "01381_p001",
+          "resume_id": "01381",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.458748,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "---------------------\nProject manager dinamico/a e orientato/a ai risultati con una solida storia di successi nella gestione di progetti di costruzione su larga scala. Esperto/a nell'ottimizzazione dei processi, nella leadership di team e nel garantire standard di qualità per rag"
+        },
+        {
+          "passage_id": "01281_p016",
+          "resume_id": "01281",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.470691,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Gestione della programmazione per test diagnostici e invio di comunicazioni di follow-up ai pazienti."
+        },
+        {
+          "passage_id": "01346_p014",
+          "resume_id": "01346",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.495385,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
+        },
+        {
+          "passage_id": "01280_p006",
+          "resume_id": "01280",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.506233,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Operazioni e Procedure Sanitarie | Amministrazione Medica | Leadership e Sviluppo del Team\nAssistenza Completa al Paziente | Valutazioni Sanitarie | Collegamento con la Comunità | Coordinamento delle Risorse\nImplementazione e Progettazione di Politiche | Coordinamento delle Attiv"
+        },
+        {
+          "passage_id": "01347_p009",
+          "resume_id": "01347",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.506655,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
+        },
+        {
+          "passage_id": "01343_p033",
+          "resume_id": "01343",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.511064,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
+        },
+        {
+          "passage_id": "01371_p004",
+          "resume_id": "01371",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.516391,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Formazione e Sviluppo\n- Risoluzione dei Conflitti"
+        },
+        {
+          "passage_id": "01317_p024",
+          "resume_id": "01317",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.51945,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
+        },
+        {
+          "passage_id": "01317_p024",
+          "resume_id": "01317",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.523623,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
+        },
+        {
+          "passage_id": "01347_p008",
+          "resume_id": "01347",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.533198,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Consulenza di servizio principale responsabile della diagnosi e facilitazione delle riparazioni dei veicoli."
+        },
+        {
+          "passage_id": "01332_p029",
+          "resume_id": "01332",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.535753,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Iniziativa Strategie di Coinvolgimento: Sviluppo di strategie di coinvolgimento dei clienti per riduzione dei tempi di attesa e miglioramento della soddisfazione."
+        },
+        {
+          "passage_id": "01338_p004",
+          "resume_id": "01338",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.561137,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Guida e ottimizzazione dei processi di bilancio dell'organizzazione e garanzia dell'allineamento con gli obiettivi strategici."
+        },
+        {
+          "passage_id": "01347_p024",
+          "resume_id": "01347",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.568265,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+        },
+        {
+          "passage_id": "01277_p002",
+          "resume_id": "01277",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.58939,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Professionista dinamico/a delle Risorse Umane con oltre un decennio di esperienza nella guida di iniziative di capitale umano presso importanti stabilimenti produttivi. Competente nella gestione strategica delle HR, nelle relazioni con i dipendenti e nello sviluppo organizzativo."
+        },
+        {
+          "passage_id": "01283_p012",
+          "resume_id": "01283",
+          "skill_id": "leadership",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.589867,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
+        },
+        {
+          "passage_id": "01336_p014",
+          "resume_id": "01336",
+          "skill_id": "problem_solving",
+          "model_name": "finetuned_italian_biencoder",
+          "y_true": 1,
+          "y_pred": 0,
+          "score": 0.626197,
+          "explicitness": "implicit",
+          "matched_terms": [],
+          "text_snippet": "- Direzione di un team di oltre 130 specialisti della manutenzione, ottimizzazione dei flussi di lavoro e della gestione delle risorse."
         }
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 32,
-          "tn": 587,
-          "fp": 61,
-          "fn": 22,
-          "missed_implicit": 12
+          "tp": 33,
+          "tn": 636,
+          "fp": 12,
+          "fn": 21,
+          "missed_implicit": 14
         },
         "problem_solving": {
           "tp": 1,
-          "tn": 656,
-          "fp": 11,
+          "tn": 663,
+          "fp": 4,
           "fn": 34,
-          "missed_implicit": 26
+          "missed_implicit": 27
         },
         "teamwork": {
-          "tp": 10,
-          "tn": 635,
-          "fp": 49,
-          "fn": 8,
-          "missed_implicit": 7
+          "tp": 13,
+          "tn": 665,
+          "fp": 19,
+          "fn": 5,
+          "missed_implicit": 5
         }
       }
     },
     "hybrid_rrf": {
       "summary": {
         "total_records": 2106,
-        "tp": 42,
-        "tn": 1949,
-        "fp": 50,
-        "fn": 65,
-        "missed_implicit_count": 53,
+        "tp": 44,
+        "tn": 1946,
+        "fp": 53,
+        "fn": 63,
+        "missed_implicit_count": 51,
         "missed_explicit_count": 12,
-        "false_positive_rate": 0.02501250625312656,
-        "false_negative_rate": 0.6074766355140186
+        "false_positive_rate": 0.026513256628314157,
+        "false_negative_rate": 0.5887850467289719
       },
       "top_false_positives": [
         {
@@ -6305,23 +6305,23 @@
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 24,
+          "tp": 26,
           "tn": 638,
           "fp": 10,
-          "fn": 30,
-          "missed_implicit": 19
+          "fn": 28,
+          "missed_implicit": 17
         },
         "problem_solving": {
           "tp": 8,
-          "tn": 649,
-          "fp": 18,
+          "tn": 648,
+          "fp": 19,
           "fn": 27,
           "missed_implicit": 26
         },
         "teamwork": {
           "tp": 10,
-          "tn": 662,
-          "fp": 22,
+          "tn": 660,
+          "fp": 24,
           "fn": 8,
           "missed_implicit": 8
         }
@@ -6330,16 +6330,64 @@
     "hybrid_rrf_rerank": {
       "summary": {
         "total_records": 2106,
-        "tp": 42,
-        "tn": 1949,
-        "fp": 50,
-        "fn": 65,
-        "missed_implicit_count": 53,
-        "missed_explicit_count": 12,
-        "false_positive_rate": 0.02501250625312656,
-        "false_negative_rate": 0.6074766355140186
+        "tp": 39,
+        "tn": 1951,
+        "fp": 48,
+        "fn": 68,
+        "missed_implicit_count": 55,
+        "missed_explicit_count": 13,
+        "false_positive_rate": 0.0240120060030015,
+        "false_negative_rate": 0.6355140186915887
       },
       "top_false_positives": [
+        {
+          "passage_id": "01371_p007",
+          "resume_id": "01371",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.725424,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Assistenza ai membri del team nella risoluzione efficace delle sfide legate al lavoro."
+        },
+        {
+          "passage_id": "01301_p005",
+          "resume_id": "01301",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.721095,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Capacità di gestire e formare team in modo efficace"
+        },
+        {
+          "passage_id": "01343_p036",
+          "resume_id": "01343",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.720983,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
+        },
+        {
+          "passage_id": "01301_p010",
+          "resume_id": "01301",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.719487,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Supervisione di un team di membri del personale, gestendo reclutamento, formazione, valutazione del carico di lavoro e valutazioni delle prestazioni per migliorare la produttività all'interno del dipartimento. Utilizzo di competenze di gestione della supply chain per garantire un"
+        },
         {
           "passage_id": "01343_p014",
           "resume_id": "01343",
@@ -6347,22 +6395,58 @@
           "model_name": "hybrid_rrf_rerank",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.98986,
+          "score": 0.718134,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "• Risoluzione tempestiva delle problematiche relative ai processi per mantenere un flusso operativo impeccabile."
         },
         {
-          "passage_id": "01343_p036",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
+          "passage_id": "01301_p012",
+          "resume_id": "01301",
+          "skill_id": "teamwork",
           "model_name": "hybrid_rrf_rerank",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.987772,
+          "score": 0.71795,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
+          "text_snippet": "Direzione di operazioni logistiche e ruoli di supporto amministrativo, enfatizzando la programmazione meticolosa e il coordinamento delle risorse. Assistenza nella conduzione dell'inventario annuale delle forniture e supporto ai processi di gestione stipendi garantendo copertura "
+        },
+        {
+          "passage_id": "01336_p014",
+          "resume_id": "01336",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.714907,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Direzione di un team di oltre 130 specialisti della manutenzione, ottimizzazione dei flussi di lavoro e della gestione delle risorse."
+        },
+        {
+          "passage_id": "01280_p000",
+          "resume_id": "01280",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.714736,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "[NOME]\n[CITTÀ], [STATO] | [TELEFONO] | [EMAIL]\n\nProfessionista della Gestione Sanitaria Dinamico/a\n  Competenza Clinica • Efficienza Operativa • Miglioramento della Qualità • Leadership del Team"
+        },
+        {
+          "passage_id": "01346_p017",
+          "resume_id": "01346",
+          "skill_id": "leadership",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.711608,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Supervisione e Motivazione dei Dipendenti - Completato\nFebbraio 2022\nIncoraggiamento del successo del team e identificazione delle aree di miglioramento\nStato: Completato"
         },
         {
           "passage_id": "01347_p020",
@@ -6371,202 +6455,34 @@
           "model_name": "hybrid_rrf_rerank",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.985417,
+          "score": 0.698882,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "- Specializzazione nella risoluzione avanzata di problemi e riparazione di sistemi elettrici automobilistici."
         },
         {
-          "passage_id": "01300_p009",
-          "resume_id": "01300",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.982012,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Collaborazione nella risoluzione efficiente di richieste e preoccupazioni dei clienti"
-        },
-        {
-          "passage_id": "01376_p001",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.978871,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Leader Tecnologico/a innovativo/a e orientato/a agli obiettivi con una comprovata esperienza nella supervisione di progetti ad alto impatto in contesti aziendali estesi. Dimostra competenza nel dirigere sistemi tecnologici aziendali che migliorano lo sviluppo del business e l'eff"
-        },
-        {
-          "passage_id": "01280_p001",
+          "passage_id": "01280_p006",
           "resume_id": "01280",
-          "skill_id": "leadership",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.975048,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "•       Professionista altamente impegnato/a, attento/a e dedicato/a con vasta esperienza nella direzione di progetti sanitari, gestione di protocolli di cura del paziente e supervisione delle prestazioni del personale in contesti medici."
-        },
-        {
-          "passage_id": "01281_p026",
-          "resume_id": "01281",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.973594,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Implementazione di un progetto di ottimizzazione EMR per semplificare la gestione delle cartelle cliniche dei pazienti e migliorare l'efficienza della clinica."
-        },
-        {
-          "passage_id": "01376_p017",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.969391,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "•     Sviluppo di framework per innovazioni come i sistemi VoIP.\n    Systems Manager   2006 al 2008\n    Amministrazione delle operazioni quotidiane per un ambiente server complesso, facilitando risorse tecniche per operazioni ottimali del team. Identificazione di opportunità di m"
-        },
-        {
-          "passage_id": "01280_p008",
-          "resume_id": "01280",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.962438,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "¨   Pianificazione a Lungo Termine: Ho formulato ed eseguito piani attraverso comitati regolari per garantire la preparazione all'accreditamento e mantenere le credenziali del programma.\n¨   Miglioramento della Qualità: Ho tradotto i metodi di miglioramento della qualità in inizi"
-        },
-        {
-          "passage_id": "01336_p014",
-          "resume_id": "01336",
-          "skill_id": "leadership",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.960197,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di un team di oltre 130 specialisti della manutenzione, ottimizzazione dei flussi di lavoro e della gestione delle risorse."
-        },
-        {
-          "passage_id": "01280_p002",
-          "resume_id": "01280",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.959187,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "•       Competenza nella formulazione e implementazione di linee guida, processi e pratiche che rispettano gli standard normativi e i benchmark del settore, migliorando l'efficienza operativa, minimizzando gli errori e aumentando la soddisfazione del paziente."
-        },
-        {
-          "passage_id": "01371_p007",
-          "resume_id": "01371",
           "skill_id": "teamwork",
           "model_name": "hybrid_rrf_rerank",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.949745,
+          "score": 0.697182,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "- Assistenza ai membri del team nella risoluzione efficace delle sfide legate al lavoro."
-        },
-        {
-          "passage_id": "01376_p012",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.945953,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Sviluppo ed esecuzione di protocolli di backup e ripristino dati attraverso server, database e soluzioni di archiviazione. Definizione di procedure leader del settore per la documentazione dell'architettura server e framework di ripristino, facilitando il trasferimento di conosce"
-        },
-        {
-          "passage_id": "01376_p002",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.940598,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Gestione Strategica - Ottimizzazione Data Center - Sviluppo Roadmap IT - Implementazione Sistemi\nGestione Fornitori - Strategie di Migrazione - Progettazione Sistemi - Governance dei Dati - Gestione Applicazioni\nAllocazione Risorse - Leadership e Sviluppo Team - Pianificazione Fi"
+          "text_snippet": "Operazioni e Procedure Sanitarie | Amministrazione Medica | Leadership e Sviluppo del Team\nAssistenza Completa al Paziente | Valutazioni Sanitarie | Collegamento con la Comunità | Coordinamento delle Risorse\nImplementazione e Progettazione di Politiche | Coordinamento delle Attiv"
         },
         {
           "passage_id": "01343_p036",
           "resume_id": "01343",
-          "skill_id": "teamwork",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.921197,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
-        },
-        {
-          "passage_id": "01336_p014",
-          "resume_id": "01336",
-          "skill_id": "teamwork",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.91174,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di un team di oltre 130 specialisti della manutenzione, ottimizzazione dei flussi di lavoro e della gestione delle risorse."
-        },
-        {
-          "passage_id": "01376_p011",
-          "resume_id": "01376",
           "skill_id": "problem_solving",
           "model_name": "hybrid_rrf_rerank",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.895277,
+          "score": 0.694618,
           "explicitness": "none",
           "matched_terms": [],
-          "text_snippet": "Biotechnology Alliance Group - [CITTÀ], [STATO]    2006 al 2014\n    Alleanza biotecnologica globale leader che fornisce servizi di advocacy, soluzioni aziendali e comunicazione per oltre 1.300 membri.\n    Director - Technical Operations   2012 al 2014\n    Gestione di attività IT "
-        },
-        {
-          "passage_id": "01376_p001",
-          "resume_id": "01376",
-          "skill_id": "teamwork",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.886055,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Leader Tecnologico/a innovativo/a e orientato/a agli obiettivi con una comprovata esperienza nella supervisione di progetti ad alto impatto in contesti aziendali estesi. Dimostra competenza nel dirigere sistemi tecnologici aziendali che migliorano lo sviluppo del business e l'eff"
-        },
-        {
-          "passage_id": "01371_p001",
-          "resume_id": "01371",
-          "skill_id": "teamwork",
-          "model_name": "hybrid_rrf_rerank",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.882769,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Coordinatore/trice Operativo/a dedicato/a con una forte attenzione alla leadership e alla coesione del team, che cerca di sfruttare la vasta esperienza nell'ottimizzazione della produttività e nel guidare il successo del team in un ambiente di lavoro impegnativo."
+          "text_snippet": "- Apprezza le attività che favoriscono il lavoro di squadra e la risoluzione dei problemi"
         },
         {
           "passage_id": "01376_p009",
@@ -6575,10 +6491,94 @@
           "model_name": "hybrid_rrf_rerank",
           "y_true": 0,
           "y_pred": 1,
-          "score": 0.880132,
+          "score": 0.694615,
           "explicitness": "none",
           "matched_terms": [],
           "text_snippet": "•     Direzione della costruzione, sviluppo e apertura di un nuovo centro tecnologico, coordinamento con team multidisciplinari di costruttori, fornitori e personale. Consegna di un progetto da oltre 2,5 milioni di dollari nei tempi previsti e sotto budget."
+        },
+        {
+          "passage_id": "01336_p014",
+          "resume_id": "01336",
+          "skill_id": "leadership",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.688291,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Direzione di un team di oltre 130 specialisti della manutenzione, ottimizzazione dei flussi di lavoro e della gestione delle risorse."
+        },
+        {
+          "passage_id": "01300_p009",
+          "resume_id": "01300",
+          "skill_id": "problem_solving",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.674625,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "- Collaborazione nella risoluzione efficiente di richieste e preoccupazioni dei clienti"
+        },
+        {
+          "passage_id": "01301_p012",
+          "resume_id": "01301",
+          "skill_id": "leadership",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.668566,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Direzione di operazioni logistiche e ruoli di supporto amministrativo, enfatizzando la programmazione meticolosa e il coordinamento delle risorse. Assistenza nella conduzione dell'inventario annuale delle forniture e supporto ai processi di gestione stipendi garantendo copertura "
+        },
+        {
+          "passage_id": "01280_p003",
+          "resume_id": "01280",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.654762,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "•       Solida base nell'assistenza infermieristica clinica in diverse aree, con avvio di programmi di sviluppo e promozione di una cultura di miglioramento continuo; dedicato/a alla sinergia con team interdisciplinari per eccellere nella cura del paziente e coltivare un'atmosfer"
+        },
+        {
+          "passage_id": "01371_p001",
+          "resume_id": "01371",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.641721,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "Coordinatore/trice Operativo/a dedicato/a con una forte attenzione alla leadership e alla coesione del team, che cerca di sfruttare la vasta esperienza nell'ottimizzazione della produttività e nel guidare il successo del team in un ambiente di lavoro impegnativo."
+        },
+        {
+          "passage_id": "01280_p001",
+          "resume_id": "01280",
+          "skill_id": "leadership",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.584521,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "•       Professionista altamente impegnato/a, attento/a e dedicato/a con vasta esperienza nella direzione di progetti sanitari, gestione di protocolli di cura del paziente e supervisione delle prestazioni del personale in contesti medici."
+        },
+        {
+          "passage_id": "01280_p011",
+          "resume_id": "01280",
+          "skill_id": "teamwork",
+          "model_name": "hybrid_rrf_rerank",
+          "y_true": 0,
+          "y_pred": 1,
+          "score": 0.558104,
+          "explicitness": "none",
+          "matched_terms": [],
+          "text_snippet": "¨   Sviluppo del Team: Ho sviluppato un team efficace gestendo la distribuzione del carico di lavoro per soddisfare sia i requisiti dei pazienti che del personale, migliorando la soddisfazione.\n¨   Conformità alle Politiche: Ho migliorato i processi di conformità con procedure se"
         }
       ],
       "top_false_negatives": [
@@ -7067,11 +7067,11 @@
       ],
       "per_skill_error_counts": {
         "leadership": {
-          "tp": 24,
-          "tn": 638,
-          "fp": 10,
-          "fn": 30,
-          "missed_implicit": 19
+          "tp": 22,
+          "tn": 639,
+          "fp": 9,
+          "fn": 32,
+          "missed_implicit": 20
         },
         "problem_solving": {
           "tp": 8,
@@ -7081,773 +7081,11 @@
           "missed_implicit": 26
         },
         "teamwork": {
-          "tp": 10,
-          "tn": 662,
-          "fp": 22,
-          "fn": 8,
-          "missed_implicit": 8
-        }
-      }
-    },
-    "mlx_embedding": {
-      "summary": {
-        "total_records": 2106,
-        "tp": 26,
-        "tn": 1908,
-        "fp": 91,
-        "fn": 81,
-        "missed_implicit_count": 53,
-        "missed_explicit_count": 28,
-        "false_positive_rate": 0.04552276138069034,
-        "false_negative_rate": 0.7570093457943925
-      },
-      "top_false_positives": [
-        {
-          "passage_id": "01280_p006",
-          "resume_id": "01280",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.877909,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Operazioni e Procedure Sanitarie | Amministrazione Medica | Leadership e Sviluppo del Team\nAssistenza Completa al Paziente | Valutazioni Sanitarie | Collegamento con la Comunità | Coordinamento delle Risorse\nImplementazione e Progettazione di Politiche | Coordinamento delle Attiv"
-        },
-        {
-          "passage_id": "01301_p013",
-          "resume_id": "01301",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.868976,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Facilitazione di una comunicazione efficace e del supporto clienti, fornendo un'interazione eccellente con il personale a livello locale e internazionale. Gestione autonoma di situazioni ad alta pressione, dimostrando flessibilità e risolvendo conflitti in vari settori. Padronanz"
-        },
-        {
-          "passage_id": "01280_p011",
-          "resume_id": "01280",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.867464,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "¨   Sviluppo del Team: Ho sviluppato un team efficace gestendo la distribuzione del carico di lavoro per soddisfare sia i requisiti dei pazienti che del personale, migliorando la soddisfazione.\n¨   Conformità alle Politiche: Ho migliorato i processi di conformità con procedure se"
-        },
-        {
-          "passage_id": "01381_p016",
-          "resume_id": "01381",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.86716,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Sviluppo di solide relazioni di lavoro con le squadre, i subappaltatori e i clienti per facilitare una comunicazione efficace."
-        },
-        {
-          "passage_id": "01376_p002",
-          "resume_id": "01376",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.865582,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Gestione Strategica - Ottimizzazione Data Center - Sviluppo Roadmap IT - Implementazione Sistemi\nGestione Fornitori - Strategie di Migrazione - Progettazione Sistemi - Governance dei Dati - Gestione Applicazioni\nAllocazione Risorse - Leadership e Sviluppo Team - Pianificazione Fi"
-        },
-        {
-          "passage_id": "01280_p011",
-          "resume_id": "01280",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.865504,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "¨   Sviluppo del Team: Ho sviluppato un team efficace gestendo la distribuzione del carico di lavoro per soddisfare sia i requisiti dei pazienti che del personale, migliorando la soddisfazione.\n¨   Conformità alle Politiche: Ho migliorato i processi di conformità con procedure se"
-        },
-        {
-          "passage_id": "01280_p009",
-          "resume_id": "01280",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.863211,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "¨   Premi di Eccellenza Sanitaria: Ho ottenuto e mantenuto molteplici premi sanitari di alto livello per anni consecutivi, dimostrando l'impegno del programma verso l'eccellenza nella cura dei pazienti.\n¨   Cura Centrata sul Paziente: Ho promosso un modello centrato sul paziente "
-        },
-        {
-          "passage_id": "01301_p012",
-          "resume_id": "01301",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.861679,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Direzione di operazioni logistiche e ruoli di supporto amministrativo, enfatizzando la programmazione meticolosa e il coordinamento delle risorse. Assistenza nella conduzione dell'inventario annuale delle forniture e supporto ai processi di gestione stipendi garantendo copertura "
-        },
-        {
-          "passage_id": "01280_p008",
-          "resume_id": "01280",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.861623,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "¨   Pianificazione a Lungo Termine: Ho formulato ed eseguito piani attraverso comitati regolari per garantire la preparazione all'accreditamento e mantenere le credenziali del programma.\n¨   Miglioramento della Qualità: Ho tradotto i metodi di miglioramento della qualità in inizi"
-        },
-        {
-          "passage_id": "01301_p013",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.861463,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Facilitazione di una comunicazione efficace e del supporto clienti, fornendo un'interazione eccellente con il personale a livello locale e internazionale. Gestione autonoma di situazioni ad alta pressione, dimostrando flessibilità e risolvendo conflitti in vari settori. Padronanz"
-        },
-        {
-          "passage_id": "01301_p010",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.860816,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Supervisione di un team di membri del personale, gestendo reclutamento, formazione, valutazione del carico di lavoro e valutazioni delle prestazioni per migliorare la produttività all'interno del dipartimento. Utilizzo di competenze di gestione della supply chain per garantire un"
-        },
-        {
-          "passage_id": "01280_p000",
-          "resume_id": "01280",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.858512,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "[NOME]\n[CITTÀ], [STATO] | [TELEFONO] | [EMAIL]\n\nProfessionista della Gestione Sanitaria Dinamico/a\n  Competenza Clinica • Efficienza Operativa • Miglioramento della Qualità • Leadership del Team"
-        },
-        {
-          "passage_id": "01339_p003",
-          "resume_id": "01339",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.85753,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Comunicazione efficace e coinvolgimento delle famiglie\n- Gestione indipendente del carico di lavoro\n- Valutazione dello sviluppo infantile"
-        },
-        {
-          "passage_id": "01346_p019",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.85707,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Precisione Osservativa - Completato\nGennaio 2021\nRiconoscimento dei dettagli e aderenza alle istruzioni in presenza di distrazioni\nPrestazione: Completato"
-        },
-        {
-          "passage_id": "01371_p007",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.856555,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Assistenza ai membri del team nella risoluzione efficace delle sfide legate al lavoro."
-        },
-        {
-          "passage_id": "01321_p011",
-          "resume_id": "01321",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.856283,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Sviluppo Programmi di Formazione\n- Supervisione Finanziaria\n- Analisi Vendite\n- Eccellenza nel Servizio"
-        },
-        {
-          "passage_id": "01344_p009",
-          "resume_id": "01344",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.856244,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Gestione di un team di sviluppatori nel miglioramento delle funzionalità per progetti di integrazione dati clienti, aumentando le attivazioni giornaliere del 20%."
-        },
-        {
-          "passage_id": "01300_p018",
-          "resume_id": "01300",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.856186,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un team in un progetto per ottimizzare i processi di comunicazione, migliorando la soddisfazione dei clienti"
-        },
-        {
-          "passage_id": "01343_p014",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.855039,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "• Risoluzione tempestiva delle problematiche relative ai processi per mantenere un flusso operativo impeccabile."
-        },
-        {
-          "passage_id": "01283_p002",
-          "resume_id": "01283",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 0,
-          "y_pred": 1,
-          "score": 0.854346,
-          "explicitness": "none",
-          "matched_terms": [],
-          "text_snippet": "Professionista motivato/a nell'amministrazione d'ufficio con vasta esperienza nella gestione di diverse responsabilità amministrative, tecniche e di supporto esecutivo.\nEccellenza nel superare le sfide organizzative con strategie innovative, ottenendo maggiore efficienza, miglior"
-        }
-      ],
-      "top_false_negatives": [
-        {
-          "passage_id": "01343_p033",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.777218,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
-        },
-        {
-          "passage_id": "01339_p009",
-          "resume_id": "01339",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.804569,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Supervisione e mentoring degli assistenti di classe"
-        },
-        {
-          "passage_id": "01346_p014",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.804664,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
-        },
-        {
-          "passage_id": "01301_p008",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.807913,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accurata e il monitoraggio del ciclo di vita. Guida degli sforzi di inventario fisico per più proprietà, sia di proprietà che"
-        },
-        {
-          "passage_id": "01375_p019",
-          "resume_id": "01375",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.808021,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "[UNIVERSITÀ]\nMaster in Leadership delle Risorse Umane\nFocus su Legislazione del Lavoro e Sviluppo Professionale"
-        },
-        {
-          "passage_id": "01321_p014",
-          "resume_id": "01321",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.808411,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
-        },
-        {
-          "passage_id": "01277_p009",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.808659,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Sistemi Informativi HR\n- Programmi di Orientamento del Personale"
-        },
-        {
-          "passage_id": "01381_p003",
-          "resume_id": "01381",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.809896,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Forti capacità di leadership e gestione del team"
-        },
-        {
-          "passage_id": "01277_p003",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.812384,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Sviluppo della Leadership\n- Metodologie di Produzione Snella"
-        },
-        {
-          "passage_id": "01309_p022",
-          "resume_id": "01309",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.812406,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un progetto per implementare misure economicamente vantaggiose, ottenendo una riduzione del 20% delle spese"
-        },
-        {
-          "passage_id": "01338_p035",
-          "resume_id": "01338",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.812641,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Sviluppo di studi di fattibilità e programmi di riduzione dei costi."
-        },
-        {
-          "passage_id": "01332_p003",
-          "resume_id": "01332",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.81322,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Lavoro di Squadra\n- Risoluzione dei Problemi"
-        },
-        {
-          "passage_id": "01381_p015",
-          "resume_id": "01381",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.81361,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Implementazione di misure di riduzione dei costi senza compromettere la qualità."
-        },
-        {
-          "passage_id": "01346_p005",
-          "resume_id": "01346",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.813953,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "Responsabile di Squadra\nCatena di Fast Food - [CITTÀ], [STATO]\nAgosto 2013 a Gennaio 2014\nLeadership nella supervisione delle operazioni quotidiane e garanzia della soddisfazione del cliente."
-        },
-        {
-          "passage_id": "01375_p020",
-          "resume_id": "01375",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.814578,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "Premio per l'Eccellenza nella Leadership\nRiconoscimento Nazionale come Sostenitore di Talenti"
-        },
-        {
-          "passage_id": "01376_p012",
-          "resume_id": "01376",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815414,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Sviluppo ed esecuzione di protocolli di backup e ripristino dati attraverso server, database e soluzioni di archiviazione. Definizione di procedure leader del settore per la documentazione dell'architettura server e framework di ripristino, facilitando il trasferimento di conosce"
-        },
-        {
-          "passage_id": "01371_p002",
-          "resume_id": "01371",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815509,
-          "explicitness": "explicit",
-          "matched_terms": [],
-          "text_snippet": "- Leadership Efficace e Gestione del Team\n- Forti Capacità di Risoluzione dei Problemi"
-        },
-        {
-          "passage_id": "01347_p009",
-          "resume_id": "01347",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815665,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
-        },
-        {
-          "passage_id": "01347_p023",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815912,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
-        },
-        {
-          "passage_id": "01283_p012",
-          "resume_id": "01283",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.818029,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
-        }
-      ],
-      "missed_implicit_evidence": [
-        {
-          "passage_id": "01343_p033",
-          "resume_id": "01343",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.777218,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Ha ricevuto il Premio di Eccellenza – Riconosciuto/a per contributi eccezionali all'ottimizzazione dei processi finanziari."
-        },
-        {
-          "passage_id": "01339_p009",
-          "resume_id": "01339",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.804569,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Supervisione e mentoring degli assistenti di classe"
-        },
-        {
-          "passage_id": "01346_p014",
-          "resume_id": "01346",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.804664,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Competenze di Impiegato/a Audit - Familiare\nGiugno 2021\nIdentificazione di errori nei dati fiscali e ottimizzazione delle assegnazioni delle camere degli ospiti.\nLivello: Familiare"
-        },
-        {
-          "passage_id": "01301_p008",
-          "resume_id": "01301",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.807913,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accurata e il monitoraggio del ciclo di vita. Guida degli sforzi di inventario fisico per più proprietà, sia di proprietà che"
-        },
-        {
-          "passage_id": "01321_p014",
-          "resume_id": "01321",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.808411,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Implementazione di Tecniche di Riduzione dei Costi nelle Operazioni della Catena di Fornitura"
-        },
-        {
-          "passage_id": "01277_p009",
-          "resume_id": "01277",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.808659,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Sistemi Informativi HR\n- Programmi di Orientamento del Personale"
-        },
-        {
-          "passage_id": "01309_p022",
-          "resume_id": "01309",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.812406,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Guida di un progetto per implementare misure economicamente vantaggiose, ottenendo una riduzione del 20% delle spese"
-        },
-        {
-          "passage_id": "01338_p035",
-          "resume_id": "01338",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.812641,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Sviluppo di studi di fattibilità e programmi di riduzione dei costi."
-        },
-        {
-          "passage_id": "01381_p015",
-          "resume_id": "01381",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.81361,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Implementazione di misure di riduzione dei costi senza compromettere la qualità."
-        },
-        {
-          "passage_id": "01376_p012",
-          "resume_id": "01376",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815414,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Sviluppo ed esecuzione di protocolli di backup e ripristino dati attraverso server, database e soluzioni di archiviazione. Definizione di procedure leader del settore per la documentazione dell'architettura server e framework di ripristino, facilitando il trasferimento di conosce"
-        },
-        {
-          "passage_id": "01347_p009",
-          "resume_id": "01347",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815665,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione dei team di servizio per ottimizzazione delle operazioni di servizio clienti."
-        },
-        {
-          "passage_id": "01347_p023",
-          "resume_id": "01347",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.815912,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Certificato Automotive Service Excellence (ASE) in Sistemi Elettrici e Diagnostica Motore"
-        },
-        {
-          "passage_id": "01283_p012",
-          "resume_id": "01283",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.818029,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
-        },
-        {
-          "passage_id": "01344_p009",
-          "resume_id": "01344",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.81976,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Gestione di un team di sviluppatori nel miglioramento delle funzionalità per progetti di integrazione dati clienti, aumentando le attivazioni giornaliere del 20%."
-        },
-        {
-          "passage_id": "01309_p016",
-          "resume_id": "01309",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.820389,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Direzione di iniziative di ottimizzazione del flusso di cassa, contribuendo a una riduzione dei costi del 30%"
-        },
-        {
-          "passage_id": "01371_p004",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.821414,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Formazione e Sviluppo\n- Risoluzione dei Conflitti"
-        },
-        {
-          "passage_id": "01371_p017",
-          "resume_id": "01371",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.823282,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "Implementato un progetto di miglioramento dell'efficienza, che ha aumentato la produttività complessiva del 15% nell'arco di sei mesi presso [AZIENDA]."
-        },
-        {
-          "passage_id": "01281_p021",
-          "resume_id": "01281",
-          "skill_id": "teamwork",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.823587,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "- Collaborazione con strutture mediche esterne per organizzare test diagnostici necessari."
-        },
-        {
-          "passage_id": "01317_p024",
-          "resume_id": "01317",
-          "skill_id": "leadership",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.823784,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "• Direzione di un progetto di ricerca pluriennale incentrato su metodi diagnostici innovativi nelle malattie neurodegenerative."
-        },
-        {
-          "passage_id": "01381_p001",
-          "resume_id": "01381",
-          "skill_id": "problem_solving",
-          "model_name": "mlx_embedding",
-          "y_true": 1,
-          "y_pred": 0,
-          "score": 0.824057,
-          "explicitness": "implicit",
-          "matched_terms": [],
-          "text_snippet": "---------------------\nProject manager dinamico/a e orientato/a ai risultati con una solida storia di successi nella gestione di progetti di costruzione su larga scala. Esperto/a nell'ottimizzazione dei processi, nella leadership di team e nel garantire standard di qualità per rag"
-        }
-      ],
-      "per_skill_error_counts": {
-        "leadership": {
           "tp": 9,
-          "tn": 641,
-          "fp": 7,
-          "fn": 45,
-          "missed_implicit": 23
-        },
-        "problem_solving": {
-          "tp": 8,
-          "tn": 608,
-          "fp": 59,
-          "fn": 27,
-          "missed_implicit": 22
-        },
-        "teamwork": {
-          "tp": 9,
-          "tn": 659,
-          "fp": 25,
+          "tn": 663,
+          "fp": 21,
           "fn": 9,
-          "missed_implicit": 8
+          "missed_implicit": 9
         }
       }
     }

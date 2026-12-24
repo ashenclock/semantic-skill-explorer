@@ -1,0 +1,196 @@
+{
+  "model_name": "gated_attention_mil",
+  "backbone": "BAAI/bge-m3",
+  "level": "resume_level_mil",
+  "split": "test_heldout",
+  "label_source": "silver_weak",
+  "execution_status": "real_executed",
+  "skills": {
+    "leadership": {
+      "train_bags": 80,
+      "train_pos_bags": 58,
+      "test_bags": 25,
+      "test_pos_bags": 20,
+      "elapsed_seconds": 6.5452,
+      "classification": {
+        "macro_f1": 0.7508305647840532,
+        "micro_f1": 0.88,
+        "precision_macro": 0.9347826086956521,
+        "recall_macro": 0.7,
+        "precision_pos": 0.8695652173913043,
+        "recall_pos": 1.0,
+        "f1_pos": 0.9302325581395349,
+        "implicit_recall": null,
+        "explicit_recall": null,
+        "confusion_matrix": [
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "support_total": 25,
+        "support_pos": 20,
+        "support_neg": 5,
+        "implicit_support": 0,
+        "explicit_support": 0
+      },
+      "calibration": {
+        "pr_auc": 0.9745742503540491,
+        "pr_auc_calibrated": 0.9745742503540491,
+        "brier_score": 0.08412036593610736,
+        "ece": 0.119258092045784
+      },
+      "sample_top_attention": [
+        {
+          "resume_id": "01371",
+          "prob": 0.966,
+          "top_passage_id": "01371_p002",
+          "attention_weight": 0.9809,
+          "snippet": "- Leadership Efficace e Gestione del Team\n- Forti Capacità di Risoluzione dei Problemi"
+        },
+        {
+          "resume_id": "01381",
+          "prob": 0.961,
+          "top_passage_id": "01381_p003",
+          "attention_weight": 0.9989,
+          "snippet": "- Forti capacità di leadership e gestione del team"
+        },
+        {
+          "resume_id": "01300",
+          "prob": 0.9595,
+          "top_passage_id": "01300_p018",
+          "attention_weight": 0.9992,
+          "snippet": "- Guida di un team in un progetto per ottimizzare i processi di comunicazione, migliorando la soddisfazione dei clienti"
+        }
+      ]
+    },
+    "teamwork": {
+      "train_bags": 80,
+      "train_pos_bags": 53,
+      "test_bags": 25,
+      "test_pos_bags": 12,
+      "elapsed_seconds": 6.1028,
+      "classification": {
+        "macro_f1": 0.5659722222222222,
+        "micro_f1": 0.6,
+        "precision_macro": 0.675,
+        "recall_macro": 0.6121794871794872,
+        "precision_pos": 0.55,
+        "recall_pos": 0.9166666666666666,
+        "f1_pos": 0.6875,
+        "implicit_recall": null,
+        "explicit_recall": null,
+        "confusion_matrix": [
+          [
+            4,
+            9
+          ],
+          [
+            1,
+            11
+          ]
+        ],
+        "support_total": 25,
+        "support_pos": 12,
+        "support_neg": 13,
+        "implicit_support": 0,
+        "explicit_support": 0
+      },
+      "calibration": {
+        "pr_auc": 0.7733618233618235,
+        "pr_auc_calibrated": 0.7733618233618235,
+        "brier_score": 0.2443088903416961,
+        "ece": 0.22518057733774186
+      },
+      "sample_top_attention": [
+        {
+          "resume_id": "01286",
+          "prob": 0.9571,
+          "top_passage_id": "01286_p012",
+          "attention_weight": 1.0,
+          "snippet": "- Collaborazione con le parti interessate del progetto per allineare i risultati con gli obiettivi relativi a tempo, costi e qualità."
+        },
+        {
+          "resume_id": "01376",
+          "prob": 0.9482,
+          "top_passage_id": "01376_p007",
+          "attention_weight": 0.9999,
+          "snippet": "Collaborazione nella definizione di una roadmap strategica per i progetti Data Center, lavorando a stretto contatto con gli stakeholder per produrre documentazi"
+        },
+        {
+          "resume_id": "01273",
+          "prob": 0.9405,
+          "top_passage_id": "01273_p006",
+          "attention_weight": 0.999,
+          "snippet": "Collaborazione a un'iniziativa di sviluppo aziendale per ottimizzare i processi di servizio clienti"
+        }
+      ]
+    },
+    "problem_solving": {
+      "train_bags": 80,
+      "train_pos_bags": 49,
+      "test_bags": 25,
+      "test_pos_bags": 19,
+      "elapsed_seconds": 6.1466,
+      "classification": {
+        "macro_f1": 0.40476190476190477,
+        "micro_f1": 0.52,
+        "precision_macro": 0.41544117647058826,
+        "recall_macro": 0.3991228070175438,
+        "precision_pos": 0.7058823529411765,
+        "recall_pos": 0.631578947368421,
+        "f1_pos": 0.6666666666666666,
+        "implicit_recall": null,
+        "explicit_recall": null,
+        "confusion_matrix": [
+          [
+            1,
+            5
+          ],
+          [
+            7,
+            12
+          ]
+        ],
+        "support_total": 25,
+        "support_pos": 19,
+        "support_neg": 6,
+        "implicit_support": 0,
+        "explicit_support": 0
+      },
+      "calibration": {
+        "pr_auc": 0.7959202828219696,
+        "pr_auc_calibrated": 0.7959202828219696,
+        "brier_score": 0.288826802354882,
+        "ece": 0.35567063629627227
+      },
+      "sample_top_attention": [
+        {
+          "resume_id": "01344",
+          "prob": 0.9487,
+          "top_passage_id": "01344_p021",
+          "attention_weight": 0.9851,
+          "snippet": "- Ottimizzazione delle prestazioni mobili utilizzando tecniche avanzate di caching e animazione, elevando gli standard dell'interfaccia utente."
+        },
+        {
+          "resume_id": "01343",
+          "prob": 0.9483,
+          "top_passage_id": "01343_p021",
+          "attention_weight": 0.8884,
+          "snippet": "• Partecipazione ai test di sistema e al perfezionamento dei processi per migliorare l'efficienza operativa."
+        },
+        {
+          "resume_id": "01281",
+          "prob": 0.9424,
+          "top_passage_id": "01281_p026",
+          "attention_weight": 0.9997,
+          "snippet": "- Implementazione di un progetto di ottimizzazione EMR per semplificare la gestione delle cartelle cliniche dei pazienti e migliorare l'efficienza della clinica"
+        }
+      ]
+    }
+  }
+}

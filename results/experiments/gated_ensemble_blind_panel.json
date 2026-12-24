@@ -1,0 +1,922 @@
+{
+  "generated_at": "2026-12-24T20:06:47.085099+00:00",
+  "label_source": "silver_weak",
+  "annotator_id": "llm_panel_consensus_v1",
+  "split": "test_heldout_25_cvs",
+  "provenance_note": "Context-gated fusion ensemble fitted strictly on dev cal fold (fold 1, 16 CVs) and evaluated single-shot on blind 3-agent semantic consensus (25 held-out CVs, 2,106 pairs). Multi-backbone GatedAttentionMIL trained strictly on 80 dev CVs.",
+  "gated_fusion_ensemble": {
+    "summary": {
+      "model_name": "gated_fusion_ensemble",
+      "base_models": [
+        "bm25",
+        "tfidf_cosine",
+        "italian_biencoder",
+        "multilingual_biencoder",
+        "mlx_embedding"
+      ],
+      "uses_section_context": true,
+      "macro_f1": 0.7199,
+      "macro_f1_ci_low": 0.6801,
+      "macro_f1_ci_high": 0.7519,
+      "f1_pos_raw": 0.5,
+      "f1_pos_cal_f1": 0.518,
+      "pr_auc": 0.5341,
+      "pr_auc_ci_low": 0.432,
+      "pr_auc_ci_high": 0.6219,
+      "brier_score": 0.0833,
+      "ece": 0.0262,
+      "implicit_recall_raw": 0.365,
+      "implicit_recall_cal_f1": 0.405,
+      "implicit_recall_cal_f2": 0.405,
+      "explicit_recall_raw": 0.7843137254901961,
+      "mrr": 1.0,
+      "ndcg@5": 0.622,
+      "ndcg@10": 0.6171,
+      "p@5": 0.9333,
+      "latency_ms": 31734.5
+    },
+    "gate_weights": {
+      "overall": {
+        "bm25": 0.1402,
+        "tfidf_cosine": 0.2523,
+        "italian_biencoder": 0.3876,
+        "multilingual_biencoder": 0.0542,
+        "mlx_embedding": 0.1656
+      },
+      "by_skill": {
+        "leadership": {
+          "bm25": 0.218,
+          "tfidf_cosine": 0.2319,
+          "italian_biencoder": 0.1168,
+          "multilingual_biencoder": 0.15,
+          "mlx_embedding": 0.2832
+        },
+        "problem_solving": {
+          "bm25": 0.1753,
+          "tfidf_cosine": 0.5394,
+          "italian_biencoder": 0.0609,
+          "multilingual_biencoder": 0.1312,
+          "mlx_embedding": 0.0933
+        },
+        "teamwork": {
+          "bm25": 0.3077,
+          "tfidf_cosine": 0.2701,
+          "italian_biencoder": 0.3017,
+          "multilingual_biencoder": 0.0207,
+          "mlx_embedding": 0.0998
+        }
+      },
+      "section_weights_by_skill": {
+        "leadership": {
+          "sec_experience_or_projects": -0.9583,
+          "sec_skills_or_summary": -0.5076,
+          "sec_education_or_certs": -1.234,
+          "sec_other_or_contact": 2.2391
+        },
+        "problem_solving": {
+          "sec_experience_or_projects": 2.323,
+          "sec_skills_or_summary": -2.6481,
+          "sec_education_or_certs": -1.8437,
+          "sec_other_or_contact": -2.2304
+        },
+        "teamwork": {
+          "sec_experience_or_projects": 1.7207,
+          "sec_skills_or_summary": -2.6443,
+          "sec_education_or_certs": 0.3653,
+          "sec_other_or_contact": -1.5173
+        }
+      }
+    },
+    "classification_raw": {
+      "macro_f1": 0.7199468085106383,
+      "micro_f1": 0.8926875593542261,
+      "precision_macro": 0.7448740549222392,
+      "recall_macro": 0.7013799250437602,
+      "precision_pos": 0.5621890547263682,
+      "recall_pos": 0.450199203187251,
+      "f1_pos": 0.5,
+      "implicit_recall": 0.365,
+      "explicit_recall": 0.7843137254901961,
+      "confusion_matrix": [
+        [
+          1767,
+          88
+        ],
+        [
+          138,
+          113
+        ]
+      ],
+      "support_total": 2106,
+      "support_pos": 251,
+      "support_neg": 1855,
+      "implicit_support": 200,
+      "explicit_support": 51
+    },
+    "calibration": {
+      "pr_auc": 0.5341439988375578,
+      "pr_auc_calibrated": 0.498798405110663,
+      "brier_score": 0.08330249149173899,
+      "ece": 0.02624956674426346
+    },
+    "operating_points": {
+      "balanced_f1": {
+        "beta": 1.0,
+        "threshold_prob": 0.4,
+        "precision_pos": 0.5545,
+        "recall_pos": 0.4861,
+        "f_beta": 0.518,
+        "f1_pos": 0.518,
+        "implicit_recall": 0.405
+      },
+      "high_recall_f2": {
+        "beta": 2.0,
+        "threshold_prob": 0.4,
+        "precision_pos": 0.5545,
+        "recall_pos": 0.4861,
+        "f_beta": 0.4984,
+        "f1_pos": 0.518,
+        "implicit_recall": 0.405
+      },
+      "high_precision_f05": {
+        "beta": 0.5,
+        "threshold_prob": 0.5497,
+        "precision_pos": 0.5749,
+        "recall_pos": 0.3825,
+        "f_beta": 0.5223,
+        "f1_pos": 0.4593,
+        "implicit_recall": 0.28
+      }
+    },
+    "retrieval": {
+      "mrr": 1.0,
+      "num_queries": 3.0,
+      "p@1": 1.0,
+      "r@1": 0.013541692423081043,
+      "ndcg@1": 0.5555555555555555,
+      "p@3": 0.8888888888888888,
+      "r@3": 0.03635157299573886,
+      "ndcg@3": 0.6474225761047899,
+      "p@5": 0.9333333333333332,
+      "r@5": 0.06343495784190094,
+      "ndcg@5": 0.621950292456207,
+      "p@10": 0.9,
+      "r@10": 0.12033396797138358,
+      "ndcg@10": 0.6171456047504343
+    }
+  },
+  "gated_attention_mil_blind_panel": {
+    "italian_biencoder": {
+      "backbone_name": "italian_biencoder",
+      "embedding_dim": 768,
+      "mean_pr_auc": 0.9112,
+      "mean_macro_f1": 0.5084,
+      "skills": {
+        "leadership": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 22,
+          "elapsed_seconds": 10.4553,
+          "classification": {
+            "macro_f1": 0.7282608695652174,
+            "micro_f1": 0.92,
+            "precision_macro": 0.9583333333333333,
+            "recall_macro": 0.6666666666666666,
+            "precision_pos": 0.9166666666666666,
+            "recall_pos": 1.0,
+            "f1_pos": 0.9565217391304348,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                22
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 22,
+            "support_neg": 3,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9780577643397947,
+            "pr_auc_calibrated": 0.9780577643397947,
+            "brier_score": 0.0637982389637493,
+            "ece": 0.07498262166976938
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01277",
+              "prob": 0.9797,
+              "top_passage_id": "01277_p004",
+              "attention_weight": 0.9846,
+              "snippet": "- Implementazione delle Politiche\n- Leadership di Team"
+            },
+            {
+              "resume_id": "01321",
+              "prob": 0.9786,
+              "top_passage_id": "01321_p008",
+              "attention_weight": 0.9936,
+              "snippet": "- Leadership del Team\n- Pianificazione del Budget"
+            },
+            {
+              "resume_id": "01309",
+              "prob": 0.9771,
+              "top_passage_id": "01309_p003",
+              "attention_weight": 0.9644,
+              "snippet": "- Pianificazione strategica e implementazione\n   - Eccellenti capacità di leadership e gestione del team"
+            }
+          ]
+        },
+        "teamwork": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 20,
+          "elapsed_seconds": 8.0723,
+          "classification": {
+            "macro_f1": 0.5322245322245323,
+            "micro_f1": 0.64,
+            "precision_macro": 0.5367647058823529,
+            "recall_macro": 0.55,
+            "precision_pos": 0.8235294117647058,
+            "recall_pos": 0.7,
+            "f1_pos": 0.7567567567567568,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                2,
+                3
+              ],
+              [
+                6,
+                14
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 20,
+            "support_neg": 5,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.8491757280368635,
+            "pr_auc_calibrated": 0.8491757280368635,
+            "brier_score": 0.2240711860271657,
+            "ece": 0.25137902528047557
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01301",
+              "prob": 0.9553,
+              "top_passage_id": "01301_p019",
+              "attention_weight": 0.8335,
+              "snippet": "Gestione di procedure di inventario estese, riconciliando i dati con i conteggi fisici e mantenendo il magazzino in condizioni ottimali attraverso miglioramenti"
+            },
+            {
+              "resume_id": "01309",
+              "prob": 0.9359,
+              "top_passage_id": "01309_p027",
+              "attention_weight": 0.9772,
+              "snippet": "- Ruolo chiave in un team interfunzionale per implementare sistemi integrati di reportistica vendite e finanza."
+            },
+            {
+              "resume_id": "01343",
+              "prob": 0.9338,
+              "top_passage_id": "01343_p032",
+              "attention_weight": 0.7258,
+              "snippet": "- Guidato con successo team in progetti di migrazione di sistemi e miglioramento della reportistica finanziaria."
+            }
+          ]
+        },
+        "problem_solving": {
+          "train_pos_bags": 45,
+          "test_pos_bags": 23,
+          "elapsed_seconds": 8.8181,
+          "classification": {
+            "macro_f1": 0.2647058823529412,
+            "micro_f1": 0.36,
+            "precision_macro": 0.4090909090909091,
+            "recall_macro": 0.1956521739130435,
+            "precision_pos": 0.8181818181818182,
+            "recall_pos": 0.391304347826087,
+            "f1_pos": 0.5294117647058824,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                0,
+                2
+              ],
+              [
+                14,
+                9
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 23,
+            "support_neg": 2,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9063935608026625,
+            "pr_auc_calibrated": 0.9063935608026625,
+            "brier_score": 0.40274026653579426,
+            "ece": 0.5039434990286827
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01273",
+              "prob": 0.9529,
+              "top_passage_id": "01273_p001",
+              "attention_weight": 0.9955,
+              "snippet": "Conoscenza della Suite Office, Analisi Dati con Fogli di Calcolo, Software di Progettazione Grafica"
+            },
+            {
+              "resume_id": "01376",
+              "prob": 0.9286,
+              "top_passage_id": "01376_p020",
+              "attention_weight": 0.441,
+              "snippet": "Hardware: Infrastruttura Integrata (FlexPod, VCE, HP), sistemi Cisco UCS, server blade/rack HP e Dell, apparecchiature di rete Cisco, Soluzioni di Storage NetAp"
+            },
+            {
+              "resume_id": "01344",
+              "prob": 0.9184,
+              "top_passage_id": "01344_p006",
+              "attention_weight": 0.8843,
+              "snippet": "- Controllo di Versione: Mercurial\n- Integrazione Continua: CircleCI, Bamboo\n- Altro: Confluence, GitLab, Firebase Cloud Messaging"
+            }
+          ]
+        }
+      }
+    },
+    "mlx_embedding": {
+      "backbone_name": "mlx_embedding",
+      "embedding_dim": 384,
+      "mean_pr_auc": 0.8928,
+      "mean_macro_f1": 0.4639,
+      "skills": {
+        "leadership": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 22,
+          "elapsed_seconds": 8.0988,
+          "classification": {
+            "macro_f1": 0.46808510638297873,
+            "micro_f1": 0.88,
+            "precision_macro": 0.44,
+            "recall_macro": 0.5,
+            "precision_pos": 0.88,
+            "recall_pos": 1.0,
+            "f1_pos": 0.9361702127659575,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                22
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 22,
+            "support_neg": 3,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9583882559523169,
+            "pr_auc_calibrated": 0.9583882559523169,
+            "brier_score": 0.12070584684975913,
+            "ece": 0.13564323186874389
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01321",
+              "prob": 0.805,
+              "top_passage_id": "01321_p007",
+              "attention_weight": 0.5667,
+              "snippet": "- Valutazione Metriche di Performance\n- Gestione Magazzino"
+            },
+            {
+              "resume_id": "01371",
+              "prob": 0.7991,
+              "top_passage_id": "01371_p003",
+              "attention_weight": 0.9256,
+              "snippet": "- Gestione della Produzione e del Tempo\n- Controllo di Sicurezza e Conformità"
+            },
+            {
+              "resume_id": "01277",
+              "prob": 0.7989,
+              "top_passage_id": "01277_p009",
+              "attention_weight": 0.2492,
+              "snippet": "- Sistemi Informativi HR\n- Programmi di Orientamento del Personale"
+            }
+          ]
+        },
+        "teamwork": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 20,
+          "elapsed_seconds": 7.2692,
+          "classification": {
+            "macro_f1": 0.4444444444444444,
+            "micro_f1": 0.8,
+            "precision_macro": 0.4,
+            "recall_macro": 0.5,
+            "precision_pos": 0.8,
+            "recall_pos": 1.0,
+            "f1_pos": 0.8888888888888888,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                0,
+                5
+              ],
+              [
+                0,
+                20
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 20,
+            "support_neg": 5,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.7810463574074928,
+            "pr_auc_calibrated": 0.7810463574074928,
+            "brier_score": 0.15995732704082768,
+            "ece": 0.039104328155517676
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01343",
+              "prob": 0.7785,
+              "top_passage_id": "01343_p023",
+              "attention_weight": 0.1382,
+              "snippet": "• Formazione dei membri del team per garantire continuità nei processi aziendali durante potenziali interruzioni."
+            },
+            {
+              "resume_id": "01346",
+              "prob": 0.7783,
+              "top_passage_id": "01346_p004",
+              "attention_weight": 0.9516,
+              "snippet": "Consulente Finanziario/a\nSoluzioni Finanziarie Semplificate - [CITTÀ], [STATO]\nMarzo 2014 a Novembre 2020\nFocalizzazione su marketing, promozione strategica e m"
+            },
+            {
+              "resume_id": "01347",
+              "prob": 0.778,
+              "top_passage_id": "01347_p016",
+              "attention_weight": 0.5024,
+              "snippet": "- Service Plus Auto, [CITTÀ], [STATO]\n  Ruolo: Consulente per Soluzioni Automobilistiche\n  Date: Marzo 2015 - Aprile 2017"
+            }
+          ]
+        },
+        "problem_solving": {
+          "train_pos_bags": 45,
+          "test_pos_bags": 23,
+          "elapsed_seconds": 7.1617,
+          "classification": {
+            "macro_f1": 0.4791666666666667,
+            "micro_f1": 0.92,
+            "precision_macro": 0.46,
+            "recall_macro": 0.5,
+            "precision_pos": 0.92,
+            "recall_pos": 1.0,
+            "f1_pos": 0.9583333333333334,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                23
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 23,
+            "support_neg": 2,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9389501485412779,
+            "pr_auc_calibrated": 0.9389501485412779,
+            "brier_score": 0.19709357556363172,
+            "ece": 0.3505514073371887
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01332",
+              "prob": 0.6411,
+              "top_passage_id": "01332_p030",
+              "attention_weight": 0.9298,
+              "snippet": "- Progetto di Ottimizzazione dell'Inventario: Ottimizzazione della gestione delle scorte con conseguente aumento del 15% dell'efficienza."
+            },
+            {
+              "resume_id": "01300",
+              "prob": 0.6377,
+              "top_passage_id": "01300_p017",
+              "attention_weight": 0.9453,
+              "snippet": "- Sviluppo di un sistema di feedback dei clienti che ha migliorato i tempi di risposta del 15%"
+            },
+            {
+              "resume_id": "01283",
+              "prob": 0.6294,
+              "top_passage_id": "01283_p012",
+              "attention_weight": 0.982,
+              "snippet": "Guida di un progetto per l'ottimizzazione dei sistemi di gestione documentale, ottenendo un aumento del 30% dell'efficienza"
+            }
+          ]
+        }
+      }
+    },
+    "dual_it_plus_mlx": {
+      "backbone_name": "dual_it_plus_mlx",
+      "embedding_dim": 1152,
+      "mean_pr_auc": 0.9039,
+      "mean_macro_f1": 0.4998,
+      "skills": {
+        "leadership": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 22,
+          "elapsed_seconds": 8.3864,
+          "classification": {
+            "macro_f1": 0.7023809523809523,
+            "micro_f1": 0.84,
+            "precision_macro": 0.675,
+            "recall_macro": 0.7651515151515151,
+            "precision_pos": 0.95,
+            "recall_pos": 0.8636363636363636,
+            "f1_pos": 0.9047619047619048,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                19
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 22,
+            "support_neg": 3,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9543327048143401,
+            "pr_auc_calibrated": 0.9543327048143401,
+            "brier_score": 0.12062016851961183,
+            "ece": 0.17548606395721436
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01309",
+              "prob": 0.964,
+              "top_passage_id": "01309_p003",
+              "attention_weight": 0.9998,
+              "snippet": "- Pianificazione strategica e implementazione\n   - Eccellenti capacità di leadership e gestione del team"
+            },
+            {
+              "resume_id": "01277",
+              "prob": 0.9601,
+              "top_passage_id": "01277_p004",
+              "attention_weight": 0.9983,
+              "snippet": "- Implementazione delle Politiche\n- Leadership di Team"
+            },
+            {
+              "resume_id": "01321",
+              "prob": 0.9594,
+              "top_passage_id": "01321_p008",
+              "attention_weight": 0.9993,
+              "snippet": "- Leadership del Team\n- Pianificazione del Budget"
+            }
+          ]
+        },
+        "teamwork": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 20,
+          "elapsed_seconds": 8.8129,
+          "classification": {
+            "macro_f1": 0.5322245322245323,
+            "micro_f1": 0.64,
+            "precision_macro": 0.5367647058823529,
+            "recall_macro": 0.55,
+            "precision_pos": 0.8235294117647058,
+            "recall_pos": 0.7,
+            "f1_pos": 0.7567567567567568,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                2,
+                3
+              ],
+              [
+                6,
+                14
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 20,
+            "support_neg": 5,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.8549749288360643,
+            "pr_auc_calibrated": 0.8549749288360643,
+            "brier_score": 0.24155295874979457,
+            "ece": 0.24219335764646527
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01344",
+              "prob": 0.9401,
+              "top_passage_id": "01344_p010",
+              "attention_weight": 0.7499,
+              "snippet": "- Promozione dell'implementazione di framework UI moderni, semplificando il flusso di lavoro e migliorando la collaborazione interdisciplinare."
+            },
+            {
+              "resume_id": "01301",
+              "prob": 0.9198,
+              "top_passage_id": "01301_p010",
+              "attention_weight": 0.7221,
+              "snippet": "Supervisione di un team di membri del personale, gestendo reclutamento, formazione, valutazione del carico di lavoro e valutazioni delle prestazioni per miglior"
+            },
+            {
+              "resume_id": "01376",
+              "prob": 0.9121,
+              "top_passage_id": "01376_p013",
+              "attention_weight": 0.6532,
+              "snippet": "•     Integrazione di uno spettro di tecnologie all'avanguardia per modernizzare il panorama IT, mantenendo approvvigionamenti economici."
+            }
+          ]
+        },
+        "problem_solving": {
+          "train_pos_bags": 45,
+          "test_pos_bags": 23,
+          "elapsed_seconds": 7.8737,
+          "classification": {
+            "macro_f1": 0.2647058823529412,
+            "micro_f1": 0.36,
+            "precision_macro": 0.4090909090909091,
+            "recall_macro": 0.1956521739130435,
+            "precision_pos": 0.8181818181818182,
+            "recall_pos": 0.391304347826087,
+            "f1_pos": 0.5294117647058824,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                0,
+                2
+              ],
+              [
+                14,
+                9
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 23,
+            "support_neg": 2,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9025288265031457,
+            "pr_auc_calibrated": 0.9025288265031457,
+            "brier_score": 0.3911701713039612,
+            "ece": 0.4820323982834816
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01376",
+              "prob": 0.9228,
+              "top_passage_id": "01376_p012",
+              "attention_weight": 0.4604,
+              "snippet": "Sviluppo ed esecuzione di protocolli di backup e ripristino dati attraverso server, database e soluzioni di archiviazione. Definizione di procedure leader del s"
+            },
+            {
+              "resume_id": "01301",
+              "prob": 0.9219,
+              "top_passage_id": "01301_p008",
+              "attention_weight": 0.6662,
+              "snippet": "Gestione dei registri dei beni non consumabili e supervisione dell'intero sistema di inventario per le strutture governative, garantendo una registrazione accur"
+            },
+            {
+              "resume_id": "01347",
+              "prob": 0.8753,
+              "top_passage_id": "01347_p024",
+              "attention_weight": 0.9373,
+              "snippet": "- Guida di un team per integrazione di strumenti diagnostici all'avanguardia nelle operazioni di servizio, migliorando la precisione delle riparazioni del 25%."
+            }
+          ]
+        }
+      }
+    },
+    "tri_it_mlx_multi": {
+      "backbone_name": "tri_it_mlx_multi",
+      "embedding_dim": 1536,
+      "mean_pr_auc": 0.9339,
+      "mean_macro_f1": 0.588,
+      "skills": {
+        "leadership": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 22,
+          "elapsed_seconds": 8.6544,
+          "classification": {
+            "macro_f1": 0.8888888888888888,
+            "micro_f1": 0.96,
+            "precision_macro": 0.9782608695652174,
+            "recall_macro": 0.8333333333333333,
+            "precision_pos": 0.9565217391304348,
+            "recall_pos": 1.0,
+            "f1_pos": 0.9777777777777777,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                22
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 22,
+            "support_neg": 3,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9713145075965379,
+            "pr_auc_calibrated": 0.9713145075965379,
+            "brier_score": 0.07701769450132477,
+            "ece": 0.14936394810676576
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01309",
+              "prob": 0.9852,
+              "top_passage_id": "01309_p003",
+              "attention_weight": 1.0,
+              "snippet": "- Pianificazione strategica e implementazione\n   - Eccellenti capacità di leadership e gestione del team"
+            },
+            {
+              "resume_id": "01277",
+              "prob": 0.9819,
+              "top_passage_id": "01277_p004",
+              "attention_weight": 0.9985,
+              "snippet": "- Implementazione delle Politiche\n- Leadership di Team"
+            },
+            {
+              "resume_id": "01381",
+              "prob": 0.9804,
+              "top_passage_id": "01381_p003",
+              "attention_weight": 1.0,
+              "snippet": "- Forti capacità di leadership e gestione del team"
+            }
+          ]
+        },
+        "teamwork": {
+          "train_pos_bags": 59,
+          "test_pos_bags": 20,
+          "elapsed_seconds": 8.6624,
+          "classification": {
+            "macro_f1": 0.5,
+            "micro_f1": 0.68,
+            "precision_macro": 0.5,
+            "recall_macro": 0.5,
+            "precision_pos": 0.8,
+            "recall_pos": 0.8,
+            "f1_pos": 0.8,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                16
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 20,
+            "support_neg": 5,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.8976702890314245,
+            "pr_auc_calibrated": 0.8976702890314245,
+            "brier_score": 0.1960411742033109,
+            "ece": 0.211085185110569
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01286",
+              "prob": 0.9577,
+              "top_passage_id": "01286_p012",
+              "attention_weight": 0.8058,
+              "snippet": "- Collaborazione con le parti interessate del progetto per allineare i risultati con gli obiettivi relativi a tempo, costi e qualità."
+            },
+            {
+              "resume_id": "01344",
+              "prob": 0.9489,
+              "top_passage_id": "01344_p010",
+              "attention_weight": 0.9389,
+              "snippet": "- Promozione dell'implementazione di framework UI moderni, semplificando il flusso di lavoro e migliorando la collaborazione interdisciplinare."
+            },
+            {
+              "resume_id": "01273",
+              "prob": 0.9487,
+              "top_passage_id": "01273_p006",
+              "attention_weight": 0.9995,
+              "snippet": "Collaborazione a un'iniziativa di sviluppo aziendale per ottimizzare i processi di servizio clienti"
+            }
+          ]
+        },
+        "problem_solving": {
+          "train_pos_bags": 45,
+          "test_pos_bags": 23,
+          "elapsed_seconds": 9.2201,
+          "classification": {
+            "macro_f1": 0.375,
+            "micro_f1": 0.6,
+            "precision_macro": 0.4411764705882353,
+            "recall_macro": 0.32608695652173914,
+            "precision_pos": 0.8823529411764706,
+            "recall_pos": 0.6521739130434783,
+            "f1_pos": 0.75,
+            "implicit_recall": null,
+            "explicit_recall": null,
+            "confusion_matrix": [
+              [
+                0,
+                2
+              ],
+              [
+                8,
+                15
+              ]
+            ],
+            "support_total": 25,
+            "support_pos": 23,
+            "support_neg": 2,
+            "implicit_support": 0,
+            "explicit_support": 0
+          },
+          "calibration": {
+            "pr_auc": 0.9327873361094814,
+            "pr_auc_calibrated": 0.9327873361094814,
+            "brier_score": 0.32756439739094434,
+            "ece": 0.3588422246277333
+          },
+          "sample_top_attention": [
+            {
+              "resume_id": "01301",
+              "prob": 0.9523,
+              "top_passage_id": "01301_p019",
+              "attention_weight": 0.4954,
+              "snippet": "Gestione di procedure di inventario estese, riconciliando i dati con i conteggi fisici e mantenendo il magazzino in condizioni ottimali attraverso miglioramenti"
+            },
+            {
+              "resume_id": "01376",
+              "prob": 0.9379,
+              "top_passage_id": "01376_p012",
+              "attention_weight": 0.501,
+              "snippet": "Sviluppo ed esecuzione di protocolli di backup e ripristino dati attraverso server, database e soluzioni di archiviazione. Definizione di procedure leader del s"
+            },
+            {
+              "resume_id": "01273",
+              "prob": 0.9201,
+              "top_passage_id": "01273_p001",
+              "attention_weight": 0.9461,
+              "snippet": "Conoscenza della Suite Office, Analisi Dati con Fogli di Calcolo, Software di Progettazione Grafica"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

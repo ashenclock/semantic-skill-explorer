@@ -1100,6 +1100,14 @@ def load_experiment_artifacts(
     ablation_rows_unnamed: list[dict[str, Any]] = []
     confusion_matrices: dict[str, Any] = {}
     calibration_report: dict[str, Any] = {}
+    panel_agreement_report: dict[str, Any] = {}
+    blind_panel_benchmark: dict[str, Any] = {}
+    gated_attention_mil: dict[str, Any] = {}
+    gated_ensemble_blind: dict[str, Any] = {}
+    zero_shot_nli: dict[str, Any] = {}
+    local_llm_qa: dict[str, Any] = {}
+    local_llm_qa_modes: dict[str, Any] = {}
+    ats_lexical_gap: dict[str, Any] = {}
     qa_outputs: list[QAResult] = []
     evidence_predictions: list[EvidenceScore] = []
     tables: dict[str, pd.DataFrame] = {}
@@ -1159,6 +1167,30 @@ def load_experiment_artifacts(
 
             if "calibration" in stem_lower and isinstance(payload, dict):
                 calibration_report = payload
+
+            if stem_lower == "panel_agreement_report" and isinstance(payload, dict):
+                panel_agreement_report = payload
+
+            if stem_lower == "blind_panel_benchmark" and isinstance(payload, dict):
+                blind_panel_benchmark = payload
+
+            if stem_lower == "gated_attention_mil_results" and isinstance(payload, dict):
+                gated_attention_mil = payload
+
+            if stem_lower == "gated_ensemble_blind_panel" and isinstance(payload, dict):
+                gated_ensemble_blind = payload
+
+            if stem_lower == "zero_shot_nli_results" and isinstance(payload, dict):
+                zero_shot_nli = payload
+
+            if stem_lower == "local_llm_qa_benchmark" and isinstance(payload, dict):
+                local_llm_qa = payload
+
+            if stem_lower == "local_llm_qa_modes_comparison" and isinstance(payload, dict):
+                local_llm_qa_modes = payload
+
+            if stem_lower == "ats_lexical_gap_analysis" and isinstance(payload, dict):
+                ats_lexical_gap = payload
 
             if "confusion" in stem_lower and isinstance(payload, dict):
                 for key, val in payload.items():
@@ -1287,6 +1319,14 @@ def load_experiment_artifacts(
         "ablation_rows": ablation_rows,
         "confusion_matrices": confusion_matrices,
         "calibration_report": calibration_report,
+        "panel_agreement_report": panel_agreement_report,
+        "blind_panel_benchmark": blind_panel_benchmark,
+        "gated_attention_mil": gated_attention_mil,
+        "gated_ensemble_blind": gated_ensemble_blind,
+        "zero_shot_nli": zero_shot_nli,
+        "local_llm_qa": local_llm_qa,
+        "local_llm_qa_modes": local_llm_qa_modes,
+        "ats_lexical_gap": ats_lexical_gap,
         "training_runs": list(training_by_id.values()),
         "ats_reports": list(ats_by_name.values()),
         "qa_outputs": qa_outputs,

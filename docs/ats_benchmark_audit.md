@@ -26,3 +26,18 @@ Separating **API availability**, **résumé storage**, **lexical search**, and *
    - **`mocked_contract`**: Automated offline verification of request headers, endpoints, synthetic CV payload schemas, and error handling via `httpx.MockTransport`.
    - **`live_api`**: Optional live connectivity & synthetic CV smoke checks executed **only** when environment credentials (`HARLY_*`, `FRAPPE_HR_*`, `ZOHO_RECRUIT_*`) are explicitly provided.
    - **`unsupported`**: Transparent reporting when an ATS lacks the required API capability.
+
+---
+
+## Lexical-ATS Filter Gap Analysis (Proxy — NOT a Live Third-Party API Call)
+
+To quantify *how much* keyword-only ATS search misses on realistic Italian behavioral evidence without fabricating live vendor API scores, `scripts/run_ats_lexical_gap_analysis.py` (`execution_mode="lexical_ats_semantics_proxy"`) evaluates canonical and expanded boolean keyword filters locally against the **25 held-out CVs** from the blind 3-agent semantic panel consensus (`llm_panel_consensus_v1`, Fleiss' $\kappa = 0.9079$, **65** true `(candidate, skill)` pairs, **200/251 = 79.7%** implicit passages):
+
+| Filter / Pipeline | Mode | Candidate Recall | Candidates Missed (of 65) | Candidate Miss Rate | Passage Recall | Implicit Passage Recall |
+|---|---|---:|---:|---:|---:|---:|
+| **`ats_sql_like_canonical`** *(Frappe `like` / Zoho `word` proxy)* | `lexical_ats_semantics_proxy` | `0.3385` | `43 / 65` | **`66.2%`** *(teamwork: `90.0%`)* | `0.1195` | **`0.0050`** |
+| **`ats_boolean_expanded`** *(Boolean OR, 110 ESCO synonyms/cues)* | `lexical_ats_semantics_proxy` | `0.5385` | `30 / 65` | **`46.2%`** | `0.1992` | **`0.0800`** |
+| **`tri_backbone_gated_mil`** *(Semantic Skill Explorer, résumé-level)* | Real Executed (Blind Panel) | **`0.8154`** | `12 / 65` *(`53/65` found)* | **`18.5%`** *(PR-AUC `0.9339`)* | — | — |
+| **`finetuned_v2_hardneg`** *(Semantic Skill Explorer, passage-level)* | Real Executed (Blind Panel) | — | — | — | — | **`0.6450`** *(F2 cal.; Macro-F1 `0.8220`, PR-AUC `0.7412`)* |
+
+> **Important disclaimer:** This proxy measures **only** the gap between keyword/SQL-LIKE/Boolean ATS search semantics and dense/MIL semantic retrieval. It does **not** claim to benchmark proprietary UI-only AI ranking features (Workday, Harly BYOK dashboard scoring, or Zoho Recruit UI AI).

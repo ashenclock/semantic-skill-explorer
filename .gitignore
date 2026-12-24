@@ -25,6 +25,8 @@ htmlcov/
 # Large model checkpoints & caches
 models/checkpoints/
 data/cache/
+results/colab_cuda/
+results/colab_v2/
 *.bin
 *.safetensors
 *.pt

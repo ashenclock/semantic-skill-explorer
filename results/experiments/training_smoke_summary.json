@@ -40,5 +40,22 @@
     ],
     "checkpoint_path": null,
     "notes": "Pending execution on NVIDIA RTX 4060 8 GB (5 seeds); smoke test measures local pipeline feasibility only."
+  },
+  "colab_t4_5seed_run": {
+    "status": "completed",
+    "device": "cuda (Tesla T4)",
+    "mixed_precision": "bf16",
+    "seeds": [
+      42,
+      101,
+      202,
+      303,
+      404
+    ],
+    "best_val_metric": 0.458939,
+    "mean_val_metric": 0.444502,
+    "std_val_metric": 0.008364,
+    "artifact_path": "results/experiments/colab_5seed_training.json",
+    "notes": "Full 5-seed verified-pair contrastive training completed on Google Colab NVIDIA T4; RTX 4060 8 GB profile remains ready for local replication."
   }
 }
