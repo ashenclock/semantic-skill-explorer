@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-24T18:58:17.039545+00:00",
+  "label_source": "silver_weak",
+  "provenance_warning": "Multi-agent LLM semantic panel consensus (`llm_panel_consensus_v1`). Strictly separated from human psychologist validation (`human_gold_annotations.csv`).",
+  "heldout_test_panel": {
+    "num_resumes": 25,
+    "num_passages": 702,
+    "num_pairs": 2106,
+    "personas": [
+      "psychometrician",
+      "skeptic",
+      "linguist"
+    ],
+    "fleiss_kappa_overall": 0.9079,
+    "fleiss_kappa_by_skill": {
+      "leadership": 0.9182,
+      "teamwork": 0.878,
+      "problem_solving": 0.9076
+    },
+    "pairwise_cohen_kappa": {
+      "psychometrician_vs_skeptic": 0.8826,
+      "psychometrician_vs_linguist": 0.9355,
+      "skeptic_vs_linguist": 0.9039
+    },
+    "total_pairs": 2106,
+    "consensus_pos": 251,
+    "unanimous_pos": 220,
+    "majority_2of3_pos": 31,
+    "disagreement_pairs": 61,
+    "by_skill": {
+      "leadership": {
+        "total": 702,
+        "positive": 122,
+        "explicit": 36,
+        "implicit": 86,
+        "grade_2": 68,
+        "fleiss_kappa": 0.9182
+      },
+      "teamwork": {
+        "total": 702,
+        "positive": 51,
+        "explicit": 5,
+        "implicit": 46,
+        "grade_2": 25,
+        "fleiss_kappa": 0.878
+      },
+      "problem_solving": {
+        "total": 702,
+        "positive": 78,
+        "explicit": 10,
+        "implicit": 68,
+        "grade_2": 38,
+        "fleiss_kappa": 0.9076
+      }
+    }
+  },
+  "dev_candidate_panel": {
+    "num_resumes": 80,
+    "candidate_passages_reviewed": 531,
+    "personas": [
+      "psychometrician",
+      "skeptic"
+    ],
+    "cohen_kappa": 0.8669,
+    "verified_positive_pairs": 385,
+    "verified_hard_negative_pairs": 1128,
+    "unique_hard_negative_passages": 522
+  },
+  "human_review_queue_path": "/Users/antonio/Desktop/semantic-skill-explorer/data/annotations/human_priority_review_queue.csv",
+  "human_review_queue_items": 61
+}
