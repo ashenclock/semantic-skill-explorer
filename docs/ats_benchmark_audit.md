@@ -44,6 +44,25 @@ To quantify *how much* keyword-only ATS search misses on realistic Italian behav
 
 ---
 
+## Real Open-Source ATS & AI-ATS Benchmark on Google Colab T4 (Zero Local Hosting)
+
+To compare directly against real open-source ATS code and DIY LLM screeners without hosting anything locally on Apple M1, `scripts/colab_opensource_ats_benchmark.py` (`sse-ats` + `sse-jobbert`, `0.06` CCU total, `errors = {}`) cloned `srbhr/Resume-Matcher` v1.4 and benchmarked 5 systems on the exact **25 held-out Italian CVs** (`65` true `(CV, skill)` pairs, `10` negatives; all thresholds tuned strictly on dev fold 1):
+
+| System / Model | Mode | Found (of 65) | Missed (of 65) | Miss Rate | FP (of 10) | Mean PR-AUC (CV) | Latency / CV |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`srbhr/Resume-Matcher` v1.4** (`text_match.py`, canonical) | Real Executed (Colab T4) | `22 / 65` | `43 / 65` | **`66.2%`** | `0 / 10` | `0.9051` | `5.0 ms` |
+| **`srbhr/Resume-Matcher` v1.4** (`text_match.py`, 110 ESCO syn.) | Real Executed (Colab T4) | `35 / 65` | `30 / 65` | **`46.2%`** | `0 / 10` | `0.9323` | `45.4 ms` |
+| **`TechWolf/JobBERT-v3`** (278M, plain-string fallback) | Real Executed (Colab T4) | `57 / 65` | `8 / 65` | `12.3%` | **`7 / 10`** | `0.9383` | `90.2 ms` |
+| **`Qwen/Qwen3-Embedding-0.6B`** (596M, max-passage) | Real Executed (Colab T4) | `54 / 65` | `11 / 65` | `16.9%` | `5 / 10` | `0.9518` | `173.6 ms` |
+| **AI-ATS LLM `Qwen/Qwen2.5-3B-Instruct`** (fp16 JSON `[0..100]`) | Real Executed (Colab T4) | `62 / 65` | `3 / 65` | `4.6%` | **`8 / 10`** | `0.9524` | `2,534.8 ms` |
+| **`best_small_sota` 110M** *(F2 cal. `p >= 0.25`)* | Real Executed (Cache) | `54 / 65` | `11 / 65` | `16.9%` | `5 / 10` | **`0.9822`** | cache |
+| **`best_small_sota` 110M** *(dev thr `cos >= 0.5996`)* | Real Executed (Cache) | **`55 / 65`** | **`10 / 65`** | **`15.4%`** | **`4 / 10`** | **`0.9822`** | cache |
+
+- **Italian parser diagnostic (`srbhr/Resume-Matcher:apps/backend/app/services/ats.py`):** On the 25 Italian CVs, English-only section regexes detected **`0/25` summary**, **`0/25` experience**, **`0/25` education**, and **`1/25` skills**; **`17/25` CVs** contained Italian month names missed by the English date regex (only `2/25` matched English months).
+- **Artifacts:** `results/experiments/opensource_ats_colab_benchmark.{json,csv}`, `results/experiments/ats_lexical_gap_analysis.json`, and 300-DPI chart `results/figures/ats_candidate_comparison.png`.
+
+---
+
 ## Commercial AI-Enabled ATS / HR-AI APIs & How to Benchmark Them Live
 
 To answer *"how can we test real AI-enabled ATS platforms?"*, the table below separates **opaque commercial SaaS ATS** from **dedicated HR-AI parsing/matching APIs** and **open-source self-hostable AI matchers** (all verified against official documentation as of 2026-12):

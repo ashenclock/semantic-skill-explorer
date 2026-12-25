@@ -1,9 +1,9 @@
 # Project Status, Verified Runs & Pending Items
 
-**Last Updated:** 2026-12-24  
+**Last Updated:** 2026-12-25  
 **Execution Hardware:**
-- **Apple MacBook Air M1** (`arm64`, 8 GB unified memory, macOS 15.8.4), PyTorch `2.16.0` (`mps`), Apple **MLX `0.33.0`** + `mlx-embeddings` + **`mlx-lm 0.32.2`** (`Qwen3.5-4B-MLX-4bit`) — **zero local training or heavy neural inference** during SOTA benchmark & export.
-- **Google Colab NVIDIA Tesla T4** (`14.56 GB` VRAM, CUDA `13.0`, `bf16`/`fp16` mixed precision) — **0 active sessions**, **`196.38` compute units remaining** (out of `200.00`).
+- **Apple MacBook Air M1** (`arm64`, 8 GB unified memory, macOS 15.8.4), PyTorch `2.16.0` (`mps`), Apple **MLX `0.33.0`** + `mlx-embeddings` + **`mlx-lm 0.32.2`** (`Qwen3.5-4B-MLX-4bit`) — **zero local training, Docker, ATS hosting, or heavy neural inference**.
+- **Google Colab NVIDIA Tesla T4** (`14.56 GB` VRAM, CUDA `13.0`, `bf16`/`fp16` mixed precision) — **0 active sessions**, **`196.32` compute units remaining** (out of `200.00`).
 
 **Integrity Policy:** Every metric distinguishes **Real Executed**, **Smoke Test**, **Mocked Contract**, **Proxy**, and **Pending**. Zero training runs, human annotations, live API tests, or frontier G-Eval scores have been fabricated.
 
@@ -35,14 +35,14 @@
   - Mocked contract tests for Harly, Frappe HR, Zoho Recruit; OpenCATS marked `unsupported`.
   - Lexical proxy gap on 25 held-out CVs: SQL-LIKE misses `43/65` (`66.2%`), Boolean expanded misses `30/65` (`46.2%`), `tri_backbone_gated_mil` recalls `53/65` (`81.5%`).
   - Verified live AI-ATS testing guide covering Affinda, Textkernel/Sovren, TechWolf, Lightcast, Greenhouse/Lever/Ashby/Manatal, `srbhr/Resume-Matcher`, and `VeriWorkly/ats-engine`.
-- **FastAPI + React SPA (Streamlit Replaced) & Original-Space 3-Cluster Medoid Explorer:**
-  - Removed legacy Streamlit files (`streamlit_app.py`, `ui_kit.py`, `pages_impl/`, `.streamlit/`, `test_e2e_streamlit.py`).
-  - Added `src/semantic_skill_explorer/app/clustering.py` (spherical K-Means in original 768D space, c-TF-IDF Italian labels, exact cluster & global medoids, blind-panel comparison: `italian_biencoder` ARI `0.0230` / NMI `0.1604` / sil `0.0860` → **`best_small_sota` ARI `0.7361` / NMI `0.6619` / sil `0.3265`**, true-label sil `0.2889`; Global Medoid CV `01353`).
-  - Added zero-local-inference FastAPI backend (`src/semantic_skill_explorer/app/api.py`) serving the Vite + React + TypeScript + Tailwind v4 + Plotly SPA (`frontend/`) on a single port (`make app` → `http://127.0.0.1:8000`).
-  - Added `tests/test_clustering.py`, `tests/test_api.py`, `tests/test_e2e_webapp.py` (Playwright Chrome E2E) and 6 screenshots in `results/screenshots/`.
-- **Two Separate Academic Papers (Humanized Italian, Vector TikZ Diagrams, Verified References):**
-  - **Paper A (Chiara's 5-page course draft):** `paper/submission/Elaborato_LC_Chiara_DRAFT.{tex,pdf}` — **3 pages**, strictly course-compliant (Keyword, TF-IDF, Word2Vec, Cohen's $\kappa$; gold table kept on `DA ESEGUIRE (dopo G2)`).
-  - **Paper B (Antonio's Extended Technical Report):** `paper/extended/Relazione_tecnica_estesa.{tex,pdf}` — **6 pages**, TikZ architecture diagram, 18-model SOTA table, 300-DPI figures, live UI screenshots, 18 verified BibTeX references (`references_extended.bib`).
+- **Colab T4 Open-Source ATS & AI-ATS Benchmark (`results/experiments/opensource_ats_colab_benchmark.{json,csv}`):**
+  - Ran `sse-ats` (5m45s) + `sse-jobbert` (1m23s) for `0.06` CCU total (`errors = {}`, `0` local hosting): `srbhr/Resume-Matcher` v1.4 base (`22/65`, `66.2%` missed, `0/10` FP) & expanded (`35/65`, `46.2%` missed, `0/10` FP), `ats.py` Italian regex diagnostics (`0/25` summary/experience/education, `1/25` skills, `17/25` Italian month dates missed), `TechWolf/JobBERT-v3` (`57/65`, `7/10` FP, PR-AUC `0.9383`), `Qwen3-Embedding-0.6B` (`54/65`, `5/10` FP, PR-AUC `0.9518`), `Qwen2.5-3B-Instruct` fp16 (`62/65`, `8/10` FP, PR-AUC `0.9524`, `2,535 ms/cv`), vs **`best_small_sota` 110M (`55/65`, `4/10` FP, PR-AUC `0.9822`)**. Chart: `results/figures/ats_candidate_comparison.png`.
+- **FastAPI + React SPA Redesign (6 Guided Routes) & Post-Redesign UX QA:**
+  - Replaced legacy Streamlit and redesigned the React + Vite + TypeScript + Tailwind v4 + Plotly SPA (`Home`, `Cerca & Carica CV`, `3 Cluster & CV`, `Evidenze`, `Confronto ATS`, `Revisione`) with sticky top bar, hash routing, distinct cluster palette, aligned 3×2 legend, concentric global-medoid marker (`CV 01353`), stacked ATS chart to `65`, plain-Italian evidence cards, and inner-pane CV scrolling.
+  - Verified with `tsc --noEmit`, `vite build`, Playwright Chrome E2E (`tests/test_e2e_webapp.py`), 7 refreshed 1440×900 screenshots (`results/screenshots/`), and an independent read-only UX/QA subagent review (all Critical/Moderate/Minor defects addressed).
+- **Two Redesigned Academic Papers (Type 1 `lmodern`, `microtype`, `fancyhdr`, TikZ):**
+  - **Paper A (Chiara's course draft, strictly course-compliant, Gate G0–G2 open):** `paper/submission/Elaborato_LC_Chiara_DRAFT.{tex,pdf}` — **4 balanced pages** (0 errors/warnings/Type-3 fonts, `PERIMETER_100%_CLEAN`; gold table kept on `DA ESEGUIRE (dopo G2)`).
+  - **Paper B (Antonio's Extended Technical Report, separate from exam draft):** `paper/extended/Relazione_tecnica_estesa.{tex,pdf}` — **8 balanced pages** (updated `FastAPI + React` Fig. 1, full-width confusion matrices, Colab T4 open-source ATS table & 300-DPI chart, framed fresh UI screenshots, standalone References page).
 - **MIT `LICENSE`** added at repository root.
 
 ---

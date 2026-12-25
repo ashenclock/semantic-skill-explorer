@@ -1,199 +1,491 @@
 \documentclass[10pt,a4paper,twocolumn]{article}
 
+% --- Fonts & microtypography (Type 1 vector + crisp sans pairing) ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[italian]{babel}
-\usepackage[margin=1.85cm,top=2.0cm,bottom=2.0cm,columnsep=0.7cm]{geometry}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=true]{microtype}
+
+% --- Layout, tables, color, graphics ---
+\usepackage[left=1.75cm,right=1.75cm,top=2.15cm,bottom=2.0cm,columnsep=0.72cm]{geometry}
+\usepackage{xcolor}
+\usepackage{colortbl}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{amsmath}
-\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage{hyperref}
 
-\definecolor{draftbg}{RGB}{255,248,225}
-\definecolor{draftborder}{RGB}{217,119,6}
-\definecolor{drafttext}{RGB}{120,53,15}
+% --- Harmonized palette (high contrast, print-safe) ---
+\definecolor{ink}{RGB}{15,23,42}
+\definecolor{muted}{RGB}{71,85,105}
 \definecolor{accent}{RGB}{55,48,163}
-\definecolor{nodebg}{RGB}{241,245,249}
-\definecolor{nodeaccent}{RGB}{224,231,255}
-\definecolor{nodegreen}{RGB}{220,252,231}
+\definecolor{accentSoft}{RGB}{238,242,255}
+\definecolor{stripe}{RGB}{248,250,252}
+\definecolor{ruleLight}{RGB}{203,213,225}
+\definecolor{okText}{RGB}{22,101,52}
+\definecolor{okBg}{RGB}{220,252,231}
+\definecolor{okBorder}{RGB}{22,163,74}
+\definecolor{warnText}{RGB}{120,53,15}
+\definecolor{warnBg}{RGB}{255,251,235}
+\definecolor{warnBorder}{RGB}{217,119,6}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=accent,
-  citecolor=accent,
-  urlcolor=accent
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+
+% --- Reading rhythm (single paragraph cue: no mixed indent+skip) ---
+\linespread{1.06}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em}
+\setlength{\headheight}{19pt}
+\addtolength{\topmargin}{-6pt}
+
+% --- Float balance ---
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+
+% --- Crisp captions ---
+\captionsetup{font={small,sf},labelfont={bf,color=accent},skip=5pt,singlelinecheck=false}
+
+% --- Table spacing & column types ---
+\renewcommand{\arraystretch}{1.24}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% --- Running headers/footers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ruleLight}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\sffamily\color{muted}\textbf{Oltre le parole chiave} \textbar{} Linguistica Computazionale 2026--2027}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}BOZZA DRAFT $\cdot$ PRE-G2}
+\fancyfoot[C]{\footnotesize\sffamily\color{muted}Pagina \thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\sffamily\color{muted}Pagina \thepage}%
 }
 
-\setlength{\parindent}{0.9em}
-\setlength{\parskip}{0.22em}
+% --- Headings without titlesec ---
+\makeatletter
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+    {-1.8ex \@plus -0.5ex \@minus -0.2ex}%
+    {0.8ex \@plus 0.2ex}%
+    {\normalfont\large\sffamily\bfseries\color{ink}\raggedright}%
+}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+    {-1.3ex \@plus -0.3ex \@minus -0.15ex}%
+    {0.45ex \@plus 0.15ex}%
+    {\normalfont\normalsize\sffamily\bfseries\color{accent}\raggedright}%
+}
+\newcommand{\@seccntformat@section}{%
+  \textcolor{accent}{\rule[-0.14em]{2.8pt}{0.96em}}\hspace{0.42em}%
+  \textcolor{accent}{\thesection}\hspace{0.45em}%
+}
+\newcommand{\@seccntformat@subsection}{%
+  \textcolor{accent}{\thesubsection}\hspace{0.42em}%
+}
+\renewcommand{\@seccntformat}[1]{%
+  \ifcsname @seccntformat@#1\endcsname
+    \csname @seccntformat@#1\endcsname
+  \else
+    \csname the#1\endcsname\quad
+  \fi
+}
+\makeatother
 
-\newcommand{\draftbanner}{%
-  \noindent\fcolorbox{draftborder}{draftbg}{%
-    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
-      \footnotesize\color{drafttext}%
-      \textbf{BOZZA DRAFT --- GATE G0--G2 APERTI:} impaginazione provvisoria in attesa del file
-      \texttt{template\_elaborato\_LC} e dei notebook 01--05 da Kiro. Le celle sperimentali restano
-      su \texttt{DA ESEGUIRE} finch\'e non vengono raccolte almeno 150 annotazioni umane manuali.
-      Le estensioni tecniche fuori programma sono raccolte a parte in \texttt{paper/extended/Relazione\_tecnica\_estesa.pdf}.%
-    }%
-  }\vspace{0.5em}%
+% --- Compact lists without enumitem ---
+\newenvironment{tightitem}{%
+  \begin{list}{\textcolor{accent}{\textbullet}}{%
+    \setlength{\leftmargin}{1.15em}\setlength{\itemsep}{2.2pt}%
+    \setlength{\parsep}{0pt}\setlength{\topsep}{3pt}\setlength{\partopsep}{0pt}%
+  }%
+}{\end{list}}
+\newcounter{tightenumc}
+\newenvironment{tightenum}{%
+  \begin{list}{\sffamily\bfseries\color{accent}\arabic{tightenumc}.}{%
+    \usecounter{tightenumc}\setlength{\leftmargin}{1.35em}\setlength{\itemsep}{2.5pt}%
+    \setlength{\parsep}{0pt}\setlength{\topsep}{3pt}\setlength{\partopsep}{0pt}%
+  }%
+}{\end{list}}
+
+% --- Pure TikZ left-accent callout boxes ---
+\newcommand{\calloutbox}[5]{%
+  \par\smallskip\noindent
+  \begin{tikzpicture}
+    \node[
+      inner xsep=8.5pt, inner ysep=6pt,
+      fill=#2, draw=ruleLight, line width=0.35pt,
+      rounded corners=2pt,
+      text width=\dimexpr\linewidth-17pt-0.7pt\relax,
+      align=left, font=\small
+    ] (cb) {{\sffamily\bfseries\color{#3}#4}\\[2pt]#5};
+    \fill[#1] (cb.north west) rectangle ([xshift=3.2pt]cb.south west);
+  \end{tikzpicture}%
+  \par\smallskip
+}
+\newcommand{\takeawaybox}[2]{\calloutbox{accent}{accentSoft}{accent}{#1}{#2}}
+\newcommand{\caveatbox}[2]{\calloutbox{warnBorder}{warnBg}{warnText}{#1}{#2}}
+
+% --- Inline status pill ---
+\newcommand{\badge}[3]{%
+  \tikz[baseline=-0.55ex]\node[
+    fill=#1, text=#2, rounded corners=2pt,
+    inner xsep=4pt, inner ysep=1.5pt,
+    font=\sffamily\bfseries\fontsize{6.6}{7.5}\selectfont
+  ]{#3};%
 }
 
-\title{\vspace{-1.4em}\textbf{Oltre le parole chiave: identificazione semantica delle evidenze di soft skill nei curriculum vitae in italiano}\\[0.22em]
-\normalsize\textit{Beyond Keywords: Semantic Identification of Soft-Skill Evidence in Italian R\'esum\'es}}
-\author{[Nome Cognome] \\ \texttt{[e-mail]} \\ Linguistica Computazionale 2026--2027}
-\date{}
+% --- Pure TikZ KPI tile ---
+\newcommand{\kpiTile}[5]{%
+  \begin{tikzpicture}
+    \node[
+      fill=stripe, draw=ruleLight, line width=0.4pt, rounded corners=2.5pt,
+      minimum width=#1, text width=\dimexpr#1-10pt\relax,
+      inner xsep=5pt, inner ysep=5.2pt, align=center
+    ] (k) {%
+      {\sffamily\bfseries\fontsize{12.5}{13.5}\selectfont\color{#2}#3}\\[1.5pt]
+      {\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont\color{ink}#4}\\[0.6pt]
+      {\sffamily\fontsize{6.3}{7.3}\selectfont\color{muted}#5}%
+    };
+    \fill[#2] (k.north west) rectangle ([yshift=-2.3pt]k.north east);
+  \end{tikzpicture}%
+}
 
 \begin{document}
 
 \twocolumn[{%
-\maketitle
-\vspace{-0.85em}
-\draftbanner
-\begin{abstract}
-\noindent\small
-Nei CV italiani le soft skill emergono di rado attraverso il loro nome esatto. Chi scrive preferisce raccontare attivit\`a concrete --- un turno riorganizzato, un progetto seguito con altri reparti --- lasciando implicita l'etichetta della competenza. Un filtro lessicale secco rischia quindi di scartare passaggi pertinenti e di premiare formule generiche come ``ottima leadership''. Qui definiamo un protocollo riproducibile, ancorato alla psicologia della selezione e limitato ai metodi visti nel corso di Linguistica Computazionale, per rilevare \emph{evidenze testuali} di competenza (senza pretendere di misurare le abilit\`a reali di una persona). Sul sottoinsieme italiano di JobResQA~\cite{carrino2026jobresqa} (105 CV sintetici deduplicati, 3.342 passaggi, split disgiunto 80 sviluppo / 25 test) mettiamo a confronto corrispondenza per parola chiave, TF-IDF con coseno~\cite{salton1988term} e Word2Vec CBOW/Skip-gram~\cite{mikolov2013efficient}, variando in modo controllato la descrizione della competenza (sola etichetta, sinonimi ESCO~\cite{eu_esco_v120}, indicatori comportamentali). Poich\'e le 150 annotazioni manuali minime (\emph{gold standard}) e il template Kiro non sono ancora disponibili, tutte le metriche su gold umano risultano \texttt{DA ESEGUIRE}.
-\end{abstract}
-\vspace{1.05em}
+\thispagestyle{plain}
+% --- Editorial Title Block ---
+\noindent{\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{accent}LINGUISTICA COMPUTAZIONALE 2026--2027 \textperiodcentered{} PROTOCOLLO DI RICERCA \textperiodcentered{} BOZZA PRE-G2}\par
+\vspace{0.35em}
+{\sffamily\bfseries\fontsize{17.5}{20.5}\selectfont\color{ink}\raggedright Oltre le parole chiave: identificazione semantica delle evidenze di soft skill nei curriculum vitae in italiano\par}
+\vspace{0.25em}
+{\sffamily\itshape\normalsize\color{muted}Beyond Keywords: Semantic Identification of Soft-Skill Evidence in Italian R\'esum\'es\par}
+\vspace{0.55em}
+{\color{accent}\hrule height 1.2pt}
+\vspace{0.4em}
+{\sffamily\footnotesize\color{muted}\textbf{Autore:} [Nome Cognome] \hfill \textbf{Contatto:} \texttt{[e-mail]} \hfill \textbf{Corso:} Linguistica Computazionale (A.A.\ 2026--2027)\par}
+\vspace{0.6em}
+
+% --- Status banner ---
+\caveatbox{Bozza DRAFT --- Gate G0--G2 aperti}{%
+\footnotesize\color{warnText}Impaginazione provvisoria in attesa del file \texttt{template\_elaborato\_LC} e dei notebook 01--05 da Kiro. Le celle sperimentali restano su \texttt{DA ESEGUIRE (dopo G2)} finch\'e non vengono raccolte almeno 150 annotazioni umane manuali cieche. Eventuali estensioni fuori dal programma dei Notebook 01--05 sono raccolte separatamente nell'appendice tecnica esterna.}
+\vspace{0.45em}
+
+% --- Split Abstract (left 61%) + 2x2 KPI Grid (right 35%) ---
+\noindent\begin{minipage}[t]{0.61\textwidth}
+\vspace{0pt}
+{\sffamily\bfseries\footnotesize\color{accent}SOMMARIO}\par\vspace{0.2em}
+\small
+Nei CV italiani le soft skill emergono di rado attraverso il loro nome esatto: chi scrive racconta attivit\`a concrete lasciando implicita l'etichetta della competenza, e un filtro lessicale secco rischia sia di scartare passaggi pertinenti sia di premiare formule generiche. Questo elaborato definisce un protocollo riproducibile, ancorato alla psicologia della selezione e limitato ai metodi visti nel corso, per rilevare \emph{evidenze testuali} di competenza senza pretendere di misurare le abilit\`a reali della persona. Sul sottoinsieme italiano di JobResQA~\cite{carrino2026jobresqa} confrontiamo corrispondenza per parola chiave, TF-IDF con coseno~\cite{salton1988term} e Word2Vec CBOW/Skip-gram~\cite{mikolov2013efficient}, variando in modo controllato la descrizione della competenza (sola etichetta, sinonimi ESCO~\cite{eu_esco_v120}, indicatori comportamentali). In attesa delle 150 annotazioni manuali minime (\emph{gold standard}), tutte le metriche restano marcate \texttt{DA ESEGUIRE (dopo G2)}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}
+\vspace{0pt}
+\begingroup
+\pgfmathsetlengthmacro{\kw}{(\linewidth-3.5mm)/2}%
+\kpiTile{\kw}{accent}{105 CV}{Corpus unico}{JobResQA IT deduplicati}\hfill
+\kpiTile{\kw}{accent}{3.342}{Passaggi}{Offset carattere verificati}\\[3.5mm]
+\kpiTile{\kw}{okText}{80 / 25}{Split fisso}{Dev 5-fold / test cieco}\hfill
+\kpiTile{\kw}{warnBorder}{0 Gold}{Bloccante G2}{Min.\ 150 coppie manuali}%
+\endgroup
+\end{minipage}
+\vspace{0.9em}
 }]
 
 \section{Introduzione}
 
-Chi legge un curriculum raramente trova frasi da manuale. In una candidatura reale o ben simulata si legge \emph{``Ho riorganizzato la turnazione per ridurre i ritardi in magazzino''}, non \emph{``possiedo problem solving''}. Accade anche l'opposto: formule di maniera come \emph{``eccellenti doti comunicative''} contengono il termine cercato ma dicono pochissimo su ci\`o che la persona ha fatto davvero.
+Chi legge un curriculum raramente trova frasi da manuale. In una candidatura ben scritta il comportamento emerge dall'esperienza concreta, mentre etichette altisonanti non bastano a documentare ci\`o che la persona ha fatto davvero.
 
-Questo lavoro guarda al problema come a un compito di classificazione linguistica, non di valutazione del personale. L'etichetta riguarda il \emph{passaggio testuale}: contiene un indizio coerente con la definizione operativa di una certa competenza? Punto. In psicologia della selezione la distinzione tra competenza, performance e potenziale resta netta: un testo scritto dal candidato non prova una capacit\`a reale e non pu\`o diventare una decisione automatica di assunzione.
+\calloutbox{accent}{stripe}{ink}{Due modi opposti di esprimere una competenza}{%
+\footnotesize
+\textbf{\textcolor{okText}{Indizio comportamentale implicito:}} \emph{``Ho riorganizzato la turnazione per ridurre i ritardi in magazzino.''} --- nessun nome di competenza, ma azione, contesto ed esito sono osservabili.\\[2pt]
+\textbf{\textcolor{warnText}{Formula generica di maniera:}} \emph{``Eccellenti doti comunicative e ottima leadership.''} --- contiene la parola chiave esatta, ma non fornisce prova concreta.
+}
+
+Questo lavoro inquadra il problema come compito di classificazione linguistica, non di valutazione del personale. L'etichetta riguarda esclusivamente il \emph{passaggio testuale}: contiene un indizio coerente con la definizione operativa di una determinata competenza? In psicologia della selezione la distinzione tra competenza, performance e potenziale resta netta: un testo redatto dal candidato non dimostra una capacit\`a reale e non pu\`o tradursi in una decisione automatica di assunzione.
 
 \subsection{Riferimento psicologico}
-Per evitare definizioni arbitrarie abbiamo ripreso quattro capisaldi della psicologia del lavoro. Prima viene la \emph{job analysis} con il modello KSAO (\emph{Knowledge, Skills, Abilities, Other characteristics}): si descrivono attivit\`a e criteri osservabili prima di cercare forme lessicali. Il quadro delle \emph{Great Eight} di Bartram~\cite{bartram2005great} aiuta poi a scegliere i domini di base, mentre ESCO v1.2.0~\cite{eu_esco_v120} fornisce le etichette italiane e i sinonimi ufficiali (senza essere una scala psicometrica).
-
-Per scrivere i singoli indicatori abbiamo adattato il principio delle interviste comportamentali BEI, dello schema STAR e delle scale BARS: contano verbi d'azione, contesto ed esito; non bastano titoli di ruolo prestigiosi n\'e aggettivi generici. Infine, la coerenza degli indicatori riguarda la validit\`a di contenuto, mentre la Kappa di Cohen~\cite{cohen1960coefficient} controlla l'accordo tra chi annota. Validit\`a di costrutto e predittiva restano fuori portata qui.
+Per evitare definizioni arbitrarie abbiamo ancorato il codebook a quattro riferimenti consolidati della psicologia del lavoro:
+\begin{tightitem}
+  \item \textbf{Job analysis e modello KSAO} (\emph{Knowledge, Skills, Abilities, Other characteristics}): descriviamo attivit\`a e criteri osservabili prima di cercare forme lessicali.
+  \item \textbf{Dominio \emph{Great Eight}} di Bartram~\cite{bartram2005great}: guida la scelta delle competenze di base in un quadro teorico riconosciuto.
+  \item \textbf{Tassonomia ESCO v1.2.0}~\cite{eu_esco_v120}: fornisce etichette italiane e sinonimi ufficiali (strumento terminologico, non scala psicometrica).
+  \item \textbf{BEI, STAR e BARS}: gli indicatori privilegiano verbi d'azione, contesto ed esito; titoli di ruolo isolati e aggettivi generici non valgono come prova.
+\end{tightitem}
+La coerenza degli indicatori attiene alla validit\`a di contenuto, mentre la Kappa di Cohen~\cite{cohen1960coefficient} controlla l'accordo tra annotatori. Validit\`a di costrutto e predittiva esulano dallo scopo dell'elaborato.
 
 \subsection{Lavori vicini}
-SkillSpan~\cite{zhang2022skillspan} affronta l'estrazione di hard e soft skill sugli annunci di lavoro in inglese, dove il registro \`e prescrittivo e ben diverso da un CV narrativo italiano. JobResQA~\cite{carrino2026jobresqa} mette invece a disposizione 105 CV sintetici tradotti in italiano con 581 domande e risposte; quelle risposte riguardano il \emph{question answering} sul profilo e non costituiscono etichette per le soft skill a livello di singolo passaggio.
+SkillSpan~\cite{zhang2022skillspan} affronta l'estrazione di hard e soft skill sugli annunci di lavoro in inglese, caratterizzati da un registro prescrittivo lontano dalla narrativa dei CV italiani. JobResQA~\cite{carrino2026jobresqa} mette invece a disposizione 105 CV sintetici tradotti in italiano con 581 domande e risposte; tali risposte riguardano il \emph{question answering} sul profilo e non forniscono etichette di soft skill a livello di singolo passaggio.
 
 \subsection{Domande di ricerca}
-Il confronto risponde a tre domande fissate prima di guardare qualsiasi numero:
-\begin{enumerate}
+\takeawaybox{Protocollo preregistrato (prima dei risultati)}{%
+\footnotesize
+\begin{tightenum}
   \item \textbf{RQ1:} su CV italiani annotati a mano, Word2Vec riconosce le evidenze --- soprattutto implicite --- meglio di una ricerca lessicale?
-  \item \textbf{RQ2:} aggiungere sinonimi ESCO e indicatori comportamentali alla query di competenza aiuta rispetto alla sola etichetta?
+  \item \textbf{RQ2:} aggiungere sinonimi ESCO e indicatori comportamentali alla query aiuta rispetto alla sola etichetta?
   \item \textbf{RQ3:} quali fenomeni linguistici spiegano i falsi positivi e i falsi negativi dei modelli?
-\end{enumerate}
-L'aspettativa di partenza (\textbf{H1}) \`e un recupero pi\`u alto sugli indizi impliciti con Word2Vec, probabilmente a prezzo di qualche falso positivo in pi\`u. \textbf{H2} ipotizza un guadagno dagli indicatori comportamentali, non necessariamente uguale per ogni competenza. L'endpoint primario \`e la \textbf{Macro-F1 binaria} sul test set; il \textbf{recall implicito} funge da secondo endpoint.
+\end{tightenum}
+\vspace{2pt}
+\textbf{Ipotesi:} \textbf{H1} prevede un recall implicito pi\`u alto con Word2Vec, a prezzo di qualche falso positivo in pi\`u; \textbf{H2} ipotizza un guadagno dagli indicatori comportamentali non uniforme tra competenze.\\
+\textbf{Endpoint:} primario \textbf{Macro-F1 binaria} sul test cieco; secondario \textbf{recall implicito}.
+}
+
+% ==================== PAGE 2 ====================
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=4.2mm,
+  pstep/.style={
+    draw=ruleLight, line width=0.6pt, rounded corners=3pt,
+    fill=stripe, align=center, font=\footnotesize\sffamily,
+    inner sep=4.5pt, minimum height=14.0mm, text width=2.62cm
+  },
+  pstepAcc/.style={pstep, fill=accentSoft, draw=accent!75, line width=0.7pt},
+  pstepOk/.style={pstep, fill=okBg, draw=okBorder!80, line width=0.7pt},
+  arr/.style={-{Stealth[length=2.3mm,width=1.8mm]}, thick, draw=accent!80}
+]
+\node[pstep]    (s1) {\textbf{\textcolor{accent}{1. Corpus}}\\JobResQA IT\\105 CV · 3.342 pass.};
+\node[pstepAcc, right=of s1] (s2) {\textbf{\textcolor{accent}{2. Split fisso}}\\80 dev (5-fold CV)\\25 test cieco};
+\node[pstep,    right=of s2] (s3) {\textbf{\textcolor{accent}{3. Codebook ESCO}}\\A0 etichetta\\A1 sin.\ · A2 ind.};
+\node[pstepAcc, right=of s3] (s4) {\textbf{\textcolor{accent}{4. Modelli del corso}}\\Keyword · TF-IDF\\W2V CBOW / Skip};
+\node[pstepOk,  right=of s4] (s5) {\textbf{\textcolor{okText}{5. Soglia \& Test}}\\$\cos(u,v) \ge t$ su Dev\\Macro-F1 · Errori};
+
+\draw[arr] (s1.east) -- (s2.west);
+\draw[arr] (s2.east) -- (s3.west);
+\draw[arr] (s3.east) -- (s4.west);
+\draw[arr] (s4.east) -- (s5.west);
+
+% Clean bottom guard rail reminding zero-leakage path from split to blind test
+\draw[dashed, thick, draw=muted!70, -{Stealth[length=2.1mm]}]
+  (s2.south) -- ++(0,-4.5mm) -| node[pos=0.25, below, font=\scriptsize\sffamily\color{muted}]{Nessuna informazione del test usata per IDF, vocabolario o scelta soglia (zero leakage)} (s5.south);
+\end{tikzpicture}
+\caption{Pipeline lineare conforme al programma del corso (Notebook 01--05). Ogni statistica lessicale, la scelta della soglia e la costruzione dei gruppi di cross-validation restano confinate allo split di sviluppo; i 25 CV di test restano ciechi fino alla valutazione finale.}
+\label{fig:course_pipeline}
+\end{figure*}
 
 \section{Dataset e Annotazione}
 
 \subsection{Corpus, pulizia e split senza leakage}
-Partiamo da \texttt{data/jobresqa.it.tsv}~\cite{carrino2026jobresqa}. Il controllo diretto sul file scaricato conta \textbf{581 righe QA}, \textbf{105 CV unici} (deduplicati per \texttt{resume\_id} e hash del testo), \textbf{101 componenti connesse} CV--annuncio e \textbf{3.342 passaggi} segmentati deterministicamente su sezioni ed elenchi puntati, con offset carattere verificati sul testo grezzo. I CV sono sintetici e tradotti dall'inglese: non rappresentano la distribuzione linguistica di candidati reali in Italia. Nomi, aziende e luoghi residui risultano mascherati con segnaposto (\texttt{[CITT\`A]}, \texttt{[AZIENDA]}). Risposte QA, spiegazioni e testi degli annunci restano esclusi dall'esperimento.
+Il punto di partenza \`e il file \texttt{data/jobresqa.it.tsv}~\cite{carrino2026jobresqa}, verificato localmente dopo il download. La partizione 80/25 (\texttt{seed=42}) raggruppa per \texttt{resume\_id} e componenti connesse CV--annuncio, garantendo zero sovrapposizioni tra sviluppo e test:
+\begin{tightitem}
+  \item \textbf{581 righe QA} e \textbf{105 CV unici} deduplicati per ID e hash del contenuto;
+  \item \textbf{101 componenti connesse} CV--annuncio, con zero overlap tra train, validation e test;
+  \item \textbf{3.342 passaggi} segmentati deterministicamente su sezioni ed elenchi puntati, con offset carattere verificati;
+  \item \textbf{Anonimizzazione:} nomi, aziende e citt\`a risultano sostituiti da segnaposto (\texttt{[CITT\`A]}, \texttt{[AZIENDA]});
+  \item \textbf{Esclusioni:} risposte QA, spiegazioni e testi degli annunci non entrano nell'esperimento.
+\end{tightitem}
+I CV sono sintetici e tradotti dall'inglese: non rispecchiano fedelmente la distribuzione linguistica di candidature reali in Italia.
 
-\begin{figure}[t]
+\subsection{Protocollo unico e opzioni da congelare}
+Le due guide progettuali divergono sui volumi di annotazione: una prevede \emph{3 skill $\times$ 2 passaggi} con split 80/25 (150 coppie di test), l'altra \emph{5 skill $\times$ 3 passaggi} (1.575 coppie totali). La Tabella~\ref{tab:protocol_reconcile} riepiloga le cifre verificate da congelare a Gate~G1. Adottiamo la partizione 80/25 perch\'e unisce cross-validation raggruppata e test fisso indipendente.
+
+\begin{table}[tbp]
 \centering
-\begin{tikzpicture}[
-  node distance=4.2mm and 4.5mm,
-  box/.style={draw=black!55, rounded corners=3pt, fill=nodebg, align=center, font=\scriptsize, inner sep=3.8pt, text width=2.4cm},
-  abox/.style={box, fill=nodeaccent, draw=accent!70},
-  gbox/.style={box, fill=nodegreen, draw=black!55},
-  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!65}
-]
-\node[box] (raw) {\textbf{JobResQA IT}\\105 CV unici\\3.342 passaggi};
-\node[abox, right=of raw] (split) {\textbf{Split per CV}\\80 dev (5-fold)\\25 test cieco};
-\node[box, below=of raw] (tax) {\textbf{Codebook ESCO}\\A0 label · A1 sin.\\A2 indicatori};
-\node[abox, below=of split] (mod) {\textbf{Modelli del corso}\\Keyword · TF-IDF\\W2V CBOW/Skip};
-\node[gbox, below=of tax] (thr) {\textbf{Soglia su Dev}\\$\cos(u,v) \ge t$\\(zero leakage)};
-\node[gbox, below=of mod] (eval) {\textbf{Test \& Errori}\\Macro-F1 · Recall\\Analisi linguistica};
-
-\draw[arr] (raw) -- (split);
-\draw[arr] (tax) -- (mod);
-\draw[arr] (split) -- (mod);
-\draw[arr] (mod.south west) -- (thr.north east);
-\draw[arr] (thr) -- (eval);
-\draw[arr] (split.east) -- ++(2.8mm,0) |- (eval.east);
-\end{tikzpicture}
-\caption{Pipeline strettamente conforme al programma del corso (Notebook 01--05). La scelta della soglia e le statistiche lessicali/IDF restano confinate allo split di sviluppo; il test da 25 CV resta cieco fino alla valutazione finale.}
-\label{fig:course_pipeline}
-\end{figure}
-
-\subsection{Protocollo unico e codebook}
-Le due guide progettuali divergono sui numeri: una prevede \emph{3 skill $\times$ 2 passaggi} con split 80/25 (150 coppie di test), l'altra \emph{5 skill $\times$ 3 passaggi} (1.575 coppie totali, split 16/89 o 73/16/16). La Tabella~\ref{tab:protocol_reconcile} mette a confronto le opzioni da fissare prima di completare la raccolta dati (Gate G1). Noi adottiamo fin d'ora la partizione 80/25 (\texttt{seed=42}, zero sovrapposizioni tra CV o JD condivise), perch\'e garantisce sia cross-validation raggruppata sia un test fisso indipendente.
-
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{Numeri verificati su JobResQA IT e opzioni di annotazione da congelare con Chiara e il tutor.}
+\caption{Numeri verificati su JobResQA IT e opzioni di annotazione da approvare (Gate G1).}
 \label{tab:protocol_reconcile}
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabularx}{\columnwidth}{@{}lrrX@{}}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}YrrL{2.2cm}@{}}
 \toprule
 \textbf{Elemento} & \textbf{Dev} & \textbf{Test} & \textbf{Stato} \\
 \midrule
-CV unici (split fisso) & 80 & 25 & Verificato (0 overlap) \\
-Passaggi segmentati & 2.640 & 702 & Verificato (offset ok) \\
+CV unici (split 80/25) & 80 & 25 & \badge{okBg}{okText}{VERIFICATO} \\
+\rowcolor{stripe} Passaggi segmentati & 2.640 & 702 & \badge{okBg}{okText}{OFFSET OK} \\
 Opz.\ A (3 skill $\times$ 2) & 480 & 150 & Nucleo minimo \\
-Opz.\ B (5 skill $\times$ 3) & 1.200 & 375 & Estesa (+Adatt., Com.) \\
-Label \texttt{human\_gold} & 0 & 0 & \textbf{Bloccante (G2)} \\
+\rowcolor{stripe} Opz.\ B (5 skill $\times$ 3) & 1.200 & 375 & +Adatt., Com. \\
+Label \texttt{human\_gold} & 0 & 0 & \badge{warnBg}{warnText}{BLOCCANTE G2} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Il codebook iniziale in \texttt{esco\_taxonomy\_it.json} copre \emph{dirigere gli altri} (Leadership), \emph{lavorare in gruppo} (Teamwork) e \emph{risolvere problemi} (Problem solving); la variante estesa aggiunge Adattabilit\`a e Comunicazione. Per ogni coppia \texttt{(passaggio, competenza)} si registra \texttt{relevant} (0/1), \texttt{evidence\_type} (\texttt{explicit\_label}, \texttt{implicit\_behavior} oppure \texttt{none}, con flag \texttt{uncertain}), lo span esatto e una breve motivazione. Negazioni (\emph{``Non ho mai coordinato un team''}), azioni di altri (\emph{``supportava il responsabile che guidava il gruppo''}) e titoli isolati non valgono come evidenza positiva.
+\subsection{Codebook operativo e casi limite}
+Il codebook iniziale in \texttt{esco\_taxonomy\_it.json} copre \emph{dirigere gli altri} (Leadership), \emph{lavorare in gruppo} (Teamwork) e \emph{risolvere problemi} (Problem solving); la variante estesa aggiunge Adattabilit\`a e Comunicazione. Per ogni coppia \texttt{(passaggio, competenza)} si registrano:
+\begin{tightitem}
+  \raggedright
+  \item \texttt{relevant} (0/1) e flag \texttt{uncertain};
+  \item \texttt{evidence\_type}: \texttt{explicit\_label}, \texttt{implicit\_behavior} oppure \texttt{none};
+  \item span esatto nel testo originale e breve motivazione operativa.
+\end{tightitem}
+
+La Tabella~\ref{tab:codebook_ex} illustra il criterio di inclusione ed esclusione sui casi pi\`u frequenti nei CV.
+
+\begin{table}[tbp]
+\centering
+\caption{Esempi decisionali del codebook comportamentale per l'annotazione manuale.}
+\label{tab:codebook_ex}
+\scriptsize\sffamily
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}Y L{1.8cm} L{1.7cm}@{}}
+\toprule
+\textbf{Estratto illustrativo} & \textbf{Etichetta} & \textbf{Motivo} \\
+\midrule
+\emph{``Ho riorganizzato la turnazione per ridurre i ritardi''} & \textbf{1} (\texttt{implicit}) & Azione + esito osservabile \\
+\rowcolor{stripe}\emph{``Eccellenti doti comunicative e leadership''} & \textbf{0} (generica) & Formula vuota senza prova \\
+\emph{``Non ho mai coordinato un team''} & \textbf{0} (\texttt{none}) & Negazione esplicita \\
+\rowcolor{stripe}\emph{``Supportava il responsabile che guidava il gruppo''} & \textbf{0} (\texttt{none}) & Azione di terzo agente \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Accordo tra annotatori}
-La raccolta avviene in cieco, senza mostrare punteggi automatici. Se interviene una seconda annotatrice umana sullo stesso sottoinsieme stratificato, calcoleremo la Kappa di Cohen~\cite{cohen1960coefficient} prima dell'adjudication, riportando supporto, accordo percentuale e matrice $2\times2$. Con un solo annotatore umano il limite verr\`a dichiarato senza inventare valori di kappa. Al momento \texttt{human\_gold\_annotations.csv} ha \textbf{0 righe}: nessuna etichetta automatica entra nel \emph{gold standard}.
+\caveatbox{Annotazione cieca e integrit\`a del gold standard}{%
+\footnotesize La raccolta avviene senza mostrare punteggi automatici. Se una seconda annotatrice valuta lo stesso sottoinsieme stratificato, calcoleremo la Kappa di Cohen~\cite{cohen1960coefficient} prima dell'adjudication, riportando supporto, accordo percentuale e matrice $2\times2$. Con un solo annotatore umano il limite verr\`a dichiarato senza inventare valori di kappa. Al momento \texttt{human\_gold\_annotations.csv} contiene \textbf{0 righe}.
+}
+
+% ==================== PAGE 3 ====================
 
 \section{Esperimento e Risultati}
 
 \subsection{Metodi del corso e perimetro}
-La Figura~\ref{fig:course_pipeline} riassume i quattro mattoni previsti dai Notebook 01--05. Dopo normalizzazione e tokenizzazione italiana che preservano negazioni e verbi d'azione (NB01--02), testiamo: (1) \textbf{keyword matching} case-folded con confini di parola; (2) \textbf{TF-IDF} con vocabolario/IDF appresi solo sul train di ciascun fold e similarit\`a del coseno~\cite{salton1988term},
-\[
-  \cos(u, v) = \frac{u \cdot v}{\|u\|_2 \, \|v\|_2};
-\]
-(3) \textbf{Word2Vec CBOW e Skip-gram}~\cite{mikolov2013efficient} (NB04), mediando i vettori delle parole presenti nel passaggio e negli indicatori e tracciando la copertura OOV, poich\'e 105 CV non bastano a stimare embedding stabili da zero. Le istruzioni ammettono anche un confronto facoltativo con un LLM via prompting sullo stesso test cieco, senza accesso a gold o QA. Modelli neurali contestuali, BM25, \emph{contrastive learning}, ricerca ibrida, MIL e audit ATS restano fuori dal presente esperimento e sono analizzati separatamente in \texttt{paper/extended/}.
+La Figura~\ref{fig:course_pipeline} collega i mattoni previsti dai Notebook 01--05. Dopo normalizzazione e tokenizzazione italiana che preservano negazioni e verbi d'azione (NB01--02), valutiamo tre famiglie di modelli:
+\begin{tightenum}
+  \item \textbf{Keyword matching:} corrispondenza case-folded con confini di parola esatti sulle espressioni della competenza.
+  \item \textbf{TF-IDF e similarit\`a del coseno}~\cite{salton1988term}: vocabolario e pesi IDF appresi esclusivamente sul train di ciascun fold.
+  \item \textbf{Word2Vec CBOW e Skip-gram}~\cite{mikolov2013efficient} (NB04): media dei vettori delle parole presenti nel passaggio e negli indicatori, tracciando la copertura OOV poich\'e 105 CV non bastano a stimare embedding stabili da zero.
+\end{tightenum}
 
-\subsection{Ablation e valutazione}
-Teniamo fermi passaggi, split e metriche, cambiando solo la descrizione testuale della competenza: \textbf{A0} (sola etichetta ESCO), \textbf{A1} (etichetta + sinonimi) e \textbf{A2} (A1 + definizioni e indicatori comportamentali). La soglia $t$ ($s(p,k) \ge t$) viene scelta sullo split di sviluppo con \emph{StratifiedGroupKFold} a 5 fold raggruppati per \texttt{resume\_id}, mentre i 25 CV di test restano fermi fino alla fine. Misuriamo Macro-F1 binaria, F1 positivo, Precision, Recall, Recall implicito, matrice di confusione e supporti reali, stimando l'incertezza con \emph{paired cluster bootstrap} sui CV e allineando le metriche allo script Kiro appena disponibile.
+\begin{equation*}
+\colorbox{stripe}{%
+  $\displaystyle\quad \cos(u, v) = \frac{u \cdot v}{\|u\|_2 \, \|v\|_2} \quad$%
+}
+\end{equation*}
 
-\begin{table}[t]
+Le istruzioni prevedono inoltre un confronto facoltativo con un LLM via prompting sullo stesso test cieco, senza accesso a etichette gold o risposte QA. Eventuali estensioni fuori dal programma dei Notebook 01--05 sono documentate separatamente nell'appendice tecnica esterna.
+
+\subsection{Ablation controllata e protocollo di valutazione}
+Manteniamo identici passaggi, partizione e metriche, modificando unicamente la formulazione testuale della competenza secondo una progressione a tre livelli:
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  ab/.style={
+    draw=ruleLight, rounded corners=2.5pt, fill=stripe,
+    align=center, font=\scriptsize\sffamily, inner sep=4pt,
+    text width=2.18cm, minimum height=10.5mm
+  },
+  arr/.style={-{Stealth[length=2mm]}, thick, draw=accent!80}
+]
+\node[ab] (a0) {\textbf{\textcolor{accent}{A0}}\\Sola etichetta\\ESCO ufficiale};
+\node[ab, right=of a0, fill=accentSoft, draw=accent!65] (a1) {\textbf{\textcolor{accent}{A1}}\\A0 + sinonimi\\italiani ESCO};
+\node[ab, right=of a1, fill=okBg, draw=okBorder!75] (a2) {\textbf{\textcolor{okText}{A2}}\\A1 + indicatori\\BEI / STAR};
+\draw[arr] (a0.east) -- (a1.west);
+\draw[arr] (a1.east) -- (a2.west);
+\end{tikzpicture}
+\end{center}
+
+\takeawaybox{Controllo di soglia e incertezza statistica}{%
+\footnotesize La soglia decisionale $t$ ($s(p,k) \ge t$) \`e ottimizzata sullo split di sviluppo con \emph{StratifiedGroupKFold} a 5 fold raggruppati per \texttt{resume\_id}, mantenendo i 25 CV di test ciechi fino all'esecuzione finale. Rileviamo Macro-F1 binaria, F1 positivo, Precision, Recall, Recall implicito, matrice di confusione e supporti reali, con intervalli di confidenza via \emph{paired cluster bootstrap} sui CV e allineamento allo script Kiro appena consegnato.
+}
+
+\noindent La Tabella~\ref{tab:main_results} \`e intenzionalmente priva di numeri: inserire punteggi basati su etichette automatiche dentro l'elaborato del corso violerebbe Gate~G2. Codice, split senza leakage, tassonomia e test automatici sono gi\`a verificati; manca unicamente la raccolta umana in cieco.
+
+\begin{table*}[t]
 \centering
-\footnotesize
-\caption{Griglia dei risultati sul test cieco (25 CV, \emph{gold standard} umano). Le celle restano non compilate fino a Gate G2 ($\ge$150 annotazioni manuali autentiche).}
+\caption{Griglia dei risultati sul test cieco (25 CV, \emph{gold standard} umano). Ogni cella resta non compilata fino a Gate G2 ($\ge$150 annotazioni manuali autentiche).}
 \label{tab:main_results}
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\small\sffamily
+\setlength{\tabcolsep}{7pt}
+\begin{tabularx}{\textwidth}{@{}Y c cccc@{}}
 \toprule
-\textbf{Metodo / Cond.} & \textbf{Macro-F1 · Pos-F1 · Prec. · Rec.\ Impl.} \\
+\textbf{Metodo} & \textbf{Cond.} & \textbf{Macro-F1} & \textbf{Pos-F1} & \textbf{Precision} & \textbf{Recall Impl.} \\
 \midrule
-Keyword (A0) & \texttt{DA ESEGUIRE (dopo G2)} \\
-Keyword (A1) & \texttt{DA ESEGUIRE (dopo G2)} \\
-TF-IDF + cos (A0) & \texttt{DA ESEGUIRE (dopo G2)} \\
-TF-IDF + cos (A1) & \texttt{DA ESEGUIRE (dopo G2)} \\
-TF-IDF + cos (A2) & \texttt{DA ESEGUIRE (dopo G2)} \\
-W2V CBOW (A2) & \texttt{DA ESEGUIRE (dopo G2)} \\
-W2V Skip-gram (A2) & \texttt{DA ESEGUIRE (dopo G2)} \\
-LLM Prompt (opz.) & \texttt{OPZIONALE (dopo G2)} \\
+Keyword matching & A0 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+Keyword matching & A1 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+\arrayrulecolor{ruleLight}\midrule
+TF-IDF + coseno  & A0 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+TF-IDF + coseno  & A1 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+TF-IDF + coseno  & A2 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+\midrule
+Word2Vec CBOW      & A2 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+Word2Vec Skip-gram & A2 & \multicolumn{4}{c}{\cellcolor{warnBg}\color{warnText}\footnotesize\texttt{DA ESEGUIRE (dopo G2)}} \\
+\midrule
+LLM Prompt (opz.)  & --- & \multicolumn{4}{c}{\cellcolor{stripe}\color{muted}\footnotesize\texttt{OPZIONALE (dopo G2)}} \\
+\arrayrulecolor{black}\bottomrule
+\end{tabularx}
+\vspace{1.0em}
+\caption{Tassonomia delle categorie d'errore linguistico prevista per l'analisi qualitativa sul test congelato (Gate G5).}
+\label{tab:error_taxonomy}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabularx}{\textwidth}{@{}L{3.5cm} Y L{4.6cm}@{}}
+\toprule
+\textbf{Categoria linguistica} & \textbf{Meccanismo d'errore atteso} & \textbf{Legame psicologico / operazionale} \\
+\midrule
+Implicitezza e parafrasi & Azione descritta senza parola chiave della competenza (falso negativo lessicale) & Comportamento osservabile privo di etichetta auto-dichiarata \\
+\rowcolor{stripe} Negazione o ipotetica & Frase negativa o condizionale non distinta dal modello \emph{bag-of-words} & Assenza esplicita di condotta scambiata per evidenza \\
+Scambio di agente & Attivit\`a compiuta dal responsabile o dal collega attribuita al candidato & Confusione tra contesto osservato e performance personale \\
+\rowcolor{stripe} Polisemia / nominalizzazione & Termini generici come \emph{``gestione''} o \emph{``supporto''} privi di oggetto concreto & Inflazione di etichette senza indicatore STAR \\
+Titoli isolati & Ruolo prestigioso elencato senza descrivere azioni o risultati & Posizione formale non equivale a competenza agita \\
+\rowcolor{stripe} Termini OOV & Parole specialistiche o neologismi assenti dal vocabolario Word2Vec & Perdita di segnale dovuta a copertura lessicale limitata \\
+Polirematiche spezzate & Espressioni fisse (\emph{lavoro di squadra}) frammentate dalla tokenizzazione & Degrado della precisione sui descrittori ESCO \\
+\rowcolor{stripe} Calchi traduttivi & Costruzioni poco idiomatiche derivate dalla traduzione di JobResQA & Distorsione lessicale rispetto a CV italiani autentici \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
-La Tabella~\ref{tab:main_results} non mostra ancora punteggi: pubblicare metriche su etichette automatiche dentro l'elaborato del corso violerebbe Gate G2. Il codice, gli split e i test di assenza di leakage sono pronti; manca il lavoro umano di annotazione.
+% ==================== PAGE 4 ====================
 
 \section{Discussione}
 
-\subsection{Come condurremo l'analisi degli errori}
-A test congelato estrarremo un campione fisso e bilanciato di falsi positivi e falsi negativi condivisi tra baseline lessicale e Word2Vec. Ogni errore verr\`a letto rispetto al testo originale e assegnato a una causa linguistica concreta: implicitezza e parafrasi senza parola chiave, negazione o clausola ipotetica non catturata dal modello \emph{bag-of-words}, scambio di agente (azione compiuta dal manager e non dal candidato), polisemia o nominalizzazione generica (\emph{``gestione''}, \emph{``supporto''}), titoli isolati, termini OOV, polirematiche spezzate e calchi traduttivi da JobResQA. L'analisi collega cos\`i gli errori del codice alla differenza psicologica tra etichetta dichiarata e comportamento descritto.
+\subsection{Protocollo per l'analisi degli errori}
+A test congelato estrarremo un campione fisso e bilanciato di falsi positivi e falsi negativi condivisi tra baseline lessicale e Word2Vec. Ogni caso sar\`a letto nel contesto originale e assegnato a una delle otto categorie linguistiche riportate in Tabella~\ref{tab:error_taxonomy}, collegando direttamente il fallimento del codice alla distinzione psicologica tra etichetta dichiarata e comportamento descritto.
 
-\subsection{Omogeneizzazione linguistica e limiti}
-Quando uno strumento premia soltanto poche parole esatte, chi scrive un CV finisce spesso per uniformarsi a formule standard, perdendo sfumature reali. Non possiamo dimostrare questo effetto comportamentale con il solo corpus statico, ma un piccolo controllo su coppie di parafrasi equivalenti (una con parola chiave, una senza) ci permetter\`a di misurare la sensibilit\`a lessicale dei modelli.
+\subsection{Omogeneizzazione linguistica}
+Quando uno strumento premia soltanto poche parole esatte, chi redige un CV tende a uniformarsi a formule standard, riducendo la variet\`a espressiva reale. Un corpus statico non dimostra da solo questo effetto comportamentale; tuttavia, un controllo su coppie di parafrasi equivalenti (una contenente la parola chiave, una priva di lessico esplicito) consentir\`a di quantificare la sensibilit\`a lessicale dei modelli rispetto alla sostanza dell'azione raccontata.
 
-Restano cinque limiti chiari: i 105 CV sono sintetici e tradotti; 25 CV di test producono intervalli ampi che sconsigliano proclami di significativit\`a; la media semplice dei vettori Word2Vec perde ordine sintattico e risente di OOV; un'evidenza testuale non certifica mai la competenza reale; mancano infine i prerequisiti G0--G2 (template Kiro, notebook originali, scelta 3 vs 5 skill e annotazione manuale di Chiara).
-
-\section*{Stato dei Quality Gate (G0--G7)}
+\subsection{Limiti metodologici e di corpus}
+\caveatbox{Cinque limiti da dichiarare esplicitamente in sede di consegna}{%
 \footnotesize
-\noindent\textbf{Pronti:} dataset JobResQA IT verificato con split 80/25 (0 leakage), tassonomia ESCO v1.2.0, pipeline codice con test automatici e bozza conforme al perimetro del corso.\\
-\textbf{Da chiudere:} decisione 3 vs 5 skill (G1), template e notebook Kiro ufficiali (G0), $\ge$150 annotazioni manuali cieche (G2), esecuzione finale con script Kiro (G4), analisi qualitativa degli errori reali e revisione finale di Chiara (G5--G7).
+\begin{tightenum}
+  \item \textbf{Natura sintetica:} i 105 CV provengono da traduzioni di profili sintetici e non rappresentano il mercato del lavoro italiano reale.
+  \item \textbf{Potenza statistica:} 25 CV di test generano intervalli di confidenza ampi e sconsigliano affermazioni forti di significativit\`a.
+  \item \textbf{Rappresentazione media:} la media dei vettori Word2Vec perde l'ordine sintattico e soffre di termini fuori vocabolario (OOV).
+  \item \textbf{Validit\`a del costrutto:} la presenza di un'evidenza testuale non certifica mai la competenza psicologica reale di chi si candida.
+  \item \textbf{Prerequisiti aperti:} mancano template e notebook Kiro (G0), conferma 3 vs 5 skill (G1) e annotazione manuale cieca di Chiara (G2).
+\end{tightenum}
+}
 
+\newpage
+\section*{Stato dei Quality Gate (G0--G7)}
+La Tabella~\ref{tab:gates} distingue i componenti tecnici gi\`a verificati dai passaggi accademici ancora da chiudere prima della consegna finale.
+
+\vspace{0.45em}
+\noindent\begin{minipage}{\columnwidth}
+\centering
+\captionsetup{hypcap=false}
+\captionof{table}{Riepilogo operativo dei Quality Gate del progetto.}
+\label{tab:gates}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}L{1.15cm} Y L{2.05cm}@{}}
+\toprule
+\textbf{Gate} & \textbf{Attivit\`a prevista} & \textbf{Stato} \\
+\midrule
+Infra & JobResQA IT verificato, split 80/25 (0 leakage), ESCO v1.2.0, test automatici & \badge{okBg}{okText}{PRONTO} \\
+\rowcolor{stripe} G0 & Ricezione \texttt{template\_elaborato\_LC} e notebook 01--05 da Kiro & \badge{warnBg}{warnText}{APERTO} \\
+G1 & Congelamento opzione 3 vs 5 skill e codebook definitivo & \badge{warnBg}{warnText}{APERTO} \\
+\rowcolor{stripe} G2 & Raccolta $\ge$150 annotazioni umane cieche in \texttt{human\_gold\_annotations.csv} & \badge{warnBg}{warnText}{BLOCCANTE} \\
+G3--G4 & Allineamento ed esecuzione finale sullo script Kiro ufficiale & \badge{warnBg}{warnText}{DOPO G2} \\
+\rowcolor{stripe} G5--G7 & Analisi errori reali, revisione scientifica di Chiara e consegna PDF & \badge{warnBg}{warnText}{DOPO G4} \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\newpage
+\section*{Riferimenti bibliografici}
+{\footnotesize\raggedright
 \bibliographystyle{plain}
+\renewcommand{\section}[2]{}% suppress duplicate bibliography heading
 \bibliography{references}
+}
 
 \end{document}

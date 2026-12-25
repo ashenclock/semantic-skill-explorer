@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:34:44.588224+00:00",
+  "generated_at": "2026-12-25T11:53:26.508830+00:00",
   "execution_mode": "lexical_ats_semantics_proxy",
   "is_live_ats_api_call": false,
   "label_source": "silver_weak",
@@ -301,5 +301,112 @@
         }
       }
     }
-  }
+  },
+  "opensource_ats_colab_results": [
+    {
+      "model_name": "resume_matcher_canonical",
+      "category": "opensource_ats_deterministic",
+      "threshold": 0.5,
+      "candidates_recalled": "22 / 65",
+      "candidates_missed": "43 / 65",
+      "candidate_recall_overall": 0.3385,
+      "candidate_miss_rate": 0.6615,
+      "candidate_false_positives_overall": 0,
+      "candidate_negatives_total": 10,
+      "candidate_precision": 1.0,
+      "candidate_f1": 0.5057,
+      "pooled_candidate_pr_auc": 0.9118,
+      "mean_per_skill_candidate_pr_auc": 0.9051,
+      "latency_ms_per_cv": 5.0,
+      "peak_vram_mb": null,
+      "notes": "Real srbhr/Resume-Matcher v1.4 keyword_in_text (canonical IT/EN labels)"
+    },
+    {
+      "model_name": "resume_matcher_expanded",
+      "category": "opensource_ats_deterministic",
+      "threshold": 0.5,
+      "candidates_recalled": "35 / 65",
+      "candidates_missed": "30 / 65",
+      "candidate_recall_overall": 0.5385,
+      "candidate_miss_rate": 0.4615,
+      "candidate_false_positives_overall": 0,
+      "candidate_negatives_total": 10,
+      "candidate_precision": 1.0,
+      "candidate_f1": 0.7,
+      "pooled_candidate_pr_auc": 0.9385,
+      "mean_per_skill_candidate_pr_auc": 0.9323,
+      "latency_ms_per_cv": 45.4,
+      "peak_vram_mb": null,
+      "notes": "Real srbhr/Resume-Matcher v1.4 keyword_in_text (110 ESCO synonyms/cues)"
+    },
+    {
+      "model_name": "qwen3_embedding_06b_cand",
+      "category": "zero_shot_sota",
+      "threshold": 0.3636,
+      "candidates_recalled": "54 / 65",
+      "candidates_missed": "11 / 65",
+      "candidate_recall_overall": 0.8308,
+      "candidate_miss_rate": 0.1692,
+      "candidate_false_positives_overall": 5,
+      "candidate_negatives_total": 10,
+      "candidate_precision": 0.9153,
+      "candidate_f1": 0.871,
+      "pooled_candidate_pr_auc": 0.9528,
+      "mean_per_skill_candidate_pr_auc": 0.9518,
+      "latency_ms_per_cv": 173.6,
+      "peak_vram_mb": 1697.7,
+      "notes": "Qwen/Qwen3-Embedding-0.6B max-passage cosine (threshold tuned on dev fold 1)"
+    },
+    {
+      "model_name": "resume_matcher_llm_qwen25_3b",
+      "category": "opensource_ai_ats_llm",
+      "threshold": 25.0,
+      "candidates_recalled": "62 / 65",
+      "candidates_missed": "3 / 65",
+      "candidate_recall_overall": 0.9538,
+      "candidate_miss_rate": 0.0462,
+      "candidate_false_positives_overall": 8,
+      "candidate_negatives_total": 10,
+      "candidate_precision": 0.8857,
+      "candidate_f1": 0.9185,
+      "pooled_candidate_pr_auc": 0.9503,
+      "mean_per_skill_candidate_pr_auc": 0.9524,
+      "latency_ms_per_cv": 2534.8,
+      "peak_vram_mb": 5995.9,
+      "notes": "Qwen/Qwen2.5-3B-Instruct (fp16) JSON [0..100] rubric mirroring Resume-Matcher bullet_scoring.py / Reddit DIY AI-ATS"
+    },
+    {
+      "model_name": "techwolf_jobbert_v3_cand",
+      "category": "hr_domain_sota",
+      "threshold": 0.2188,
+      "candidates_recalled": "57 / 65",
+      "candidates_missed": "8 / 65",
+      "candidate_recall_overall": 0.8769,
+      "candidate_miss_rate": 0.1231,
+      "candidate_false_positives_overall": 7,
+      "candidate_negatives_total": 10,
+      "candidate_precision": 0.8906,
+      "candidate_f1": 0.8837,
+      "pooled_candidate_pr_auc": 0.9432,
+      "mean_per_skill_candidate_pr_auc": 0.9383,
+      "latency_ms_per_cv": 90.2,
+      "peak_vram_mb": 1185.3,
+      "notes": "TechWolf/JobBERT-v3 max-passage cosine (mode=plain_string/plain_string, threshold tuned on dev fold 1)"
+    }
+  ],
+  "opensource_ats_parser_diagnostics": {
+    "source_file": "srbhr/Resume-Matcher:apps/backend/app/services/ats.py",
+    "source_bytes": 15407,
+    "test_cvs_count": 25,
+    "cvs_matching_english_section_headings": {
+      "summary": 0,
+      "experience": 0,
+      "education": 0,
+      "skills": 1
+    },
+    "cvs_with_italian_month_dates_missed_by_en_regex": 17,
+    "cvs_with_english_month_dates": 2,
+    "note": "Resume-Matcher ats.py explicitly notes English-only month names & section headings."
+  },
+  "opensource_ats_errors": {}
 }

@@ -241,6 +241,7 @@ export interface BenchmarkResponse {
   gated_mil: Record<string, unknown>;
   local_llm_qa: Record<string, unknown>;
   ats_lexical_gap: Record<string, unknown>;
+  opensource_ats_colab?: Record<string, unknown>;
   ats_contracts: Record<string, unknown>;
   real_ai_ats_guide: Array<{ platform: string; category: string; access: string; capability: string }>;
 }

@@ -38,7 +38,15 @@ This document positions **Semantic Skill Explorer** honestly against current aca
 **Key Scientific Findings:**
 - **Domain adaptation + hard negatives beats 5.4× larger zero-shot SOTA:** `finetuned_v2_hardneg_110m` (110.7M) beats **`Qwen3-Embedding-0.6B`** (`+0.264` PR-AUC), **`Snowflake Arctic-Embed-L v2`** (`+0.341`), **`DeepMount00/Ita-Search`** (`+0.346`), **`TechWolf/JobBERT-v3`** (`+0.361`), and **`BAAI/bge-m3`** (`+0.421`).
 - **Generalizes across architectures:** Hard-negative contrastive fine-tuning lifts **`intfloat/multilingual-e5-base`** from `0.2030` to **`0.7063`** (`+0.503` PR-AUC, `226.7 s`, `5,765.6 MB` VRAM) and **`SBERT-IT`** from `0.4593` to **`0.7401`** (`+0.281` PR-AUC).
-- **Local Zero-Inference Deployment:** Exported `best_small_sota` (`models/checkpoints/best_small_sota/`, `422 MB` safetensors, gitignored), precomputed `(3342, 768)` float32 NPZ passage cache, 20 SQLite query vectors (`42` total rows in `data/cache/query_vectors.sqlite`), and 90 precomputed graph predictions (`results/experiments/best_small_sota_graph_predictions.json`) are unpacked locally so the Streamlit app runs instantaneously with ZERO local neural inference.
+- **Local Zero-Inference Deployment:** Exported `best_small_sota` (`models/checkpoints/best_small_sota/`, `422 MB` safetensors, gitignored), precomputed `(3342, 768)` float32 NPZ passage cache, 20 SQLite query vectors (`42` total rows in `data/cache/query_vectors.sqlite`), and 90 precomputed graph predictions (`results/experiments/best_small_sota_graph_predictions.json`) are unpacked locally so the FastAPI + React SPA runs instantaneously with ZERO local neural inference.
+
+### A2. Candidate-Level Open-Source ATS & AI-ATS Comparison (Colab T4, 25 Held-Out CVs, 65 True Pairs / 10 Negatives)
+- Executed via `scripts/colab_opensource_ats_benchmark.py` (`sse-ats` + `sse-jobbert`, `0.06` CCU, `errors = {}`, thresholds tuned strictly on dev fold 1); chart: `results/figures/ats_candidate_comparison.png`.
+- `srbhr/Resume-Matcher` v1.4 (`text_match.py`): `22/65` (`66.2%` missed, `0/10` FP, PR-AUC `0.9051`) base; `35/65` (`46.2%` missed, `0/10` FP, PR-AUC `0.9323`) with 110 ESCO synonyms.
+- `TechWolf/JobBERT-v3` (278M, plain fallback): `57/65` (`12.3%` missed, **`7/10` FP**, PR-AUC `0.9383`, `90.2 ms/cv`).
+- `Qwen/Qwen3-Embedding-0.6B` (596M): `54/65` (`16.9%` missed, `5/10` FP, PR-AUC `0.9518`, `173.6 ms/cv`).
+- `Qwen/Qwen2.5-3B-Instruct` (fp16 JSON screener): `62/65` (`4.6%` missed, **`8/10` FP**, PR-AUC `0.9524`, `2,534.8 ms/cv`).
+- **`best_small_sota` (110.7M, 27× smaller than Qwen2.5-3B):** **`55/65` (`15.4%` missed, `4/10` FP, PR-AUC `0.9822`)** — highest ranking PR-AUC and half the false positives of `Qwen2.5-3B`.
 
 ### B. Résumé-Level Gated Attention MIL (Ilse et al., ICML 2018)
 - **Blind 3-Agent Semantic Panel (`25` held-out CVs, cached embeddings):**

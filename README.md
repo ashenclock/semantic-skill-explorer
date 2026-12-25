@@ -79,6 +79,8 @@ Full table in [`results/experiments/sota_head_to_head_benchmark.csv`](results/ex
 | `TechWolf/ConTeXT-Skill-Extraction-base` | 109.5M | HR-Domain SOTA | `0.2757` `[0.216, 0.348]` | `0.6055` | `0.3980` | `0.575` |
 | `intfloat/multilingual-e5-base` | 278.0M | Zero-shot MTEB | `0.2030` `[0.163, 0.255]` | `0.5274` | `0.2599` | `0.810` |
 
+- **Candidate-Level Open-Source ATS & AI-ATS Benchmark (Colab T4, 25 Held-Out CVs, 65 true pairs / 10 negatives):** `srbhr/Resume-Matcher` v1.4 (`22/65`, `66.2%` missed base; `35/65`, `46.2%` missed with 110 ESCO synonyms), `TechWolf/JobBERT-v3` (`57/65`, `7/10` FP, PR-AUC `0.9383`), `Qwen3-Embedding-0.6B` (`54/65`, `5/10` FP, PR-AUC `0.9518`), `Qwen2.5-3B-Instruct` fp16 (`62/65`, `8/10` FP, PR-AUC `0.9524`, `2.5s/CV`), vs **`best_small_sota` 110M (`55/65`, `15.4%` missed, `4/10` FP, PR-AUC `0.9822`)**. Chart: [`results/figures/ats_candidate_comparison.png`](results/figures/ats_candidate_comparison.png).
+- **Redesigned FastAPI + React SPA (6 Guided Routes):** `Home`, `Cerca & Carica CV`, `3 Cluster & CV`, `Evidenze` (card view + 6-layer graph), `Confronto ATS` (stacked bar chart + 18 models), and `Revisione` (blind human review queue + ESCO editor). Zero local GPU inference or external ATS hosting.
 - **Résumé-level Tri-Backbone Gated Attention MIL (`1536d`):** **`mean PR-AUC = 0.9339`**, **`81.54%` candidate recall (`53/65`)** vs lexical SQL-LIKE proxy (`66.2%` missed candidates).
 - **Original-Space 3-Cluster & Medoid Analysis (Blind 25-CV Panel, `n=152` single-skill positives):** `italian_biencoder` pretrained (`Silhouette=0.0860`, `ARI=0.0230`, `NMI=0.1604`) vs **`best_small_sota` fine-tuned** (`Silhouette=0.3265`, true-label `0.2889`, **`ARI=0.7361`**, **`NMI=0.6619`**). Global Medoid CV: **`01353`** (`cos=0.9611`).
 - **Local Task C QA (`Qwen3.5-4B-MLX-4bit`, SQLite cache):** `k=4` (`0.2888` F1, `39.3 ms` hit), `k=8` (`0.3033` F1, `0.5675` overlap), `full_context` (`0.3119` F1, `0.6500` Local G-Eval).
@@ -86,8 +88,8 @@ Full table in [`results/experiments/sota_head_to_head_benchmark.csv`](results/ex
 ---
 
 ## 4. Academic Papers (Compiled PDFs)
-- **Course Exam Elaborato Draft (≤5 pp. excl. bib, strictly course-compliant, Gate G0–G2 open):** [`paper/submission/Elaborato_LC_Chiara_DRAFT.pdf`](paper/submission/Elaborato_LC_Chiara_DRAFT.pdf) (3 pp., LaTeX + TikZ)
-- **Extended Technical Report (separate from exam draft, full SOTA & figures):** [`paper/extended/Relazione_tecnica_estesa.pdf`](paper/extended/Relazione_tecnica_estesa.pdf) (6 pp., LaTeX + TikZ + 18 verified references)
+- **Course Exam Elaborato Draft (≤5 pp. excl. bib, strictly course-compliant, Gate G0–G2 open):** [`paper/submission/Elaborato_LC_Chiara_DRAFT.pdf`](paper/submission/Elaborato_LC_Chiara_DRAFT.pdf) (**4 pp.**, Type 1 `lmodern` + `microtype` + TikZ)
+- **Extended Technical Report (separate from exam draft, full SOTA, ATS benchmark & figures):** [`paper/extended/Relazione_tecnica_estesa.pdf`](paper/extended/Relazione_tecnica_estesa.pdf) (**8 pp.**, Type 1 `lmodern` + `microtype` + TikZ + 15 cited references)
 
 ---
 

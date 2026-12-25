@@ -1,4 +1,4 @@
-"""Playwright E2E test for the FastAPI + React SPA (zero Streamlit, zero local neural inference)."""
+"""Playwright E2E test for the redesigned FastAPI + React SPA (zero Streamlit, zero local neural inference)."""
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def webapp_url() -> Iterator[str]:
 
 
 @pytest.mark.e2e
-def test_react_spa_all_five_tabs_and_interactions(webapp_url: str, tmp_path: Path) -> None:
+def test_react_spa_all_six_routes_and_interactions(webapp_url: str, tmp_path: Path) -> None:
     console_errors: list[str] = []
     page_errors: list[str] = []
 
@@ -81,54 +81,61 @@ def test_react_spa_all_five_tabs_and_interactions(webapp_url: str, tmp_path: Pat
 
         page.goto(webapp_url, wait_until="networkidle", timeout=30000)
 
-        # 1. Clusters & Medoids landing
-        page.get_by_role("heading", name="Esplora i 3 Cluster e il CV Medioide").wait_for(timeout=10000)
-        page.get_by_text("CV Medioide Globale").wait_for(timeout=10000)
-        page.get_by_role("button", name="Vedi Medioide").first.click()
-        page.get_by_text("Evidenza testuale principale per competenza").wait_for(timeout=10000)
+        # 1. Guided Home Landing
+        page.get_by_text("Skill Explorer").first.wait_for(timeout=10000)
+        page.get_by_role("heading", name="Trova soft skill reali nei CV, anche quando non sono scritte alla lettera.").wait_for(timeout=10000)
 
-        # Switch to Evidence Passages mode and Pretrained model
-        page.get_by_role("button", name="Evidenze (Passaggi top)").click()
-        page.get_by_text("Testo del passaggio").wait_for(timeout=10000)
-        page.get_by_role("button", name="SBERT-IT Pretrained").click()
-        page.wait_for_timeout(400)
-        page.get_by_role("button", name="105 CV (Profili)").click()
-        page.get_by_role("button", name="Fine-Tuned SOTA (110M)").click()
+        # 2. Search & Upload CV
+        page.get_by_role("button", name="Cerca & Carica CV").click()
+        page.get_by_role("heading", name="Cerca & Carica CV").wait_for(timeout=10000)
+        page.get_by_text("Confronta con parole").first.click()
+        page.wait_for_timeout(300)
 
-        # Upload synthetic TXT CV
         sample_cv = tmp_path / "cv_test.txt"
         sample_cv.write_text(
             "ESPERIENZE\n\nHo coordinato un team di 5 sviluppatori Python risolvendo blocchi in produzione.",
             encoding="utf-8",
         )
-        page.get_by_role("button", name="Carica il tuo CV (PDF/TXT)").click()
+        page.get_by_role("button", name="Carica il tuo CV").click()
         page.locator('input[type="file"]').set_input_files(str(sample_cv))
-        page.get_by_text("Cluster assegnato").wait_for(timeout=10000)
+        page.get_by_text("Gruppo più vicino").first.wait_for(timeout=10000)
 
-        # 2. Search & QA
-        page.get_by_role("button", name="Cerca nei CV & QA").click()
-        page.get_by_role("heading", name="Cerca nei CV & Question Answering").wait_for(timeout=10000)
-        page.get_by_text("Risposta sintetica basata sulle evidenze").wait_for(timeout=10000)
+        # 3. 3 Cluster & CV
+        page.get_by_role("button", name="3 Cluster & CV").click()
+        page.get_by_role("heading", name="I 3 gruppi di profili (e il CV tipico)").wait_for(timeout=10000)
+        page.get_by_role("button", name="Elenco").click()
+        page.wait_for_timeout(300)
+        page.get_by_role("button", name="Mappa visiva").click()
+        page.get_by_role("button", name="Dettagli tecnici").click()
+        page.wait_for_timeout(300)
 
-        # 3. Evidence Graph
-        page.get_by_role("button", name="Grafo Evidenze").click()
-        page.get_by_role("heading", name="Grafo delle Evidenze (6 livelli)").wait_for(timeout=10000)
-        page.get_by_text("Passaggio testuale verificabile").wait_for(timeout=10000)
+        # 4. Evidenze (Vista chiara default + Grafo tecnico)
+        page.get_by_role("button", name="Evidenze").click()
+        page.get_by_role("heading", name="Percorso delle evidenze").wait_for(timeout=10000)
+        page.get_by_role("button", name="Grafo tecnico").click()
+        page.wait_for_timeout(400)
+        page.get_by_role("button", name="Vista chiara").click()
 
-        # 4. Benchmarks SOTA & ATS
-        page.get_by_role("button", name="Benchmark SOTA & ATS").click()
-        page.get_by_role("heading", name="Benchmark SOTA & Audit ATS").wait_for(timeout=10000)
-        page.get_by_text("finetuned_v2_hardneg_110m").first.wait_for(timeout=10000)
-        page.get_by_role("button", name="Audit ATS & Guida AI-ATS").click()
-        page.get_by_text("Affinda").wait_for(timeout=10000)
+        # 5. Confronto ATS & 18 Modelli AI
+        page.get_by_role("button", name="Confronto ATS").click()
+        page.get_by_role("heading", name="Confronto con gli ATS e 18 Modelli AI").wait_for(timeout=10000)
+        page.get_by_text("Resume-Matcher v1.4").first.wait_for(timeout=10000)
+        page.get_by_role("button", name="18 Modelli AI").click()
+        page.get_by_text("Addestrati (nostri)").first.wait_for(timeout=10000)
+        page.get_by_role("button", name="Livello CV & QA").click()
+        page.get_by_text("Qwen 4B locale").first.wait_for(timeout=10000)
+        page.get_by_role("button", name="Test dei componenti (8)").click()
+        page.wait_for_timeout(300)
 
-        # 5. Annotation & ESCO (do NOT submit — keep human_gold_annotations.csv untouched!)
-        page.get_by_role("button", name="Annotazione & ESCO").click()
-        page.get_by_role("heading", name="Annotazione Cieca & Tassonomia ESCO").wait_for(timeout=10000)
-        page.get_by_role("button", name="Rivela voti pannello AI").click()
-        page.get_by_text("silver_weak — NON è gold umano").wait_for(timeout=10000)
-        page.get_by_role("button", name="Editor ESCO v1.2.0").click()
-        page.get_by_text("Definizione psicologica operativa").wait_for(timeout=10000)
+        # 6. Revisione umana (NEVER submit — keep human_gold_annotations.csv untouched!)
+        page.get_by_role("button", name="Revisione").click()
+        page.get_by_role("heading", name="Revisione umana (casi dubbi)").wait_for(timeout=10000)
+        page.get_by_role("button", name="Mostra CV completo").click()
+        page.wait_for_timeout(300)
+        page.get_by_role("button", name="Vedi bozza AI").click()
+        page.wait_for_timeout(200)
+        page.get_by_role("button", name="Modifica definizioni").click()
+        page.wait_for_timeout(300)
 
         browser.close()
 

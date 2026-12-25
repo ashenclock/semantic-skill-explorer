@@ -1,0 +1,6 @@
+model_name,category,threshold,candidates_recalled,candidates_missed,candidate_recall_overall,candidate_miss_rate,candidate_false_positives_overall,candidate_negatives_total,candidate_precision,candidate_f1,pooled_candidate_pr_auc,mean_per_skill_candidate_pr_auc,latency_ms_per_cv,peak_vram_mb,notes
+resume_matcher_canonical,opensource_ats_deterministic,0.5,22 / 65,43 / 65,0.3385,0.6615,0,10,1.0,0.5057,0.9118,0.9051,5.0,,Real srbhr/Resume-Matcher v1.4 keyword_in_text (canonical IT/EN labels)
+resume_matcher_expanded,opensource_ats_deterministic,0.5,35 / 65,30 / 65,0.5385,0.4615,0,10,1.0,0.7,0.9385,0.9323,45.4,,Real srbhr/Resume-Matcher v1.4 keyword_in_text (110 ESCO synonyms/cues)
+qwen3_embedding_06b_cand,zero_shot_sota,0.3636,54 / 65,11 / 65,0.8308,0.1692,5,10,0.9153,0.871,0.9528,0.9518,173.6,1697.7,Qwen/Qwen3-Embedding-0.6B max-passage cosine (threshold tuned on dev fold 1)
+resume_matcher_llm_qwen25_3b,opensource_ai_ats_llm,25.0,62 / 65,3 / 65,0.9538,0.0462,8,10,0.8857,0.9185,0.9503,0.9524,2534.8,5995.9,Qwen/Qwen2.5-3B-Instruct (fp16) JSON [0..100] rubric mirroring Resume-Matcher bullet_scoring.py / Reddit DIY AI-ATS
+techwolf_jobbert_v3_cand,hr_domain_sota,0.2188,57 / 65,8 / 65,0.8769,0.1231,7,10,0.8906,0.8837,0.9432,0.9383,90.2,1185.3,"TechWolf/JobBERT-v3 max-passage cosine (mode=plain_string/plain_string, threshold tuned on dev fold 1)"

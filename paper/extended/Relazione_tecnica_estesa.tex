@@ -1,86 +1,229 @@
-\documentclass[10pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
+% --- Fonts & microtypography (Type 1 vector, zero Type 3 bitmaps) ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[italian]{babel}
-\usepackage[margin=1.9cm,top=2.1cm,bottom=2.1cm]{geometry}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=true]{microtype}
+
+% --- Layout, tables, color, graphics ---
+\usepackage[left=2.3cm,right=2.3cm,top=2.2cm,bottom=2.1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{colortbl}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{subcaption}
 \usepackage{amsmath}
-\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage{hyperref}
 
+% --- Harmonized print-safe palette ---
+\definecolor{ink}{RGB}{15,23,42}
+\definecolor{muted}{RGB}{71,85,105}
 \definecolor{accent}{RGB}{55,48,163}
-\definecolor{slate}{RGB}{71,85,105}
-\definecolor{cardbg}{RGB}{241,245,249}
-\definecolor{indigoBg}{RGB}{224,231,255}
-\definecolor{greenBg}{RGB}{220,252,231}
-\definecolor{amberBg}{RGB}{255,248,225}
-\definecolor{amberBorder}{RGB}{217,119,6}
+\definecolor{accentSoft}{RGB}{238,242,255}
+\definecolor{stripe}{RGB}{248,250,252}
+\definecolor{ruleLight}{RGB}{203,213,225}
+\definecolor{okText}{RGB}{22,101,52}
+\definecolor{okBg}{RGB}{220,252,231}
+\definecolor{okBorder}{RGB}{22,163,74}
+\definecolor{warnText}{RGB}{120,53,15}
+\definecolor{warnBg}{RGB}{255,251,235}
+\definecolor{warnBorder}{RGB}{217,119,6}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=accent,
-  citecolor=accent,
-  urlcolor=accent
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+
+% --- Reading rhythm (~82-88 CPL at 11pt LM Roman) ---
+\linespread{1.10}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\headheight}{22pt}
+\addtolength{\topmargin}{-9pt}
+
+% --- Generous float placement (zero stiff [H] voids) ---
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.72}
+
+% --- Captions & table rhythm ---
+\captionsetup{font={small,sf},labelfont={bf,color=accent},skip=5pt,singlelinecheck=false}
+\captionsetup[sub]{font={footnotesize,sf},labelfont={bf,color=muted},skip=3pt}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% --- Running header/footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ruleLight}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\sffamily\color{muted}\textbf{Semantic Skill Explorer} \textbar{} Relazione Tecnica Estesa}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}ESTENSIONE SPERIMENTALE $\cdot$ COLAB T4 + MLX}
+\fancyfoot[C]{\footnotesize\sffamily\color{muted}Pagina \thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\sffamily\color{muted}Pagina \thepage}%
 }
 
-\setlength{\parskip}{0.38em}
-\setlength{\parindent}{0pt}
+% --- Headings without titlesec ---
+\makeatletter
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+    {-2.2ex \@plus -0.6ex \@minus -0.2ex}%
+    {0.9ex \@plus 0.2ex}%
+    {\normalfont\large\sffamily\bfseries\color{ink}\raggedright}%
+}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+    {-1.4ex \@plus -0.4ex \@minus -0.2ex}%
+    {0.5ex \@plus 0.15ex}%
+    {\normalfont\normalsize\sffamily\bfseries\color{accent}\raggedright}%
+}
+\newcommand{\@seccntformat@section}{%
+  \textcolor{accent}{\rule[-0.14em]{3pt}{0.96em}}\hspace{0.44em}%
+  \textcolor{accent}{\thesection}\hspace{0.48em}%
+}
+\newcommand{\@seccntformat@subsection}{%
+  \textcolor{accent}{\thesubsection}\hspace{0.44em}%
+}
+\renewcommand{\@seccntformat}[1]{%
+  \ifcsname @seccntformat@#1\endcsname
+    \csname @seccntformat@#1\endcsname
+  \else
+    \csname the#1\endcsname\quad
+  \fi
+}
+\makeatother
 
-\title{\vspace{-1.2em}\textbf{Semantic Skill Explorer --- Relazione Tecnica Estesa}\\[0.3em]
-\large Benchmark SOTA su Google Colab T4, Retrieval Ibrido, Gated Attention MIL,\\QA Locale con Cache SQLite e Audit ATS su Curriculum Vitae Italiani}
-\author{Antonio --- Estensione tecnica e sperimentale (separata dall'elaborato di 5 pagine del corso)}
-\date{24 dicembre 2026}
+% --- Compact lists without enumitem ---
+\newenvironment{tightitem}{%
+  \begin{list}{\textcolor{accent}{\textbullet}}{%
+    \setlength{\leftmargin}{1.15em}\setlength{\itemsep}{2.2pt}%
+    \setlength{\parsep}{0pt}\setlength{\topsep}{3pt}\setlength{\partopsep}{0pt}%
+  }%
+}{\end{list}}
+
+% --- Pure TikZ left-accent callout boxes ---
+\newcommand{\calloutbox}[5]{%
+  \par\smallskip\noindent
+  \begin{tikzpicture}
+    \node[
+      inner xsep=9pt, inner ysep=6.5pt,
+      fill=#2, draw=ruleLight, line width=0.35pt,
+      rounded corners=2pt,
+      text width=\dimexpr\linewidth-18pt-0.7pt\relax,
+      align=left, font=\small
+    ] (cb) {{\sffamily\bfseries\color{#3}#4}\\[2pt]#5};
+    \fill[#1] (cb.north west) rectangle ([xshift=3.2pt]cb.south west);
+  \end{tikzpicture}%
+  \par\smallskip
+}
+\newcommand{\takeawaybox}[2]{\calloutbox{accent}{accentSoft}{accent}{#1}{#2}}
+\newcommand{\caveatbox}[2]{\calloutbox{warnBorder}{warnBg}{warnText}{#1}{#2}}
+
+% --- Inline status pill ---
+\newcommand{\badge}[3]{%
+  \tikz[baseline=-0.55ex]\node[
+    fill=#1, text=#2, rounded corners=2pt,
+    inner xsep=4pt, inner ysep=1.5pt,
+    font=\sffamily\bfseries\fontsize{6.6}{7.5}\selectfont
+  ]{#3};%
+}
+
+% --- Pure TikZ KPI tile ---
+\newcommand{\kpiTile}[5]{%
+  \begin{tikzpicture}
+    \node[
+      fill=stripe, draw=ruleLight, line width=0.4pt, rounded corners=2.5pt,
+      minimum width=#1, text width=\dimexpr#1-10pt\relax,
+      inner xsep=5pt, inner ysep=5.5pt, align=center
+    ] (k) {%
+      {\sffamily\bfseries\fontsize{12.5}{13.5}\selectfont\color{#2}#3}\\[1.5pt]
+      {\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont\color{ink}#4}\\[0.6pt]
+      {\sffamily\fontsize{6.3}{7.3}\selectfont\color{muted}#5}%
+    };
+    \fill[#2] (k.north west) rectangle ([yshift=-2.3pt]k.north east);
+  \end{tikzpicture}%
+}
+
+\newcommand{\framedshot}[2]{%
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\color{ruleLight}%
+  \fbox{\includegraphics[height=#1,keepaspectratio]{#2}}}%
+}
 
 \begin{document}
-\maketitle
+\thispagestyle{plain}
 
-\noindent\fcolorbox{amberBorder}{amberBg}{%
-  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
-    \small\textbf{Nota di separazione metodologica.} Questa relazione tecnica documenta l'estensione ingegneristica
-    e di ricerca (fuori dal perimetro d'esame dei Notebook 01--05). Non sostituisce l'elaborato di 5 pagine
-    di Chiara (\texttt{paper/submission/Elaborato\_LC\_Chiara\_DRAFT.pdf}). Tutte le metriche qui riportate derivano
-    da esecuzioni reali tracciate in \texttt{results/experiments/}. Le etichette del pannello cieco a 3 agenti
-    (\texttt{llm\_panel\_consensus\_v1}, Fleiss' $\kappa = 0{,}9079$) hanno provenienza \texttt{silver\_weak} e restano
-    rigorosamente separate dal file umano \texttt{human\_gold\_annotations.csv} (attualmente 0 righe).
-    La piattaforma non misura competenze psicologiche reali e non automatizza decisioni di assunzione.%
-  }%
+% ==================== EXECUTIVE HEADER (PAGE 1) ====================
+\noindent{\sffamily\bfseries\fontsize{7.8}{9}\selectfont\color{accent}ESTENSIONE TECNICA \textperiodcentered{} FUORI PERIMETRO D'ESAME \textperiodcentered{} BENCHMARK COLAB T4 \& APPLE MLX}\par
+\vspace{0.38em}
+{\sffamily\bfseries\fontsize{20}{23.5}\selectfont\color{ink}\raggedright Semantic Skill Explorer --- Relazione Tecnica Estesa\par}
+\vspace{0.25em}
+{\sffamily\normalsize\color{muted}Confronto SOTA su Google Colab T4, Benchmark ATS Open-Source e AI-ATS,\\Gated Attention MIL, QA Locale con Cache SQLite e SPA FastAPI + React\par}
+\vspace{0.55em}
+{\color{accent}\hrule height 1.2pt}
+\vspace{0.38em}
+{\sffamily\footnotesize\color{muted}\textbf{Autore:} Antonio Spedito \hfill \textbf{Data:} 25 dicembre 2026 \hfill \textbf{Repository:} \texttt{ashenclock/semantic-skill-explorer}\par}
+\vspace{0.5em}
+
+\caveatbox{Nota di separazione metodologica}{%
+\footnotesize Questa relazione documenta l'estensione ingegneristica e di ricerca (separata dall'elaborato di 4 pagine di Chiara in \texttt{paper/submission/Elaborato\_LC\_Chiara\_DRAFT.pdf}). Tutti i numeri derivano da esecuzioni reali tracciate in \texttt{results/experiments/}. Le etichette del pannello cieco a 3 agenti (\texttt{llm\_panel\_consensus\_v1}, Fleiss' $\kappa = 0{,}9079$) hanno provenienza \texttt{silver\_weak} e restano separate dal file umano \texttt{human\_gold\_annotations.csv} (\textbf{0 righe}). La piattaforma non misura competenze psicologiche reali e non automatizza decisioni di assunzione.}
+
+\vspace{0.3em}
+{\sffamily\bfseries\footnotesize\color{accent}SOMMARIO ESECUTIVO}\par\vspace{0.15em}
+\small
+Su JobResQA IT~\cite{carrino2026jobresqa} (105 CV unici, 3.342 passaggi, split zero-leakage 80/25) fondato sui costrutti della psicologia del lavoro~\cite{bartram2005great}, su \emph{SkillSpan}~\cite{zhang2022skillspan} e su ESCO v1.2.0~\cite{eu_esco_v120}, valutiamo 18 modelli di retrieval/classificazione e 5 baseline ATS reali eseguite esclusivamente su Google Colab Tesla T4 (zero inferenza neurale locale). Un bi-encoder italiano compatto da \textbf{110,7M parametri} adattato su 1.128 negativi difficili verificati raggiunge \textbf{PR-AUC 0,7401} sui passaggi e \textbf{0,9822} a livello di candidato (\textbf{55/65} coppie trovate, \textbf{4/10} FP), battendo sia \texttt{Qwen3-Embedding-0.6B} zero-shot sia \texttt{srbhr/Resume-Matcher} v1.4 e il suo analogo LLM da 3B parametri (che dimezza la precisione sulle coppie negative).
+\normalsize
+
+\vspace{0.45em}
+\noindent\begingroup
+\pgfmathsetlengthmacro{\kw}{(\linewidth-12mm)/5}%
+\kpiTile{\kw}{accent}{0,7401}{PR-AUC pass.}{Hard-Neg 111M}\hfill
+\kpiTile{\kw}{accent}{0,8218}{Macro-F1}{25 CV ciechi}\hfill
+\kpiTile{\kw}{okText}{0,9822}{PR-AUC CV}{55/65 · 4/10 FP}\hfill
+\kpiTile{\kw}{accent}{0,9079}{Fleiss' $\kappa$}{3 agenti ciechi}\hfill
+\kpiTile{\kw}{muted}{196,32}{CCU residui}{su 200,00 T4}%
+\endgroup
+\vspace{0.45em}
+
+\takeawaybox{Contributi principali di questa estensione}{%
+\footnotesize
+\begin{tightitem}
+  \item \textbf{Pannello semantico cieco \& fine-tuning compatto:} un bi-encoder da 110,7M addestrato in 111,6\,s su T4 supera modelli multilingue e HR fino a 5,4$\times$ pi\`u grandi sui passaggi impliciti (79,7\% dei positivi).
+  \item \textbf{Audit ATS reale su Colab T4:} rispetto a \texttt{srbhr/Resume-Matcher} v1.4 (66,2\% persi), \texttt{TechWolf/JobBERT-v3} (7/10 FP) e \texttt{Qwen2.5-3B} LLM (8/10 FP, 2,5\,s/CV), il modello 110M offre il miglior ranking (\textbf{PR-AUC 0,9822}).
+  \item \textbf{Applicazione zero-inferenza:} la nuova SPA \textbf{FastAPI + React} serve ricerca semantica, 3 cluster con CV medioide globale \texttt{01353}, grafo evidenze e benchmark ATS direttamente da cache locali (\texttt{.npz} / SQLite).
+\end{tightitem}
 }
 
-\begin{abstract}
-\noindent
-Estendiamo lo studio sulle evidenze testuali di soft skill nei CV italiani (JobResQA IT~\cite{carrino2026jobresqa}: 105 CV unici, 3.342 passaggi contestualizzati, partizione zero-leakage 80 dev / 25 test), fondato sui costrutti della psicologia del lavoro~\cite{bartram2005great}, su \emph{SkillSpan}~\cite{zhang2022skillspan} e sulla tassonomia europea ESCO v1.2.0~\cite{eu_esco_v120}, con una pipeline end-to-end eseguita su Google Colab Tesla T4 e Apple Silicon MLX. Sul pannello cieco a 3 agenti (\emph{25 CV held-out, 702 passaggi, 2.106 coppie; 79,7\% evidenze implicite}), confrontiamo 18 modelli: baseline lessicali (Exact Keyword, TF-IDF~\cite{salton1988term}, BM25~\cite{robertson2009bm25}, oltre a Word2Vec~\cite{mikolov2013efficient} nella traccia del corso), bi-encoder HR e multilingue del 2024--2025 (\texttt{TechWolf/JobBERT-v3}~\cite{decorte2025jobbert3}, \texttt{ConTeXT-Skill}, \texttt{Qwen3-Embedding-0.6B}~\cite{zhang2025qwen3emb}, \texttt{Snowflake Arctic-Embed-L v2}~\cite{yu2024arctic2}, \texttt{DeepMount00/Ita-Search}, \texttt{Multilingual E5}~\cite{wang2024me5}, \texttt{BAAI/bge-m3}~\cite{chen2024bgem3}), fusione ibrida RRF~\cite{cormack2009rrf}, reranking cross-encoder e due encoder compatti adattati tramite fine-tuning contrastivo~\cite{reimers2019sbert} su 1.128 negativi difficili verificati sul dev split. Il modello compatto da \textbf{110,7M parametri} (\texttt{finetuned\_v2\_hardneg\_110m}, 111,6\,s di training su T4, 2,36\,GB VRAM) raggiunge \textbf{PR-AUC 0,7401} $[0{,}685;\,0{,}798]$, \textbf{Macro-F1 0,8218} e \textbf{nDCG@5 0,7293}, superando nettamente sia \texttt{Qwen3-Embedding-0.6B} zero-shot (+0,264 PR-AUC con 5,4$\times$ meno parametri) sia \texttt{TechWolf/JobBERT-v3} (+0,361 PR-AUC). A livello di intero CV, una rete \emph{Gated Attention MIL}~\cite{ilse2018abmil} tri-backbone raggiunge PR-AUC medio \textbf{0,9339} e recall \textbf{81,5\%} (53/65 coppie), contro il 66,2\% di casi persi da un proxy ATS lessicale SQL-LIKE.
-\end{abstract}
+\section{Architettura della Pipeline e Protocollo}
 
-\section{Architettura della Pipeline}
+Ogni passaggio del CV mantiene gli offset carattere originali e riceve un prefisso contestuale (\texttt{[SEZIONE: ... | CONTESTO: ...]}) che distingue titoli generici da comportamenti agiti. Lo split 80 dev / 25 test (\texttt{seed=42}) raggruppa per \texttt{resume\_id} e componenti connesse \texttt{jd\_id} (101 componenti, zero sovrapposizioni). La Figura~\ref{fig:arch} aggiorna l'architettura con la nuova interfaccia web \textbf{FastAPI + React} a 6 viste.
 
-La Figura~\ref{fig:arch} sintetizza l'intera architettura. Ogni passaggio del CV conserva gli offset carattere originali e riceve un prefisso strutturale (\texttt{[SEZIONE: ... | CONTESTO: ...]}) utile a distinguere competenze elencate da comportamenti agiti in ruoli specifici. Lo split 80 dev / 25 test (\texttt{seed=42}) raggruppa per \texttt{resume\_id} e componenti connesse \texttt{jd\_id} (101 componenti, 0 overlap su tutti i controlli).
-
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[
-  node distance=9.0mm and 5.2mm,
-  b/.style={draw=black!55, rounded corners=3pt, fill=cardbg, align=center, font=\scriptsize, inner sep=4.5pt, minimum height=10.5mm, text width=2.45cm},
-  bi/.style={b, fill=indigoBg, draw=accent!75},
-  bg/.style={b, fill=greenBg, draw=black!55},
-  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!65}
+  node distance=8.0mm and 4.4mm,
+  pnode/.style={draw=ruleLight, line width=0.55pt, rounded corners=3pt, fill=stripe, align=center, font=\scriptsize\sffamily, inner sep=4pt, minimum height=11mm, text width=2.42cm},
+  pacc/.style={pnode, fill=accentSoft, draw=accent!75},
+  pok/.style={pnode, fill=okBg, draw=okBorder!80},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=accent!80}
 ]
-\node[b] (data) {\textbf{JobResQA IT}\\105 CV · 3.342 pass.\\Split 80 / 25};
-\node[bi, right=of data] (ctx) {\textbf{Chunking}\\Offset esatti\\Prefisso ruolo/sez.};
-\node[bi, right=of ctx] (enc) {\textbf{Bi-Encoder}\\SBERT-IT 111M\\Hard-Neg. v2};
-\node[bg, right=of enc] (cal) {\textbf{Platt OOF}\\Fold 1 dev\\F1 / F2 / F0.5};
-\node[bg, right=of cal] (ui) {\textbf{App Streamlit}\\6 pagine · cache\\Zero infer. locale};
+\node[pnode] (data) {\textbf{\textcolor{accent}{JobResQA IT}}\\105 CV · 3.342 pass.\\Split 80 / 25};
+\node[pacc, right=of data] (ctx) {\textbf{\textcolor{accent}{Chunking}}\\Offset esatti\\Prefisso ruolo/sez.};
+\node[pacc, right=of ctx] (enc) {\textbf{\textcolor{accent}{Bi-Encoder}}\\SBERT-IT 111M\\Hard-Neg. v2};
+\node[pok, right=of enc] (cal) {\textbf{\textcolor{okText}{Platt OOF}}\\Fold 1 dev\\F1 / F2 / F0.5};
+\node[pok, right=of cal] (ui) {\textbf{\textcolor{okText}{FastAPI + React}}\\6 viste · cache\\Zero infer.\ locale};
 
-\node[b, below=of ctx] (tax) {\textbf{ESCO v1.2.0}\\3 skill core\\Indicatori BEI};
-\node[bi, below=of enc] (rrf) {\textbf{Hybrid RRF}\\BM25 + Dense\\+ BGE-Reranker};
-\node[bi, below=of cal] (mil) {\textbf{Tri-Backbone MIL}\\1536d · Attention\\PR-AUC 0,9339};
-\node[bg, below=of ui] (qa) {\textbf{Task C QA}\\Qwen3.5-4B 4bit\\Cache SQLite};
+\node[pnode, below=of ctx] (tax) {\textbf{ESCO v1.2.0}\\3 skill core\\Indicatori BEI};
+\node[pacc, below=of enc] (rrf) {\textbf{Hybrid RRF}\\BM25 + Dense\\+ BGE-Reranker};
+\node[pacc, below=of cal] (mil) {\textbf{Tri-Backbone MIL}\\1536d · Attention\\PR-AUC 0,9339};
+\node[pok, below=of ui] (qa) {\textbf{Task C QA}\\Qwen3.5-4B 4bit\\Cache SQLite};
 
 \draw[arr] (data.east) -- (ctx.west);
 \draw[arr] (ctx.east) -- (enc.west);
@@ -89,148 +232,288 @@ La Figura~\ref{fig:arch} sintetizza l'intera architettura. Ogni passaggio del CV
 \draw[arr] (tax.north east) -- (enc.south west);
 \draw[arr] (tax.east) -- (rrf.west);
 \draw[arr] (enc.south) -- (rrf.north);
-\draw[arr] (ctx.south) -- ++(0,-3.6mm) -| ([xshift=-4.5mm]mil.north);
+\draw[arr] (ctx.south) -- ++(0,-3.2mm) -| ([xshift=-4mm]mil.north);
 \draw[arr] (mil.north) -- (cal.south);
-\draw[arr] (rrf.south) -- ++(0,-3.2mm) -| (qa.south);
+\draw[arr] (rrf.south) -- ++(0,-2.8mm) -| (qa.south);
 \draw[arr] (qa.north) -- (ui.south);
 \end{tikzpicture}
-\caption{Architettura completa di \emph{Semantic Skill Explorer}. Il training e i benchmark SOTA girano esclusivamente su Google Colab Tesla T4; l'applicazione locale carica embedding (\texttt{.npz}), vettori query e risposte LLM da cache SQLite persistente.}
+\caption{Architettura end-to-end di \emph{Semantic Skill Explorer}. Training, benchmark SOTA e test ATS girano su Google Colab Tesla T4; la web app locale FastAPI + React legge esclusivamente embedding (\texttt{.npz}) e cache SQLite.}
 \label{fig:arch}
 \end{figure}
 
-La calibrazione probabilistica \emph{per-skill} adotta Platt scaling~\cite{platt1999probabilistic} adattato esclusivamente sul fold~1 di sviluppo (\emph{16 CV}), mentre le soglie operative bilanciate ($F_1$), ad alto recall per revisione umana ($F_2$) e ad alta precisione ($F_{0{,}5}$) vengono scelte prima dell'unico passaggio sul test cieco da 25 CV. Per evitare OOM sui 12,7\,GB di RAM host di Colab T4, lo script \texttt{scripts/colab\_sota\_comparison\_job.py} isola ogni modello in un sottoprocesso Python indipendente e azzera la cache HuggingFace al termine di ciascuna esecuzione (costo complessivo: \textbf{0,28 CCU} in 15\,m\,39\,s).
+La calibrazione probabilistica \emph{per-skill} applica Platt scaling~\cite{platt1999probabilistic} sul solo fold~1 di sviluppo (16 CV), scegliendo le soglie operative $F_1$, $F_2$ e $F_{0{,}5}$ prima dell'unico passaggio sul test cieco. Per evitare OOM sui 12,7\,GB di RAM host di Colab T4, ciascun modello viene eseguito in un sottoprocesso Python isolato con pulizia immediata della cache HuggingFace (costo benchmark SOTA a 18 modelli: \textbf{0,28 CCU} in 15\,m\,39\,s; esportazione checkpoint: \textbf{0,07 CCU}; benchmark ATS open-source + JobBERT-v3: \textbf{0,06 CCU}).
 
 \section{Pannello Semantico Cieco (Provenienza \texttt{silver\_weak})}
 
-In attesa dell'annotazione umana di Chiara (\texttt{human\_gold\_annotations.csv} intatto), abbiamo costruito un pannello indipendente a 3 persone su tutti i 25 CV di test (2.106 coppie) e 2 persone sui candidati del dev (531 passaggi):
-\begin{itemize}
-  \item \textbf{Test cieco (25 CV, 3 valutatori):} Fleiss' $\kappa = 0{,}9079$ (leadership $0{,}9182$, problem solving $0{,}9076$, teamwork $0{,}8780$; Cohen's $\kappa$~\cite{cohen1960coefficient} a coppie $0{,}8826$--$0{,}9355$). Dei \textbf{251 positivi} di consenso (220 unanimi 3/3, 31 a maggioranza 2/3), \textbf{200 su 251 (79,7\%)} sono evidenze \emph{implicite} prive del nome della skill. I 61 casi di disaccordo alimentano la coda di revisione prioritaria in Annotation Studio.
-  \item \textbf{Dev split (80 CV, 2 valutatori):} Cohen's $\kappa = 0{,}8669$, \textbf{385 positivi} e \textbf{1.128 negativi difficili verificati} (passaggi recuperati tra i primi ma esplicitamente etichettati 0), evitando falsi negativi \emph{in-batch}.
-\end{itemize}
+In attesa delle annotazioni umane di Chiara (\texttt{human\_gold\_annotations.csv} intatto a 0 righe), la Tabella~\ref{tab:panel} riassume il pannello cieco usato per confrontare modelli e ATS in modo uniforme. Dei 251 positivi di test, \textbf{200 su 251 (79,7\%)} sono evidenze \emph{implicite} prive del nome della competenza.
+
+\begin{table}[tbp]
+\centering
+\caption{Riepilogo del pannello semantico cieco (\texttt{silver\_weak}, separato dal gold umano).}
+\label{tab:panel}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\columnwidth}{@{}L{2.7cm} c c c c Y@{}}
+\toprule
+\textbf{Split} & \textbf{Valut.} & \textbf{Accordo ($\kappa$)} & \textbf{Positivi} & \textbf{Impliciti} & \textbf{Neg.\ diff.\ / Disaccordi} \\
+\midrule
+Test cieco (25 CV, 2.106 coppie) & 3 & Fleiss' \textbf{0,9079} & 251 (220 unan.) & 200 (79,7\%) & 61 disaccordi $\to$ coda revisione \\
+\rowcolor{stripe} Dev split (80 CV, 531 pass.) & 2 & Cohen's~\cite{cohen1960coefficient} \textbf{0,8669} & 385 verificati & --- & 1.128 negativi difficili verificati \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Confronto Head-to-Head con i Modelli SOTA (Colab T4)}
 
-La Tabella~\ref{tab:sota_full} e la Figura~\ref{fig:sota_cmp} mettono a confronto diretto 18 configurazioni sullo stesso test cieco da 25 CV (intervalli di confidenza al 95\% via \emph{grouped bootstrap} su \texttt{resume\_id}, 1.000 repliche). Il dato pi\`u netto \`e il divario tra adattamento di dominio con negativi difficili e modelli multilingue generali anche 5 volte pi\`u grandi: \texttt{Qwen3-Embedding-0.6B}~\cite{zhang2025qwen3emb} (596M) guida i modelli zero-shot con PR-AUC $0{,}4764$, seguito da \texttt{Arctic-Embed-L v2}~\cite{yu2024arctic2} ($0{,}3996$), \texttt{Ita-Search} ($0{,}3937$, miglior recall implicito $F_2 = 0{,}850$) e \texttt{TechWolf/JobBERT-v3}~\cite{decorte2025jobbert3} ($0{,}3795$). Una volta addestrati sulle coppie verificate del dev, \emph{entrambi} i modelli compatti crescono sensibilmente: il modello \texttt{multilingual-e5-base}~\cite{wang2024me5} passa da $0{,}2030$ a \textbf{0,7063} (+0,503 PR-AUC, 226,7\,s, 5,77\,GB VRAM), e il backbone italiano SBERT-IT (\texttt{sentence-bert-base-italian-xxl-uncased})~\cite{devlin2019bert,reimers2019sbert} tocca \textbf{0,7401} (Macro-F1 \textbf{0,8218}, nDCG@5 \textbf{0,7293}) in soli 111,6\,s e 2,36\,GB VRAM.
+La Figura~\ref{fig:sota_cmp} e la Tabella~\ref{tab:sota_full} confrontano 18 configurazioni sullo stesso test cieco da 25 CV (IC 95\% via \emph{grouped bootstrap} su \texttt{resume\_id}, 1.000 repliche):
+\begin{tightitem}
+  \item \textbf{Modelli zero-shot:} \texttt{Qwen3-Embedding-0.6B}~\cite{zhang2025qwen3emb} (596M) guida i modelli generali (PR-AUC \textbf{0,4764}), davanti ad \texttt{Arctic-Embed-L v2}~\cite{yu2024arctic2} ($0{,}3996$), \texttt{Ita-Search} ($0{,}3937$, recall implicito $F_2 = 0{,}850$) e \texttt{TechWolf/JobBERT-v3}~\cite{decorte2025jobbert3} ($0{,}3795$).
+  \item \textbf{Salto da fine-tuning con hard negatives:} addestrato sulle coppie verificate del dev, \texttt{multilingual-e5-base}~\cite{wang2024me5} sale da $0{,}2030$ a \textbf{0,7063} (+0,503 PR-AUC, 226,7\,s, 5,77\,GB VRAM), e SBERT-IT~\cite{devlin2019bert,reimers2019sbert} raggiunge \textbf{0,7401} (Macro-F1 \textbf{0,8218}, nDCG@5 \textbf{0,7293}) in 111,6\,s e 2,36\,GB VRAM.
+\end{tightitem}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/figures/sota_head_to_head_comparison.png}
-\caption{Confronto head-to-head su Google Colab Tesla T4 (25 CV held-out, 2.106 coppie, pannello \texttt{llm\_panel\_consensus\_v1}). Le barre mostrano PR-AUC con IC 95\% raggruppato per CV; i rombi neri indicano Macro-F1.}
+\includegraphics[width=0.95\textwidth]{../../results/figures/sota_head_to_head_comparison.png}
+\caption{Confronto head-to-head su Google Colab Tesla T4 (25 CV held-out, 2.106 coppie). Barre = PR-AUC con IC 95\% raggruppato per CV; rombi neri = Macro-F1.}
 \label{fig:sota_cmp}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
-\scriptsize
 \caption{Leaderboard completa sui 25 CV held-out (\texttt{llm\_panel\_consensus\_v1}, \texttt{silver\_weak}). I modelli \texttt{*} derivano dal run isolato su Colab T4 (\texttt{sse-sota2}, 0,28\,CCU); gli altri da \texttt{blind\_panel\_benchmark.json}.}
 \label{tab:sota_full}
+\footnotesize\sffamily
 \setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}lrlrrrr@{}}
+\begin{tabular}{@{}L{4.55cm}r L{2.20cm} r r r r@{}}
 \toprule
-\textbf{Modello} & \textbf{Param.} & \textbf{Categoria} & \textbf{PR-AUC [IC 95\%]} & \textbf{Macro-F1} & \textbf{nDCG@5} & \textbf{Impl.\ (F2)} \\
+\textbf{Modello} & \textbf{Par.} & \textbf{Categoria} & \textbf{PR-AUC [IC 95\%]} & \textbf{Macro-F1} & \textbf{nDCG@5} & \textbf{Impl.\ (F2)} \\
 \midrule
-\textbf{finetuned\_v2\_hardneg\_110m*} & \textbf{111M} & Fine-tuned IT & \textbf{0,7401} [0,685; 0,798] & \textbf{0,8218} & \textbf{0,7293} & 0,630 \\
-hybrid\_rrf\_v2 & 111M & Hybrid RRF & 0,7280 [0,674; 0,784] & 0,7518 & 0,6276 & 0,530 \\
-\textbf{finetuned\_e5\_base\_hardneg\_278m*} & \textbf{278M} & Fine-tuned Multi & \textbf{0,7063} [0,651; 0,763] & \textbf{0,7733} & 0,6116 & 0,610 \\
-hybrid\_rrf\_v2\_rerank & 678M & Hybrid + BGE & 0,7043 [0,646; 0,762] & 0,7518 & 0,5398 & 0,535 \\
-tfidf\_cosine & Lex. & Lessicale & 0,6002 [0,511; 0,678] & 0,7460 & 0,5788 & 0,710 \\
-bm25 & Lex. & Lessicale & 0,5951 [0,518; 0,665] & 0,6602 & 0,6021 & 0,560 \\
-gated\_fusion\_ensemble & 300M & Ensemble & 0,5341 [0,432; 0,622] & 0,7199 & 0,6220 & 0,405 \\
+\rowcolor{accentSoft}\textbf{finetuned\_v2\_hardneg\_110m*} & \textbf{111M} & \badge{okBg}{okText}{FINE-TUNED IT} & \textbf{0,7401} [0,685; 0,798] & \textbf{0,8218} & \textbf{0,7293} & 0,630 \\
+\rowcolor{accentSoft}\textbf{finetuned\_e5\_base\_hardneg*} & \textbf{278M} & \badge{okBg}{okText}{FINE-TUNED} & \textbf{0,7063} [0,651; 0,763] & \textbf{0,7733} & 0,6116 & 0,610 \\
+\arrayrulecolor{ruleLight}\midrule
+hybrid\_rrf\_v2~\cite{cormack2009rrf} & 111M & Hybrid RRF & 0,7280 [0,674; 0,784] & 0,7518 & 0,6276 & 0,530 \\
+\rowcolor{stripe} hybrid\_rrf\_v2\_rerank & 678M & Hybrid + BGE & 0,7043 [0,646; 0,762] & 0,7518 & 0,5398 & 0,535 \\
+gated\_fusion\_ensemble & 300M & Ensemble (5) & 0,5341 [0,432; 0,622] & 0,7199 & 0,6220 & 0,405 \\
+\rowcolor{stripe} hybrid\_rrf\_bge\_m3 & 568M & Hybrid RRF & 0,5119 [0,451; 0,577] & 0,6341 & 0,4824 & 0,785 \\
+\midrule
+tfidf\_cosine~\cite{salton1988term} & Lex. & Lessicale & 0,6002 [0,511; 0,678] & 0,7460 & 0,5788 & 0,710 \\
+\rowcolor{stripe} bm25~\cite{robertson2009bm25} & Lex. & Lessicale & 0,5951 [0,518; 0,665] & 0,6602 & 0,6021 & 0,560 \\
 exact\_keyword & Lex. & Lessicale & 0,5125 [0,420; 0,589] & 0,7359 & 0,4469 & 0,635 \\
-hybrid\_rrf\_bge\_m3 & 568M & Hybrid RRF & 0,5119 [0,451; 0,577] & 0,6341 & 0,4824 & 0,785 \\
+\midrule
 Qwen3-Embedding-0.6B* & 596M & Zero-shot MTEB & 0,4764 [0,390; 0,557] & 0,6890 & 0,5407 & 0,575 \\
-italian\_biencoder (SBERT-IT) & 111M & Pretrained IT & 0,4593 [0,356; 0,554] & 0,6922 & 0,7192 & 0,785 \\
+\rowcolor{stripe} italian\_biencoder (SBERT-IT) & 111M & Pretrained IT & 0,4593 [0,356; 0,554] & 0,6922 & 0,7192 & 0,785 \\
 Snowflake Arctic-Embed-L v2* & 568M & Zero-shot MTEB & 0,3996 [0,332; 0,468] & 0,6562 & 0,3515 & 0,720 \\
-DeepMount00/Ita-Search* & 596M & Zero-shot IT & 0,3937 [0,324; 0,464] & 0,6562 & 0,3222 & \textbf{0,850} \\
+\rowcolor{stripe} DeepMount00/Ita-Search* & 596M & Zero-shot IT & 0,3937 [0,324; 0,464] & 0,6562 & 0,3222 & \textbf{0,850} \\
 TechWolf/JobBERT-v3* & 278M & HR-Domain SOTA & 0,3795 [0,288; 0,471] & 0,6381 & 0,4530 & 0,825 \\
-multilingual-e5-large-instruct* & 560M & Zero-shot MTEB & 0,3790 [0,304; 0,456] & 0,6254 & 0,3025 & 0,720 \\
-BAAI/bge-m3 & 568M & Zero-shot MTEB & 0,3194 [0,269; 0,380] & 0,6345 & 0,4850 & 0,745 \\
-TechWolf/ConTeXT-Skill* & 110M & HR-Domain SOTA & 0,2757 [0,216; 0,348] & 0,6055 & 0,3980 & 0,575 \\
+\rowcolor{stripe} multilingual-e5-large-instruct* & 560M & Zero-shot MTEB & 0,3790 [0,304; 0,456] & 0,6254 & 0,3025 & 0,720 \\
+BAAI/bge-m3~\cite{chen2024bgem3} & 568M & Zero-shot MTEB & 0,3194 [0,269; 0,380] & 0,6345 & 0,4850 & 0,745 \\
+\rowcolor{stripe} TechWolf/ConTeXT-Skill* & 110M & HR-Domain SOTA & 0,2757 [0,216; 0,348] & 0,6055 & 0,3980 & 0,575 \\
 multilingual-e5-base* & 278M & Zero-shot MTEB & 0,2030 [0,163; 0,255] & 0,5274 & 0,2599 & 0,810 \\
-\bottomrule
+\arrayrulecolor{black}\bottomrule
 \end{tabular}
 \end{table}
 
-\section{Ablation, Training e Profilo degli Errori}
+\section{Ablation, Dinamica di Training e Profilo degli Errori}
 
-Sul set storico di sviluppo/test (\texttt{silver\_weak} v1, Figura~\ref{fig:ablation_diag}) le otto ablation a singolo fattore confermano due risultati utili: l'aggiunta di sinonimi italiani rispetto alle sole etichette ESCO fa salire la Macro-F1 di $+0{,}0753$ $[+0{,}0262;\,+0{,}1277]$ e porta MRR da $0{,}6703$ a $1{,}0000$; il fine-tuning contrastivo rispetto allo stesso encoder pre-addestrato guadagna $+0{,}0846$ $[+0{,}0498;\,+0{,}1271]$ (stabilità su 5 seed Colab T4: $0{,}4445 \pm 0{,}0086$). La Figura~\ref{fig:cm_all} riassume le matrici di confusione Task~A e mette in evidenza come gli errori residui si concentrino sulle evidenze comportamentali implicite prive di lessico esplicito e sui passaggi con soggetto misto.
+Sul set di sviluppo/test storico (\texttt{silver\_weak} v1) le otto ablation a singolo fattore (Figura~\ref{fig:ablation}) mostrano due guadagni netti: aggiungere sinonimi italiani alle sole etichette ESCO aumenta la Macro-F1 di $+0{,}0753$ $[+0{,}0262;\,+0{,}1277]$ e porta MRR da $0{,}6703$ a $1{,}0000$; il fine-tuning contrastivo rispetto allo stesso encoder pre-addestrato guadagna $+0{,}0846$ $[+0{,}0498;\,+0{,}1271]$ (stabilit\`a su 5 seed T4: $0{,}4445 \pm 0{,}0084$). La Figura~\ref{fig:train_lat} affianca curva di convergenza e compromesso qualit\`a/latenza, mentre la Figura~\ref{fig:cm_full} presenta le matrici di confusione a piena larghezza per piena leggibilit\`a dei valori.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
-\begin{subfigure}[b]{0.49\textwidth}
-  \centering
-  \includegraphics[width=\textwidth]{../../results/figures/ablation_chart.png}
-  \caption{Otto ablation controllate a singolo fattore.}
-\end{subfigure}
-\hfill
-\begin{subfigure}[b]{0.49\textwidth}
+\includegraphics[width=0.84\textwidth]{../../results/figures/ablation_chart.png}
+\caption{Otto ablation controllate a singolo fattore (variando unicamente il componente sperimentale indicato).}
+\label{fig:ablation}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
   \centering
   \includegraphics[width=\textwidth]{../../results/figures/training_curve.png}
   \caption{Convergenza contrastiva su Google Colab T4.}
 \end{subfigure}
-\caption{Evidenza sperimentale sulle rappresentazioni e sulla dinamica di training.}
-\label{fig:ablation_diag}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{subfigure}[b]{0.49\textwidth}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
   \centering
   \includegraphics[width=\textwidth]{../../results/figures/latency_vs_quality.png}
   \caption{Compromesso qualit\`a vs latenza per query.}
 \end{subfigure}
-\hfill
-\begin{subfigure}[b]{0.49\textwidth}
-  \centering
-  \includegraphics[width=\textwidth]{../../results/figures/confusion_matrices.png}
-  \caption{Matrici di confusione sui 25 CV held-out.}
-\end{subfigure}
-\caption{Profilo di efficienza computazionale e distribuzione degli errori di classificazione.}
-\label{fig:cm_all}
+\caption{Dinamica di addestramento e profilo di efficienza computazionale.}
+\label{fig:train_lat}
 \end{figure}
 
-\section{Gated Attention MIL (Livello CV) e QA Locale con Cache SQLite}
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.96\textwidth]{../../results/figures/confusion_matrices.png}
+\caption{Matrici di confusione Task~A sui 25 CV held-out (visualizzazione a piena larghezza). Gli errori residui riguardano soprattutto passaggi impliciti privi di parole chiave e frasi con agente misto.}
+\label{fig:cm_full}
+\end{figure}
 
-Per verificare la rilevazione aggregata a livello di intero curriculum abbiamo addestrato un classificatore \emph{Gated Attention MIL}~\cite{ilse2018abmil} sui soli 80 CV di sviluppo. La concatenazione tri-backbone (\texttt{SBERT-IT + MLX E5-Small + MiniLM}, 1.536 dimensioni) ottiene PR-AUC medio \textbf{0,9339} e recall candidato \textbf{81,54\%} (53/65), migliorando sia il singolo backbone italiano ($0{,}9112$) sia la coppia dual ($0{,}9039$).
+\section{Gated Attention MIL (Livello CV) e QA Locale (Cache SQLite)}
 
-Sul fronte \textbf{Task C (QA sul CV)}, un modello locale \texttt{Qwen3.5-4B-MLX-4bit} interrogato sulle stesse 12 domande stratificate held-out con cache SQLite persistente porta Token F1 da $0{,}2177$ (estrattiva $k=4$) a $0{,}2888$ ($k=4$, latenza cache hit \textbf{39,3\,ms}), $0{,}3033$ ($k=8$, overlap \textbf{0,5675}) e \textbf{0,3119} (\emph{full\_context}, Short F1 $0{,}2214$, Local G-Eval $0{,}6500$).
+Per separare la classificazione sull'intero CV dal Task~C di \emph{question answering}, le due sotto-tabelle affiancate riportano esclusivamente esecuzioni reali tracciate in \texttt{gated\_ensemble\_blind\_panel.json} e \texttt{local\_llm\_qa\_modes\_comparison.json}.
 
-\section{Audit ATS Esterni, Divario Lessicale e Guide AI-ATS}
+\vspace{0.25em}
+\noindent\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+{\sffamily\bfseries\small\color{accent}5.1 Gated Attention MIL~\cite{ilse2018abmil} (25 CV)}\par\vspace{0.25em}
+\scriptsize\sffamily
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+\textbf{Configurazione} & \textbf{Dim.} & \textbf{Macro-F1} & \textbf{PR-AUC} \\
+\midrule
+MLX E5-Small & 384 & 0,4639 & 0,8928 \\
+\rowcolor{stripe} Dual IT + MLX & 1152 & 0,4998 & 0,9039 \\
+SBERT-IT base & 768 & 0,5084 & 0,9112 \\
+\rowcolor{accentSoft}\textbf{Tri-Backbone MIL} & \textbf{1536} & \textbf{0,5880} & \textbf{0,9339} \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+{\sffamily\bfseries\small\color{accent}5.2 Task C QA Locale (Qwen3.5-4B-MLX)}\par\vspace{0.25em}
+\scriptsize\sffamily
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+\textbf{Modalit\`a (12 QA)} & \textbf{Tok.\ F1} & \textbf{Overlap} & \textbf{Lat.\ ms} \\
+\midrule
+Estrattiva ($k{=}4$) & 0,2177 & 0,4163 & 61,3 \\
+\rowcolor{stripe} Qwen 4B ($k{=}4$, hit) & 0,2888 & 0,4848 & \textbf{39,3} \\
+Qwen 4B ($k{=}8$) & 0,3033 & \textbf{0,5675} & 17.414 \\
+\rowcolor{accentSoft}\textbf{Full context} & \textbf{0,3119} & 0,5135 & 16.171 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{0.45em}
 
-Abbiamo verificato la documentazione ufficiale di quattro ATS prima di scrivere gli adapter con test contrattuali offline (\texttt{httpx.MockTransport}): \textbf{Harly}, \textbf{Frappe HR} e \textbf{Zoho Recruit} espongono API REST per storage CV e ricerca lessicale/strutturata, ma nessuno offre un endpoint pubblico riproducibile di retrieval semantico a livello di passaggio; \textbf{OpenCATS} non espone una REST API moderna standardizzata. Per quantificare senza dati inventati il limite della ricerca lessicale pura, un proxy locale\newline (\texttt{execution\_mode=lexical\_ats\_semantics\_proxy}) sui 25 CV di test misura:
-\begin{itemize}
-  \item \textbf{SQL-LIKE canonico:} manca \textbf{43/65 coppie (66,2\%)} — 90\% sul teamwork — con recall implicito sui passaggi pari allo \textbf{0,5\%};
-  \item \textbf{Booleano espanso (110 sinonimi ESCO):} manca \textbf{30/65 coppie (46,2\%)}, recall implicito \textbf{8,0\%};
-  \item \textbf{Tri-Backbone Gated MIL (nostra pipeline):} recupera \textbf{53/65 coppie (81,5\%)} con PR-AUC $0{,}9339$.
-\end{itemize}
-Per testare ATS/HR-AI commerciali reali occorre distinguere piattaforme con API di matching documentate (\textbf{Affinda} sandbox web + trial 14\,gg + Docker trial; \textbf{Textkernel/Sovren} via PoC; \textbf{TechWolf Skill Engine} via PoC, con proxy open-weight gi\`a valutati in Tabella~\ref{tab:sota_full}; \textbf{Lightcast} tassonomia), ATS SaaS con webhook e scorecard (\textbf{Greenhouse}, \textbf{Lever}, \textbf{Ashby}, \textbf{Manatal}) e alternative open-source self-hosted (\texttt{srbhr/Resume-Matcher}, \texttt{VeriWorkly/ats-engine}), utilizzando esclusivamente CV sintetici.
+La rete tri-backbone MIL recupera \textbf{53/65 coppie (81,5\%)}, mentre la cache SQLite locale (72 voci, 25 cache hit) porta la latenza del QA generativo da $\sim$17\,s a \textbf{39,3\,ms} (Local G-Eval $0{,}6500$ su $k{=}8$ e \emph{full\_context}).
+
+\section{Audit ATS Esterni e Benchmark Open-Source (Colab T4)}
+
+Per rispondere senza simulazioni alla domanda ``\emph{quanti candidati perdono gli ATS reali?}'', abbiamo eseguito su Google Colab Tesla T4 sia il repository clonato \texttt{srbhr/Resume-Matcher} v1.4 sia modelli HR/embedding e uno screener LLM stile AI-ATS (\texttt{Qwen/Qwen2.5-3B-Instruct} fp16, rubric JSON \texttt{[0..100]}), tutti sugli stessi 25 CV di test cieco (\textbf{65 coppie vere, 10 negative}) con soglie tarate esclusivamente sul fold~1 di sviluppo (zero leakage).
+
+\begin{table}[tbp]
+\centering
+\caption{Confronto candidato per candidato sui 25 CV held-out (65 coppie vere, 10 negative). Tutti i run open-source e neurali sono stati eseguiti su Google Colab T4 (\texttt{opensource\_ats\_colab\_benchmark.json}, 0 errori residui).}
+\label{tab:ats_real}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabularx}{\textwidth}{@{}Y r r r r r@{}}
+\toprule
+\textbf{Sistema / Modello} & \textbf{Trovati} & \textbf{Persi (\%)} & \textbf{FP / 10} & \textbf{PR-AUC CV} & \textbf{Lat.\ / CV} \\
+\midrule
+ATS SQL-LIKE canonico (proxy) & 22 / 65 & 43 (66,2\%) & 0 / 10 & --- & --- \\
+\rowcolor{stripe} \texttt{Resume-Matcher} v1.4 (base) & 22 / 65 & 43 (66,2\%) & 0 / 10 & 0,9051 & 5,0\,ms \\
+ATS Booleano OR (110 sin.\ ESCO) & 35 / 65 & 30 (46,2\%) & 0 / 10 & --- & --- \\
+\rowcolor{stripe} \texttt{Resume-Matcher} v1.4 (110 sin.) & 35 / 65 & 30 (46,2\%) & 0 / 10 & 0,9323 & 45,4\,ms \\
+\arrayrulecolor{ruleLight}\midrule
+\texttt{TechWolf/JobBERT-v3} (278M, HR) & 57 / 65 & 8 (12,3\%) & 7 / 10 & 0,9383 & 90,2\,ms \\
+\rowcolor{stripe} \texttt{Qwen3-Embedding-0.6B} (596M) & 54 / 65 & 11 (16,9\%) & 5 / 10 & 0,9518 & 173,6\,ms \\
+AI-ATS LLM \texttt{Qwen2.5-3B} (fp16) & 62 / 65 & 3 (4,6\%) & 8 / 10 & 0,9524 & 2.535\,ms \\
+\midrule
+Tri-Backbone Gated MIL (nostro) & 53 / 65 & 12 (18,5\%) & n/d & 0,9339 & cache \\
+\rowcolor{stripe} Nostro 110M (soglia $F_2$ calib.) & 54 / 65 & 11 (16,9\%) & 5 / 10 & \textbf{0,9822} & cache \\
+\rowcolor{accentSoft}\textbf{Nostro 110M (soglia dev raw)} & \textbf{55 / 65} & \textbf{10 (15,4\%)} & \textbf{4 / 10} & \textbf{0,9822} & \textbf{cache} \\
+\arrayrulecolor{black}\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.86\textwidth]{../../results/figures/ats_candidate_comparison.png}
+\caption{Confronto reale tra filtri lessicali, \texttt{srbhr/Resume-Matcher} v1.4, \texttt{JobBERT-v3}, \texttt{Qwen3-0.6B}, screener LLM \texttt{Qwen2.5-3B} e il nostro modello compatto da 110M (Google Colab T4, 25 CV ciechi).}
+\label{fig:ats_cmp}
+\end{figure}
+
+\caveatbox{Diagnostica del parser inglese di \texttt{srbhr/Resume-Matcher} sui CV italiani}{%
+\footnotesize Sui 25 CV italiani di test, le espressioni regolari inglesi di \texttt{ats.py} individuano \textbf{0/25} sezioni \emph{summary}, \textbf{0/25} \emph{experience}, \textbf{0/25} \emph{education} e soltanto \textbf{1/25} \emph{skills}; inoltre \textbf{17/25 CV} contengono date con mesi italiani non riconosciute dal regex inglese (solo 2/25 combaciano con mesi inglesi).}
+
+La Figura~\ref{fig:ats_cmp} chiarisce il compromesso chiave: sia \texttt{JobBERT-v3} (57/65, 2,5$\times$ pi\`u grande) sia lo screener LLM \texttt{Qwen2.5-3B} (62/65, 27$\times$ pi\`u grande e 2,5\,s/CV) raggiungono un recall leggermente superiore ma generano rispettivamente \textbf{7/10} e \textbf{8/10 falsi positivi} sulle coppie negative e un PR-AUC inferiore (\textbf{0,9383} e \textbf{0,9524} vs \textbf{0,9822} del nostro 110M). La Tabella~\ref{tab:ats_vendors} sintetizza l'audit contrattuale degli ATS esterni.
+
+\begin{table}[tbp]
+\centering
+\caption{Audit documentato delle API ATS e delle alternative HR-AI testabili (solo CV sintetici).}
+\label{tab:ats_vendors}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}L{3.1cm} L{4.2cm} L{3.6cm} Y@{}}
+\toprule
+\textbf{Categoria} & \textbf{Piattaforme} & \textbf{Accesso / Trial} & \textbf{Stato audit} \\
+\midrule
+ATS REST lessicali & Harly, Frappe HR, Zoho Recruit & Self-host / trial API & \badge{okBg}{okText}{MOCK CONTRACT} \\
+\rowcolor{stripe} Legacy senza REST & OpenCATS & Self-host PHP/MySQL & \badge{warnBg}{warnText}{UNSUPPORTED} \\
+API HR-AI parsing & Affinda, Eden AI, Lightcast & Sandbox web / 14 gg & Pronti per test CV sintetici \\
+\rowcolor{stripe} Open-source & \texttt{Resume-Matcher}, \texttt{OpenResume}, \texttt{ats-engine} & Gratuito (GitHub) & \texttt{Resume-Matcher} testato su T4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Applicazione Web Interattiva (FastAPI + React)}
 
-Per offrire una navigazione immediata senza ricaricamenti di pagina, l'interfaccia Streamlit iniziale \`e stata sostituita da una SPA \textbf{React + TypeScript + Tailwind + Plotly} servita da un backend \textbf{FastAPI} (\texttt{make app}, porta \texttt{8000}) che legge solo cache precalcolate (zero inferenza neurale locale). Le 5 viste includono: \emph{Esplora \& 3 Cluster} (clustering sferico 768D con CV medioide globale \texttt{01353}, medioidi di cluster, confronto Pretrained vs Fine-Tuned sul test cieco $n{=}152$: ARI $0{,}0230 \to \mathbf{0{,}7361}$, NMI $0{,}1604 \to \mathbf{0{,}6619}$, silhouette $0{,}0860 \to \mathbf{0{,}3265}$), \emph{Cerca nei CV \& QA}, \emph{Grafo Evidenze} a 6 livelli cliccabile, \emph{Benchmark SOTA \& ATS} e \emph{Annotazione \& ESCO}. La Figura~\ref{fig:ui_shots} mostra due schermate reali verificate via Playwright E2E.
+La SPA Streamlit iniziale \`e stata sostituita da \textbf{React + TypeScript + Tailwind v4 + Plotly} servita da un backend \textbf{FastAPI} (\texttt{make app}, porta \texttt{8000}) a zero inferenza neurale locale. La nuova barra di navigazione superiore espone 6 viste intuitive (\emph{Home}, \emph{Cerca \& Carica CV}, \emph{3 Cluster \& CV}, \emph{Evidenze}, \emph{Confronto ATS}, \emph{Revisione}), con routing hash e filtri condivisi.
 
-\begin{figure}[H]
+\vspace{0.25em}
+\noindent\begingroup
+\pgfmathsetlengthmacro{\kw}{(\linewidth-8mm)/3}%
+\kpiTile{\kw}{accent}{0,023 $\to$ 0,736}{ARI (test cieco)}{n=152 frasi mono-skill}\hfill
+\kpiTile{\kw}{accent}{0,160 $\to$ 0,662}{NMI (test cieco)}{Pretrained $\to$ Fine-Tuned}\hfill
+\kpiTile{\kw}{okText}{0,086 $\to$ 0,327}{Silhouette 768D}{Medioide globale CV 01353}%
+\endgroup
+\vspace{0.4em}
+
+La Figura~\ref{fig:ui_shots} mostra due schermate reali a 1440$\times$900 verificate via Playwright E2E e revisionate da un agente indipendente di UX/QA (zero errori in console).
+
+\begin{figure}[tbp]
 \centering
-\begin{subfigure}[b]{0.49\textwidth}
+\begin{subfigure}[b]{0.48\textwidth}
   \centering
-  \includegraphics[width=\textwidth]{../../results/screenshots/01_clusters_medoids.png}
-  \caption{Esploratore a 3 cluster con CV medioidi e scheda laterale.}
+  \framedshot{3.9cm}{../../results/screenshots/02_clusters_medoids.png}
+  \caption{Esploratore a 3 gruppi con CV medioidi e legenda pulita.}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.49\textwidth}
+\begin{subfigure}[b]{0.48\textwidth}
   \centering
-  \includegraphics[width=\textwidth]{../../results/screenshots/03_evidence_graph.png}
-  \caption{Grafo delle evidenze a 6 livelli con citazione esatta.}
+  \framedshot{3.9cm}{../../results/screenshots/05_benchmarks_ats.png}
+  \caption{Dashboard Confronto ATS con dati reali Colab T4.}
 \end{subfigure}
-\caption{Schermate reali della nuova web app FastAPI + React (1440$\times$900).}
+\caption{Schermate reali della web app FastAPI + React riprogettata (1440$\times$900, ridotte ad altezza uniforme).}
 \label{fig:ui_shots}
 \end{figure}
 
-\section{Stato dei Quality Gate e Prossimi Passi}
+\section{Stato dei Quality Gate}
 
-I gate tecnici della ricerca estesa risultano completati e verificati (split zero-leakage, suite test automatica, benchmark SOTA su Colab T4, cache locale, audit ATS e UI). Restano aperti esclusivamente i prerequisiti accademici per la sottomissione del corso di Chiara: template Kiro e notebook originali (G0), conferma formale 3 vs 5 skill (G1) e almeno 150 annotazioni umane cieche in \texttt{human\_gold\_annotations.csv} (G2), che consentiranno di popolare la Tabella~2 dell'elaborato di 5 pagine.
+La Tabella~\ref{tab:gates_ext} riassume lo stato finale del progetto: tutti i deliverable tecnici della ricerca estesa risultano chiusi e verificati; restano aperti soltanto i prerequisiti umani/accademici dell'elaborato di Chiara.
 
+\vspace{0.35em}
+\noindent\begin{minipage}{\textwidth}
+\centering
+\captionsetup{hypcap=false}
+\captionof{table}{Stato dei Quality Gate dell'estensione tecnica e del corso.}
+\label{tab:gates_ext}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}L{2.35cm} Y L{2.6cm}@{}}
+\toprule
+\textbf{Area / Gate} & \textbf{Risultato verificato} & \textbf{Stato} \\
+\midrule
+Dati \& Split & JobResQA IT (105 CV, 3.342 pass.), split 80/25 zero-leakage, ESCO v1.2.0 & \badge{okBg}{okText}{COMPLETATO} \\
+\rowcolor{stripe} SOTA \& Export & 18 modelli su Colab T4 (\texttt{0,28 CCU}), checkpoint 110M in cache locale & \badge{okBg}{okText}{COMPLETATO} \\
+ATS Open-Source & \texttt{Resume-Matcher} v1.4, \texttt{JobBERT-v3}, \texttt{Qwen3-0.6B}, \texttt{Qwen2.5-3B} su T4 & \badge{okBg}{okText}{COMPLETATO} \\
+\rowcolor{stripe} SPA \& QA UX & FastAPI + React (6 viste), Playwright E2E, revisione UX/QA e screenshot & \badge{okBg}{okText}{COMPLETATO} \\
+G0--G2 (corso) & Template/notebook Kiro, scelta 3 vs 5 skill, $\ge$150 annotazioni umane & \badge{warnBg}{warnText}{APERTO (UMANO)} \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+% ==================== STANDALONE REFERENCES PAGE ====================
+\clearpage
+\thispagestyle{fancy}
+\section*{Riferimenti bibliografici}
+{\small\raggedright
 \bibliographystyle{plain}
+\renewcommand{\section}[2]{}% suppress duplicate bibliography heading
 \bibliography{references_extended}
+}
 
 \end{document}

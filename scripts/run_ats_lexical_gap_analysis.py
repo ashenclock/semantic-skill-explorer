@@ -369,6 +369,11 @@ def main() -> None:
     if sota_cand is not None:
         semantic_refs["best_small_sota_candidate_level"] = sota_cand
 
+    os_ats_path = results_dir / "opensource_ats_colab_benchmark.json"
+    os_ats_payload: dict[str, Any] = {}
+    if os_ats_path.exists():
+        os_ats_payload = json.loads(os_ats_path.read_text(encoding="utf-8"))
+
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "execution_mode": "lexical_ats_semantics_proxy",
@@ -384,6 +389,9 @@ def main() -> None:
         ),
         "lexical_ats_filters": [sql_like_report, boolean_report],
         "semantic_pipeline_references": semantic_refs,
+        "opensource_ats_colab_results": os_ats_payload.get("results", []),
+        "opensource_ats_parser_diagnostics": os_ats_payload.get("resume_matcher_parser_diagnostics", {}),
+        "opensource_ats_errors": os_ats_payload.get("errors", {}),
     }
     out_path = results_dir / "ats_lexical_gap_analysis.json"
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")

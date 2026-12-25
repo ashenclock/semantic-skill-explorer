@@ -1,4 +1,4 @@
-"""Capture 1440x900 Playwright screenshots of all 5 pages of the FastAPI + React SPA."""
+"""Capture 1440x900 Playwright screenshots of all 6 redesigned views of the FastAPI + React SPA."""
 
 from __future__ import annotations
 
@@ -55,40 +55,38 @@ def main() -> None:
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             page.goto(url, wait_until="networkidle", timeout=30000)
 
-            page.get_by_text("CV Medioide Globale").wait_for(timeout=10000)
-            page.wait_for_timeout(800)
-            page.screenshot(path=str(OUT_DIR / "01_clusters_medoids.png"), full_page=True)
-            print("[OK] 01_clusters_medoids.png")
+            def snap(filename: str, wait_ms: int = 600) -> None:
+                page.evaluate("window.scrollTo(0, 0)")
+                page.wait_for_timeout(wait_ms)
+                page.screenshot(path=str(OUT_DIR / filename), full_page=True)
+                print(f"[OK] {filename}")
 
-            page.get_by_role("button", name="Evidenze (Passaggi top)").click()
-            page.get_by_text("Testo del passaggio").wait_for(timeout=10000)
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(OUT_DIR / "01b_evidence_clusters.png"), full_page=True)
-            print("[OK] 01b_evidence_clusters.png")
+            page.get_by_role("heading", name="Trova soft skill reali nei CV, anche quando non sono scritte alla lettera.").wait_for(timeout=10000)
+            snap("01_home.png", 500)
 
-            page.get_by_role("button", name="Cerca nei CV & QA").click()
-            page.get_by_text("Risposta sintetica basata sulle evidenze").wait_for(timeout=10000)
-            page.wait_for_timeout(500)
-            page.screenshot(path=str(OUT_DIR / "02_search_qa.png"), full_page=True)
-            print("[OK] 02_search_qa.png")
+            page.get_by_role("button", name="3 Cluster & CV").click()
+            page.get_by_text("Profilo tipico globale").first.wait_for(timeout=15000)
+            page.get_by_text("Contorno rombo").wait_for(timeout=15000)
+            snap("02_clusters_medoids.png", 1200)
 
-            page.get_by_role("button", name="Grafo Evidenze").click()
-            page.get_by_text("Passaggio testuale verificabile").wait_for(timeout=10000)
-            page.wait_for_timeout(500)
-            page.screenshot(path=str(OUT_DIR / "03_evidence_graph.png"), full_page=True)
-            print("[OK] 03_evidence_graph.png")
+            page.get_by_role("button", name="Cerca & Carica CV").click()
+            page.get_by_role("heading", name="Cerca & Carica CV").wait_for(timeout=10000)
+            snap("03_search_upload.png", 600)
 
-            page.get_by_role("button", name="Benchmark SOTA & ATS").click()
-            page.get_by_text("finetuned_v2_hardneg_110m").first.wait_for(timeout=10000)
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(OUT_DIR / "04_benchmarks_sota_ats.png"), full_page=True)
-            print("[OK] 04_benchmarks_sota_ats.png")
+            page.get_by_role("button", name="Evidenze").click()
+            page.get_by_role("heading", name="Percorso delle evidenze").wait_for(timeout=10000)
+            snap("04_evidence_cards.png", 600)
 
-            page.get_by_role("button", name="Annotazione & ESCO").click()
-            page.get_by_role("heading", name="Annotazione Cieca & Tassonomia ESCO").wait_for(timeout=10000)
-            page.wait_for_timeout(400)
-            page.screenshot(path=str(OUT_DIR / "05_annotation_esco.png"), full_page=True)
-            print("[OK] 05_annotation_esco.png")
+            page.get_by_role("button", name="Grafo tecnico").click()
+            snap("04b_evidence_graph.png", 600)
+
+            page.get_by_role("button", name="Confronto ATS").click()
+            page.get_by_role("heading", name="Confronto con gli ATS e 18 Modelli AI").wait_for(timeout=10000)
+            snap("05_benchmarks_ats.png", 900)
+
+            page.get_by_role("button", name="Revisione").click()
+            page.get_by_role("heading", name="Revisione umana (casi dubbi)").wait_for(timeout=10000)
+            snap("06_annotation_review.png", 500)
 
             browser.close()
     finally:
