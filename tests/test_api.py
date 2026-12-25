@@ -75,6 +75,26 @@ def test_clusters_resumes_evidence_and_resume_detail(tmp_path: Path) -> None:
     assert client.get("/api/resumes/does_not_exist").status_code == 404
 
 
+def test_analyze_jd_product_endpoint(tmp_path: Path) -> None:
+    client = _make_isolated_client(tmp_path)
+    r = client.post(
+        "/api/analyze-jd",
+        json={
+            "job_description": "Cerchiamo un coordinatore logistica con esperienza in gestione team, organizzazione turni, riduzione ritardi e collaborazione fornitori.",
+            "top_k": 5,
+        },
+    )
+    assert r.status_code == 200
+    payload = r.json()
+    assert payload["zero_local_neural_inference"] is True
+    assert len(payload["results"]) == 5
+    first = payload["results"][0]
+    assert first["resume_id"]
+    assert len(first["top_evidence"]) >= 1
+    assert "text" in first["top_evidence"][0]
+    assert client.post("/api/analyze-jd", json={"job_description": "short"}).status_code == 422
+
+
 def test_upload_cv_search_compare_and_graph(tmp_path: Path) -> None:
     client = _make_isolated_client(tmp_path)
 

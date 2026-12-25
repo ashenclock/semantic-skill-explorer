@@ -32,6 +32,7 @@ results/colab_v2/
 results/colab_sota/
 results/colab_ats/
 results/colab_ext/
+results/colab_clef/
 *.bin
 *.safetensors
 *.pt

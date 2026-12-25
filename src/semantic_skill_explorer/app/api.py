@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -44,10 +45,16 @@ from semantic_skill_explorer.app.state import (
 from semantic_skill_explorer.config import REPO_ROOT, resolve_path
 from semantic_skill_explorer.data.cache import PersistentVectorCache
 from semantic_skill_explorer.models.lexical import BM25Retriever
+from semantic_skill_explorer.models.system_one import (
+    LocalSystemOneEngine,
+    SystemOneRequest,
+    SystemOneResponse,
+)
 from semantic_skill_explorer.schemas import (
     AnnotationRecord,
     BehavioralIndicator,
     EvidenceScore,
+    PassageRecord,
     SkillDefinition,
 )
 
@@ -130,6 +137,11 @@ class SearchRequest(BaseModel):
     method: Literal["semantic", "lexical", "compare"] = "semantic"
     top_k: int = Field(default=10, ge=1, le=30)
     include_qa: bool = True
+
+
+class AnalyzeJdRequest(BaseModel):
+    job_description: str = Field(..., min_length=10, max_length=5000)
+    top_k: int = Field(default=8, ge=1, le=25)
 
 
 class AnnotationSubmitRequest(BaseModel):
@@ -630,8 +642,84 @@ def create_app(
             "local_llm_qa": _read_json(exp_dir / "local_llm_qa_modes_comparison.json") or {},
             "ats_lexical_gap": _read_json(exp_dir / "ats_lexical_gap_analysis.json") or {},
             "opensource_ats_colab": _read_json(exp_dir / "opensource_ats_colab_benchmark.json") or {},
+            "research_extensions": _read_json(exp_dir / "research_extensions_colab.json") or {},
+            "clef_systemone_colab": _read_json(exp_dir / "clef_systemone_colab.json") or {},
             "ats_contracts": _read_json(exp_dir / "ats_benchmark.json") or {},
             "real_ai_ats_guide": REAL_AI_ATS_GUIDE,
+        }
+
+    @app.post("/v1/systemone", response_model=SystemOneResponse)
+    def systemone_endpoint(req: SystemOneRequest) -> SystemOneResponse:
+        """Jev / Cloudflare Clef-compatible single-pass System One endpoint (`output_tokens: 0`)."""
+        engine = LocalSystemOneEngine(_current_skills())
+        return engine.decide(req)
+
+    @app.post("/api/analyze-jd")
+    def analyze_jd(req: AnalyzeJdRequest) -> dict[str, Any]:
+        """Product-ready zero-GPU custom Italian Job Description matcher with cited passage evidence."""
+        jd = req.job_description.strip()
+        passages: list[PassageRecord] = bundle["passages"]
+        p_lookup = bundle["passage_by_id"]
+
+        # Hybrid BM25 + TF-IDF passage retrieval over all 3,342 passages
+        bm25_hits = bundle["bm25"].retrieve(jd, top_k=120)
+        q_tfidf = _as_dense_float_matrix(bundle["tfidf_vec"].transform([jd]))[0]
+        tfidf_nbrs = EmbeddingSpaceProjector.find_original_space_neighbors(q_tfidf, bundle["tfidf_mat"], top_k=120)
+
+        rrf: dict[str, float] = defaultdict(float)
+        for rank, hit in enumerate(bm25_hits, start=1):
+            rrf[hit.passage_id] += 1.0 / (60.0 + rank)
+        for rank, (idx, _) in enumerate(tfidf_nbrs, start=1):
+            rrf[passages[idx].passage_id] += 1.0 / (60.0 + rank)
+
+        jd_tokens = {
+            tok.lower()
+            for tok in re.findall(r"[A-Za-zÀ-ÿ]{4,}", jd)
+            if tok.lower() not in {"della", "delle", "degli", "dello", "nella", "nelle", "negli", "sul", "sulla", "con", "per", "una", "uno", "che", "come", "sono", "anche", "stato", "più", "ruolo", "azienda", "candidato"}
+        }
+        by_resume: dict[str, list[tuple[str, float]]] = defaultdict(list)
+        for pid, score in rrf.items():
+            by_resume[p_lookup[pid].resume_id].append((pid, float(score)))
+
+        ranked_cvs = []
+        for rid, items in by_resume.items():
+            items.sort(key=lambda x: -x[1])
+            top_items = items[:3]
+            agg_score = sum(sc for _, sc in top_items)
+            evidence = []
+            matched_all: set[str] = set()
+            for pid, sc in top_items:
+                p = p_lookup[pid]
+                low = p.text.lower()
+                terms = sorted(t for t in jd_tokens if t in low)[:8]
+                matched_all.update(terms)
+                evidence.append(
+                    {
+                        "passage_id": pid,
+                        "section": p.section,
+                        "score": round(sc * 30.0, 4),
+                        "text": p.text,
+                        "matched_terms": terms,
+                    }
+                )
+            ranked_cvs.append(
+                {
+                    "resume_id": rid,
+                    "relevance_score": round(agg_score * 10.0, 4),
+                    "n_matched_passages": len(items),
+                    "matched_terms": sorted(matched_all)[:12],
+                    "top_evidence": evidence,
+                }
+            )
+
+        ranked_cvs.sort(key=lambda r: (-r["relevance_score"], r["resume_id"]))
+        return {
+            "job_description_preview": jd[:220],
+            "method": "hybrid_bm25_tfidf_rrf_cpu",
+            "zero_local_neural_inference": True,
+            "total_resumes_scored": len(ranked_cvs),
+            "results": ranked_cvs[: req.top_k],
+            "disclaimer": "Supporto decisionale basato su evidenze testuali; non automatizza decisioni di assunzione.",
         }
 
     @app.get("/api/annotations/queue")
