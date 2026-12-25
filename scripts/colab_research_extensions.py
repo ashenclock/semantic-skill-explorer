@@ -302,6 +302,12 @@ def task_loss_and_stress(ctx):
         ("cosent", "sbert_it_cosent"),
         ("hybrid_cosent_margin", "sbert_it_hybrid_cosent_margin"),
     ]:
+        out_p = ctx["out_dir"] / f"loss_{loss_type}.json"
+        if out_p.exists():
+            e_sum = json.loads(out_p.read_text(encoding="utf-8"))
+            loss_results.append(e_sum)
+            print(f"[train] skipped cached {name}", flush=True)
+            continue
         ckpt_dir = Path(f"/content/ckpt_{loss_type}")
         cfg = ContrastiveTrainConfig(
             base_model=base_id,
@@ -311,9 +317,9 @@ def task_loss_and_stress(ctx):
             batch_size=16,
             gradient_accumulation_steps=2,
             max_seq_length=256,
-            gradient_checkpointing=True,
+            gradient_checkpointing=False,
             learning_rate=2e-5,
-            epochs=4,
+            epochs=3,
             early_stopping_patience=2,
             seed=42,
             margin=0.25,
@@ -326,11 +332,23 @@ def task_loss_and_stress(ctx):
         e_sum["loss_type"] = loss_type
         e_sum["loss_history"] = t_sum.loss_history
         e_sum["val_metric_history"] = t_sum.val_metric_history
+        out_p.write_text(json.dumps(e_sum, indent=2, ensure_ascii=False), encoding="utf-8")
         loss_results.append(e_sum)
         if best_sum is None or e_sum["jobresqa_passage_pr_auc"] > best_sum["jobresqa_passage_pr_auc"]:
             best_sum = e_sum
             best_handoff = handoff
+            Path("/content/sys1_handoff.json").write_text(json.dumps(best_handoff, ensure_ascii=False), encoding="utf-8")
         shutil.rmtree(ckpt_dir, ignore_errors=True)
+        # Incremental checkpoint of partial results so nothing is ever lost
+        partial = {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "hardware": "Google Colab NVIDIA Tesla T4 (zero local GPU/LLM inference)",
+            "label_source": "silver_weak (JobResQA 25 CV) + synthetic_native_italian (60 stress-test passages)",
+            "lexical_stress_baselines": lex_stress,
+            "loss_ablation_and_stress": loss_results,
+            "system1_winner_name": best_sum["model_name"],
+        }
+        (ctx["out_dir"] / "part1_loss_stress.json").write_text(json.dumps(partial, indent=2, ensure_ascii=False), encoding="utf-8")
 
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -546,9 +564,9 @@ def main() -> None:
     worker_path = Path("/content/ext_worker.py")
     worker_path.write_text(WORKER_CODE, encoding="utf-8")
 
-    rc1 = run_worker_with_heartbeat(worker_path, "loss_and_stress", repo_dir, cap_s=540)
+    rc1 = run_worker_with_heartbeat(worker_path, "loss_and_stress", repo_dir, cap_s=720)
     if rc1 == 0 and Path("/content/sys1_handoff.json").exists():
-        run_worker_with_heartbeat(worker_path, "system2_cascade", repo_dir, cap_s=540)
+        run_worker_with_heartbeat(worker_path, "system2_cascade", repo_dir, cap_s=720)
 
     out_tar = "/content/colab_research_extensions.tar.gz"
     (Path(repo_dir) / "results/colab_ext").mkdir(parents=True, exist_ok=True)
