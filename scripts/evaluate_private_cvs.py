@@ -16,7 +16,7 @@ import pymupdf
 
 from semantic_skill_explorer.config import load_config, resolve_path
 from semantic_skill_explorer.data.taxonomy import load_taxonomy
-from semantic_skill_explorer.models.lexical import ExactKeywordRetriever, TfidfRetriever
+from semantic_skill_explorer.models.lexical import ExactKeywordMatcher, TfidfCosineMatcher
 from semantic_skill_explorer.schemas import PassageRecord
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -47,8 +47,11 @@ def segment_simple(cv_id: str, text: str) -> list[PassageRecord]:
             PassageRecord(
                 passage_id=f"{cv_id}_p{idx:03d}",
                 resume_id=cv_id,
+                group_id=cv_id,
+                passage_index=idx - 1,
                 section="ESTRATTO",
                 text=chunk,
+                normalized_text=chunk.lower(),
                 char_start=start,
                 char_end=end,
                 word_count=len(chunk.split()),
@@ -76,9 +79,9 @@ def main() -> None:
             text = path.read_text(encoding="utf-8", errors="replace")
         pii = scan_pii_warnings(text)
         passages = segment_simple(path.stem, text)
-        kw = ExactKeywordRetriever()
+        kw = ExactKeywordMatcher()
         kw.fit(passages)
-        tf = TfidfRetriever()
+        tf = TfidfCosineMatcher()
         tf.fit(passages)
         skill_hits = {}
         for sk in skills:

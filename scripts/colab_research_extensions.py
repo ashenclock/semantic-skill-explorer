@@ -64,7 +64,7 @@ from semantic_skill_explorer.models.contrastive import (
     build_verified_contrastive_pairs,
     train_contrastive_biencoder,
 )
-from semantic_skill_explorer.models.lexical import ExactKeywordRetriever, TfidfRetriever
+from semantic_skill_explorer.models.lexical import ExactKeywordMatcher, TfidfCosineMatcher
 from semantic_skill_explorer.models.system2_verifier import (
     build_skeptical_verifier_prompt,
     combine_system1_system2,
@@ -236,12 +236,23 @@ def score_lexical_stress(ctx):
     suite = ctx["suite"]
     skills = ctx["skills"]
     adv_passages = [
-        PassageRecord(passage_id=c.case_id, resume_id=c.case_id, section="STRESS", text=c.text, char_start=0, char_end=len(c.text), word_count=len(c.text.split()))
+        PassageRecord(
+            passage_id=c.case_id,
+            resume_id=c.case_id,
+            group_id=c.case_id,
+            passage_index=0,
+            section="STRESS",
+            text=c.text,
+            normalized_text=c.text.lower(),
+            char_start=0,
+            char_end=len(c.text),
+            word_count=len(c.text.split()),
+        )
         for c in suite.cases
     ]
-    kw = ExactKeywordRetriever()
+    kw = ExactKeywordMatcher()
     kw.fit(adv_passages)
-    tf = TfidfRetriever()
+    tf = TfidfCosineMatcher()
     tf.fit(adv_passages)
     out = []
     for name, retr, qmode, thr in [
@@ -540,6 +551,7 @@ def main() -> None:
         run_worker_with_heartbeat(worker_path, "system2_cascade", repo_dir, cap_s=540)
 
     out_tar = "/content/colab_research_extensions.tar.gz"
+    (Path(repo_dir) / "results/colab_ext").mkdir(parents=True, exist_ok=True)
     run(["tar", "-czf", out_tar, "-C", repo_dir, "results/colab_ext"], cwd=repo_dir)
     print(f"PACKAGED {out_tar}: {Path(out_tar).stat().st_size / 1024:.1f} KB", flush=True)
 
