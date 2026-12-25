@@ -84,6 +84,10 @@ def main() -> None:
             page.get_by_role("heading", name="Confronto con gli ATS e 18 Modelli AI").wait_for(timeout=10000)
             snap("05_benchmarks_ats.png", 900)
 
+            page.get_by_role("button", name="Stress-Test & System 2").click()
+            page.wait_for_timeout(600)
+            snap("05b_stress_test_system2.png", 500)
+
             page.get_by_role("button", name="Revisione").click()
             page.get_by_role("heading", name="Revisione umana (casi dubbi)").wait_for(timeout=10000)
             snap("06_annotation_review.png", 500)

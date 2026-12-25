@@ -242,6 +242,8 @@ export interface BenchmarkResponse {
   local_llm_qa: Record<string, unknown>;
   ats_lexical_gap: Record<string, unknown>;
   opensource_ats_colab?: Record<string, unknown>;
+  research_extensions?: Record<string, unknown>;
+  clef_systemone_colab?: Record<string, unknown>;
   ats_contracts: Record<string, unknown>;
   real_ai_ats_guide: Array<{ platform: string; category: string; access: string; capability: string }>;
 }

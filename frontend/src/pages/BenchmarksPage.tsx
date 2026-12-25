@@ -44,7 +44,7 @@ function parsePairFirst(raw: unknown, fallback: number): number {
 export function BenchmarksPage() {
   const [data, setData] = useState<BenchmarkResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [subTab, setSubTab] = useState<"ats" | "sota" | "mil_qa" | "ablations">("ats");
+  const [subTab, setSubTab] = useState<"ats" | "stress" | "sota" | "mil_qa" | "ablations">("ats");
   const [catFilter, setCatFilter] = useState<string>("all");
   const [atsView, setAtsView] = useState<"chart" | "table">("chart");
   const [sotaView, setSotaView] = useState<"chart" | "table">("chart");
@@ -194,6 +194,24 @@ export function BenchmarksPage() {
         fp: Number(llm.candidate_false_positives_overall ?? 8),
         prAuc: Number(llm.mean_per_skill_candidate_pr_auc ?? 0.9524),
         latencyMs: Number(llm.latency_ms_per_cv ?? 2534.8),
+      });
+    }
+
+    const clefCand = (data.clef_systemone_colab?.jobresqa_candidate_default_05 as Record<string, unknown>) ?? null;
+    if (clefCand) {
+      const f = parsePairFirst(clefCand.candidates_recalled, 45);
+      rows.push({
+        id: "clef_flash_9b",
+        label: "Cloudflare/clef-flash (System One 9B, 0 tok)",
+        group: "System One 9B",
+        color: "#0EA5E9",
+        found: f,
+        missed: 65 - f,
+        total: 65,
+        missPct: Number(clefCand.candidate_miss_rate ?? 0.3077) * 100,
+        fp: Number(clefCand.candidate_false_positives_overall ?? 1),
+        prAuc: Number(clefCand.mean_per_skill_candidate_pr_auc ?? 0.9874),
+        latencyMs: Number(data.clef_systemone_colab?.cv_latency_ms_per_cv ?? 2129.6),
       });
     }
 
@@ -412,6 +430,7 @@ export function BenchmarksPage() {
           {(
             [
               ["ats", "Confronto ATS"],
+              ["stress", "Stress-Test & System 2"],
               ["sota", "18 Modelli AI"],
               ["mil_qa", "Livello CV & QA"],
               ["ablations", "Test dei componenti (8)"],
@@ -552,7 +571,186 @@ export function BenchmarksPage() {
         </div>
       )}
 
-      {/* Sub-tab 2: 18 Models */}
+      {/* Sub-tab 2: Stress-Test, System One (Clef-Flash 9B), Loss Ablation */}
+      {subTab === "stress" && (() => {
+        const ext = (data.research_extensions ?? {}) as Record<string, unknown>;
+        const clef = (data.clef_systemone_colab ?? {}) as Record<string, unknown>;
+        const clefRaw = (clef.stress_test_raw as Record<string, unknown>) ?? null;
+        const clefFc = (clef.stress_test_fail_closed as Record<string, unknown>) ?? null;
+        const clefPara = (clef.paraphrase_stability as Record<string, unknown>) ?? {};
+        const clefFair = (clef.fairness_parity as Record<string, unknown>) ?? {};
+        const lossRows = (ext.loss_ablation_and_stress as Array<Record<string, unknown>>) ?? [];
+        const lexRows = (ext.lexical_stress_baselines as Array<Record<string, unknown>>) ?? [];
+        const s2Alone = (ext.system2_stress_alone as Record<string, unknown>) ?? null;
+        const s2Casc = (ext.system1_to_system2_stress_cascade as Record<string, unknown>) ?? null;
+        const jrCasc = (ext.system1_to_system2_jobresqa_cascade as Record<string, unknown>) ?? null;
+
+        if (lossRows.length === 0 && !clefFc) {
+          return (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
+              Dati di stress-test italiano nativo e System One non ancora caricati sul server.
+            </div>
+          );
+        }
+
+        const LOSS_LABEL: Record<string, string> = {
+          sbert_it_pretrained: "SBERT-IT base (senza training)",
+          sbert_it_cosine_margin: "Loss Cosine Margin (111M)",
+          sbert_it_cosent: "Loss CoSENT Ranking (111M)",
+          sbert_it_hybrid_cosent_margin: "Loss Ibrida CoSENT + Margin",
+        };
+        const SLICE_KEYS: Array<[string, string]> = [
+          ["implicit_behavior", "Impliciti (acc.)"],
+          ["negation_trap", "Negazioni (acc.)"],
+          ["third_party_agent", "Terzi agenti (acc.)"],
+          ["keyword_stuffing_empty", "Keyword vuote (acc.)"],
+        ];
+        const winName = String(ext.system1_winner_name ?? "");
+        const winRow = lossRows.find((r) => String(r.model_name) === winName) ?? lossRows[lossRows.length - 1];
+        const jrStats = (jrCasc?.cascade_stats as Record<string, unknown>) ?? {};
+        const jrC1 = (jrCasc?.candidate_system1 as Record<string, unknown>) ?? {};
+        const jrC2 = (jrCasc?.candidate_cascade as Record<string, unknown>) ?? {};
+        const jrP1 = (jrCasc?.passage_system1 as Record<string, unknown>) ?? {};
+        const jrP2 = (jrCasc?.passage_cascade as Record<string, unknown>) ?? {};
+        const topPara = clefFc ? clefPara : ((winRow?.paraphrase_stability as Record<string, unknown>) ?? {});
+        const topFair = clefFc ? clefFair : ((winRow?.fairness_parity as Record<string, unknown>) ?? {});
+
+        const stressRows: Array<{ label: string; rep: Record<string, unknown>; highlight?: boolean }> = [
+          ...lexRows.map((r) => ({ label: String(r.model_name) === "exact_keyword" ? "Parola chiave secca" : "TF-IDF (lessicale)", rep: (r.stress_test as Record<string, unknown>) ?? {} })),
+          ...lossRows.map((r) => ({ label: LOSS_LABEL[String(r.model_name)] ?? String(r.model_name), rep: (r.stress_test as Record<string, unknown>) ?? {} })),
+        ];
+        if (clefRaw) stressRows.push({ label: "Cloudflare/clef-flash 9B Raw (System One, 0 tok)", rep: clefRaw });
+        if (clefFc) stressRows.push({ label: "Cloudflare/clef-flash 9B Fail-Closed (System One, 0 tok)", rep: clefFc, highlight: true });
+        if (s2Alone) stressRows.push({ label: "System 2 solo (Qwen 3B scettico)", rep: s2Alone });
+        if (s2Casc) stressRows.push({ label: "Cascata System 1 → System 2", rep: s2Casc });
+
+        return (
+          <div className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                  {clefFc ? "System One 9B (output_tokens: 0)" : "Chiamate LLM risparmiate"}
+                </div>
+                <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+                  {clefFc
+                    ? `Macro-F1 ${Number(clefFc.macro_f1 ?? 0).toFixed(3)}`
+                    : (jrStats.llm_calls_saved_pct !== undefined ? `${Number(jrStats.llm_calls_saved_pct).toFixed(1)}%` : "—")}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-600">
+                  {clefFc
+                    ? `Precision 25 CV: ${(Number((clef.jobresqa_candidate_default_05 as Record<string, unknown>)?.candidate_precision ?? 0) * 100).toFixed(1)}% (1/10 FP) · ${Number(clef.cv_latency_ms_per_cv ?? 0).toFixed(0)} ms/CV`
+                    : `System 2 chiamato su ${String(jrStats.routed_to_system2 ?? "—")} / ${String(jrStats.total_items ?? "2106")} frasi (25 CV)`}
+                </div>
+              </div>
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4">
+                <div className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Stabilità parafrasi (15 coppie)</div>
+                <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+                  {topPara.flip_rate !== undefined ? `${(Number(topPara.flip_rate) * 100).toFixed(0)}% flip` : "—"}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-600">
+                  Gap medio esplicita−implicita: {topPara.mean_score_gap_explicit_minus_implicit !== undefined ? Number(topPara.mean_score_gap_explicit_minus_implicit).toFixed(3) : "—"}
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="text-[11px] font-bold uppercase tracking-wide text-slate-600">Stabilità demografica / genere</div>
+                <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+                  {topFair.decision_flips !== undefined ? `${String(topFair.decision_flips)} / 12 flip` : "—"}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-600">
+                  Scarto medio: {topFair.mean_group_spread !== undefined ? Number(topFair.mean_group_spread).toFixed(4) : "—"} · max {topFair.max_group_spread !== undefined ? Number(topFair.max_group_spread).toFixed(4) : "—"}
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">Stress-test italiano nativo (60 casi: 30 positivi / 30 trappole)</h2>
+              <p className="mt-0.5 text-xs text-slate-500">Zero sovrapposizione con JobResQA: include sanità, retail, logistica, PA, manifattura e ristorazione.</p>
+              <table className="mt-3 w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-2 pr-3 font-semibold">Modello / Pipeline</th>
+                    <th className="py-2 pr-3 font-semibold">Macro-F1</th>
+                    {SLICE_KEYS.map(([k, lbl]) => (
+                      <th key={k} className="py-2 pr-3 font-semibold">{lbl}</th>
+                    ))}
+                    <th className="py-2 font-semibold">FPR trappole</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stressRows.map((row) => {
+                    const slices = (row.rep.slices as Record<string, Record<string, unknown>>) ?? {};
+                    return (
+                      <tr key={row.label} className={`border-b border-slate-100 last:border-0 ${row.highlight ? "bg-indigo-50/50 font-semibold" : ""}`}>
+                        <td className="py-2.5 pr-3 text-slate-900">{row.label}</td>
+                        <td className="py-2.5 pr-3 tabular-nums font-bold text-indigo-700">{row.rep.macro_f1 !== undefined ? Number(row.rep.macro_f1).toFixed(3) : "—"}</td>
+                        {SLICE_KEYS.map(([k]) => (
+                          <td key={k} className="py-2.5 pr-3 tabular-nums">
+                            {slices[k]?.accuracy !== undefined ? `${(Number(slices[k].accuracy) * 100).toFixed(0)}%` : "—"}
+                          </td>
+                        ))}
+                        <td className="py-2.5 tabular-nums text-slate-700">
+                          {row.rep.trap_fpr !== undefined ? `${(Number(row.rep.trap_fpr) * 100).toFixed(0)}%` : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <h2 className="text-sm font-bold text-slate-900">Confronto Loss Contrastiva (SBERT-IT 111M, T4)</h2>
+                <table className="mt-3 w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-2 font-semibold">Funzione loss</th>
+                      <th className="py-2 pr-2 font-semibold">PR-AUC pass.</th>
+                      <th className="py-2 pr-2 font-semibold">Trovate CV</th>
+                      <th className="py-2 font-semibold">FP/10</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lossRows.map((r) => (
+                      <tr key={String(r.model_name)} className={`border-b border-slate-100 last:border-0 ${String(r.model_name) === winName ? "bg-indigo-50/50 font-semibold" : ""}`}>
+                        <td className="py-2 pr-2 text-slate-900">{LOSS_LABEL[String(r.model_name)] ?? String(r.model_name)}</td>
+                        <td className="py-2 pr-2 tabular-nums font-bold text-indigo-700">{Number(r.jobresqa_passage_pr_auc ?? 0).toFixed(4)}</td>
+                        <td className="py-2 pr-2 tabular-nums">{String(r.jobresqa_cand_found ?? "—")}</td>
+                        <td className="py-2 tabular-nums">{String(r.jobresqa_cand_fp ?? "—")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {jrCasc && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <h2 className="text-sm font-bold text-slate-900">Cascata Selettiva su JobResQA (25 CV ciechi)</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">System 2 interviene solo sui casi dubbi o positivi proposti da System 1.</p>
+                  <div className="mt-3 space-y-2 text-xs">
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
+                      <span className="font-semibold text-slate-700">System 1 solo (passaggi)</span>
+                      <span className="tabular-nums">F1 <strong>{Number(jrP1.macro_f1 ?? 0).toFixed(3)}</strong> · Prec {Number(jrP1.precision ?? 0).toFixed(3)} · FP {String(jrP1.fp ?? "—")}</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-emerald-50/80 px-3.5 py-2.5">
+                      <span className="font-semibold text-emerald-900">Cascata S1 → S2 (passaggi)</span>
+                      <span className="tabular-nums">F1 <strong>{Number(jrP2.macro_f1 ?? 0).toFixed(3)}</strong> · Prec {Number(jrP2.precision ?? 0).toFixed(3)} · FP {String(jrP2.fp ?? "—")}</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
+                      <span className="font-semibold text-slate-700">Livello CV (S1 vs Cascata)</span>
+                      <span className="tabular-nums">
+                        {String(jrC1.found ?? "—")} ({String(jrC1.fp ?? "—")} FP) → <strong>{String(jrC2.found ?? "—")} ({String(jrC2.fp ?? "—")} FP)</strong>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Sub-tab 3: 18 Models */}
       {subTab === "sota" && (
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">

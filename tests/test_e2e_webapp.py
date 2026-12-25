@@ -120,6 +120,8 @@ def test_react_spa_all_six_routes_and_interactions(webapp_url: str, tmp_path: Pa
         page.get_by_role("button", name="Confronto ATS").click()
         page.get_by_role("heading", name="Confronto con gli ATS e 18 Modelli AI").wait_for(timeout=10000)
         page.get_by_text("Resume-Matcher v1.4").first.wait_for(timeout=10000)
+        page.get_by_role("button", name="Stress-Test & System 2").click()
+        page.wait_for_timeout(300)
         page.get_by_role("button", name="18 Modelli AI").click()
         page.get_by_text("Addestrati (nostri)").first.wait_for(timeout=10000)
         page.get_by_role("button", name="Livello CV & QA").click()

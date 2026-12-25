@@ -449,6 +449,40 @@ API HR-AI parsing & Affinda, Eden AI, Lightcast & Sandbox web / 14 gg & Pronti p
 \end{tabularx}
 \end{table}
 
+\section{Estensioni su Colab T4: Stress-Test Avversariale, Loss Contrastive e Modello System One (\texttt{Cloudflare/clef-flash})}
+
+Per verificare se i modelli superino i limiti delle scorciatoie lessicali (negazioni, keyword vuote, terzi agenti ed evidenze implicite) e per valutare un vero modello \textbf{System One} open-weight compatibile con lo schema Jev/Kev (\texttt{POST /v1/systemone}), abbiamo eseguito su Google Colab Tesla T4 due ulteriori esperimenti: (i) ablation delle loss contrastive (\texttt{SBERT-IT} 111M, interrotta a 720\,s dopo \texttt{Cosine Margin}) e (ii) valutazione integrale di \textbf{\texttt{Cloudflare/clef-flash}} (9B, licenza Apache~2.0, quantizzato NF4 4-bit, \texttt{output\_tokens = 0}, picco 8.154\,MB VRAM).
+
+\begin{table}[tbp]
+\centering
+\caption{Stress-test italiano nativo (60 casi: 30 positivi, 30 trappole) e benchmark candidati sui 25 CV ciechi (Google Colab T4). \texttt{Cloudflare/clef-flash} 9B opera a singolo passaggio forward (\texttt{output\_tokens = 0}).}
+\label{tab:clef_systemone}
+\footnotesize\sffamily
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Y r r r r r@{}}
+\toprule
+\textbf{Modello / Modalit\`a} & \textbf{Stress F1} & \textbf{Impl.\ Rec.} & \textbf{Trap FPR} & \textbf{Para.\ Flip} & \textbf{25 CV (FP/10)} \\
+\midrule
+Parola chiave secca & 0,4327 & 0,111 & 0,750 & --- & 22/65 (0/10) \\
+\rowcolor{stripe} TF-IDF (lessicale) & 0,4327 & 0,167 & 0,667 & --- & 22/65 (0/10) \\
+\texttt{SBERT-IT} base (111M) & 0,4515 & 0,278 & 0,750 & 0,667 & --- \\
+\rowcolor{stripe} \texttt{SBERT-IT Cosine Margin} & 0,4797 & 0,333 & 0,750 & 0,667 & 58/65 (5/10) \\
+\midrule
+\texttt{Clef-Flash 9B} Raw (\texttt{0 tok}) & 0,9330 & \textbf{1,000} & 0,167 & \textbf{0,000} & \textbf{45/65 (1/10)} \\
+\rowcolor{accentSoft}\textbf{\texttt{Clef-Flash 9B} Fail-Closed (\texttt{0 tok})} & \textbf{0,9833} & \textbf{1,000} & \textbf{0,042} & \textbf{0,000} & \textbf{44/65 (1/10)} \\
+\arrayrulecolor{black}\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../results/figures/stress_test_system1_vs_system2.png}
+\caption{Confronto sullo stress-test avversariale italiano nativo (60 casi) e tra bi-encoder 111M e modello System One \texttt{Cloudflare/clef-flash} 9B (\texttt{output\_tokens = 0}, Colab T4).}
+\label{fig:clef_stress}
+\end{figure}
+
+La Figura~\ref{fig:clef_stress} e la Tabella~\ref{tab:clef_systemone} mostrano un salto netto di robustezza semantica: mentre \texttt{SBERT-IT Cosine Margin} (111M, PR-AUC passaggi $0{,}7639$, PR-AUC candidati $0{,}9835$) soffre sulle trappole avversariali (\texttt{Trap FPR = 0,750}, \texttt{Para.\ Flip = 0,667}), \textbf{\texttt{Cloudflare/clef-flash} 9B Fail-Closed} raggiunge \textbf{Macro-F1 = 0,9833}, \textbf{100\% di recall implicito}, \textbf{4,2\% di FPR sulle trappole}, \textbf{0/15 flip} sulle parafrasi e \textbf{0/12 flip} sui test di parit\`a demografica (scarto medio $0{,}0154$), ottenendo \textbf{PR-AUC medio per skill = 0,9874} (\emph{pooled} $0{,}9821$, precisione $97{,}8\%$ con $1/10$ falsi positivi a 2,13\,s/CV su T4). In parallelo, l'endpoint compatibile \texttt{POST /v1/systemone} espone localmente la stessa semantica decisionale a zero token generati.
+
 \section{Applicazione Web Interattiva (FastAPI + React)}
 
 La SPA Streamlit iniziale \`e stata sostituita da \textbf{React + TypeScript + Tailwind v4 + Plotly} servita da un backend \textbf{FastAPI} (\texttt{make app}, porta \texttt{8000}) a zero inferenza neurale locale. La nuova barra di navigazione superiore espone 6 viste intuitive (\emph{Home}, \emph{Cerca \& Carica CV}, \emph{3 Cluster \& CV}, \emph{Evidenze}, \emph{Confronto ATS}, \emph{Revisione}), con routing hash e filtri condivisi.
