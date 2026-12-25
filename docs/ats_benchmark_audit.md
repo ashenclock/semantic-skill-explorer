@@ -38,7 +38,7 @@ To quantify *how much* keyword-only ATS search misses on realistic Italian behav
 | **`ats_sql_like_canonical`** *(Frappe `like` / Zoho `word` proxy)* | `lexical_ats_semantics_proxy` | `0.3385` | `43 / 65` | **`66.2%`** *(teamwork: `90.0%`)* | `0.1195` | **`0.0050`** |
 | **`ats_boolean_expanded`** *(Boolean OR, 110 ESCO synonyms/cues)* | `lexical_ats_semantics_proxy` | `0.5385` | `30 / 65` | **`46.2%`** | `0.1992` | **`0.0800`** |
 | **`tri_backbone_gated_mil`** *(Semantic Skill Explorer, résumé-level)* | Real Executed (Blind Panel) | **`0.8154`** | `12 / 65` *(`53/65` found)* | **`18.5%`** *(PR-AUC `0.9339`)* | — | — |
-| **`finetuned_v2_hardneg`** *(Semantic Skill Explorer, passage-level)* | Real Executed (Blind Panel) | — | — | — | — | **`0.6450`** *(F2 cal.; Macro-F1 `0.8220`, PR-AUC `0.7412`)* |
+| **`best_small_sota`** *(110M, `max_p cos >= 0.600` tuned on dev fold 1, zero leakage)* | Real Executed (Blind Panel) | **`0.8462`** | **`10 / 65`** *(`55/65` found; `4/10` FP, Prec `0.932`, F1 `0.887`)* | **`15.4%`** *(Mean PR-AUC `0.9822`; lead `22/22`, team `17/20`, ps `16/23`)* | — | **`0.630–0.645`** *(passage F2 cal.)* |
 
 > **Important disclaimer:** This proxy measures **only** the gap between keyword/SQL-LIKE/Boolean ATS search semantics and dense/MIL semantic retrieval. It does **not** claim to benchmark proprietary UI-only AI ranking features (Workday, Harly BYOK dashboard scoring, or Zoho Recruit UI AI).
 
@@ -51,6 +51,8 @@ To answer *"how can we test real AI-enabled ATS platforms?"*, the table below se
 | Platform / API | Type | AI Semantic Capability | Public Sandbox / Free Trial | How to Test Reproducibly (Synthetic CVs Only) |
 |---|---|---|---|---|
 | **Affinda** (`affinda/resume-parser`) | HR-AI Parsing & Matching API | Resume parsing + semantic skill normalization + match scoring | **Yes** — Web sandbox (no signup), 14-day hosted API trial, **self-hosted Docker trial license** | Upload synthetic Italian CVs (`ats/base.py`) to the hosted trial or Docker container; compare normalized skill output vs our ESCO v1.2.0 ground truth |
+| **Eden AI** (`edenai.co`) | Unified HR-AI API Aggregator | Multi-engine resume parser & semantic embeddings under 1 REST key | **Yes** — Free developer sandbox credits | Compare multiple parser backends side by side with the same synthetic Italian CVs |
+| **OpenResume** (`xitanggg/open-resume`) | Open-source Parser & ATS Check | Client-side PDF formatting & keyword extraction test | **Free & Open-Source** (runs locally/in browser) | Check ATS text extraction quality on synthetic Italian PDFs |
 | **Textkernel / Sovren** | Enterprise HR-AI Search & Match | Multilingual parsing (29+ languages) + semantic matching engine | **Demo/Trial via sales** (no instant self-serve API key) | Request a PoC sandbox key, then run synthetic CVs against Italian JDs (`job_description`) |
 | **TechWolf Skill Engine** | Enterprise Skill Intelligence | Ontology-backed skill inference across HR systems | **PoC via sales** (closed SaaS) | **Open-weight proxy already benchmarked head-to-head!** We evaluate `TechWolf/JobBERT-v3` and `TechWolf/ConTeXT-Skill-Extraction-base` directly on Colab T4 against our exact 25 held-out Italian CVs |
 | **Lightcast Open Skills** | Skill Taxonomy API | Standardized skill dictionary & normalization | Developer account / licensing tiers | Map extracted Italian skills to Lightcast IDs alongside EU ESCO v1.2.0 URIs |

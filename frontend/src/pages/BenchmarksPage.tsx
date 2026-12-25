@@ -181,38 +181,123 @@ export function BenchmarksPage() {
         </div>
       )}
 
-      {subTab === "ats" && (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-bold text-slate-900">Guida verifica su ATS / HR-AI reali (solo CV sintetici)</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Harly, Frappe HR e Zoho Recruit non espongono API pubbliche di semantic matching a livello di passaggio; sotto le alternative reali testabili.
-            </p>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3 font-semibold">Piattaforma</th>
-                    <th className="py-2 pr-3 font-semibold">Categoria</th>
-                    <th className="py-2 pr-3 font-semibold">Accesso</th>
-                    <th className="py-2 font-semibold">Capacità</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.real_ai_ats_guide.map((g) => (
-                    <tr key={g.platform} className="border-b border-slate-100 last:border-0">
-                      <td className="py-2.5 pr-3 font-bold text-slate-900">{g.platform}</td>
-                      <td className="py-2.5 pr-3 text-slate-600">{g.category}</td>
-                      <td className="py-2.5 pr-3 text-indigo-700">{g.access}</td>
-                      <td className="py-2.5 text-slate-700">{g.capability}</td>
+      {subTab === "ats" && (() => {
+        const refs = (data.ats_lexical_gap.semantic_pipeline_references as Record<string, Record<string, unknown>>) ?? {};
+        const lexFilters = (data.ats_lexical_gap.lexical_ats_filters as Array<Record<string, unknown>>) ?? [];
+        const sotaCand = refs.best_small_sota_candidate_level as Record<string, unknown> | undefined;
+        const sotaRaw = (sotaCand?.raw_dev_threshold as Record<string, unknown>) ?? {};
+        const sotaF2 = (sotaCand?.calibrated_f2_operating_point as Record<string, unknown>) ?? {};
+        const triMil = refs.tri_backbone_gated_mil as Record<string, unknown> | undefined;
+        const sqlF = lexFilters.find((x) => x.filter_name === "ats_sql_like_canonical");
+        const boolF = lexFilters.find((x) => x.filter_name === "ats_boolean_expanded");
+        const compRows = [
+          {
+            name: "ATS SQL-LIKE canonico (proxy Frappe/Zoho)",
+            found: sqlF ? `${65 - Number(String(sqlF.candidates_missed_overall ?? "43 / 65").split("/")[0].trim())} / 65` : "22 / 65",
+            missed: sqlF ? `${(Number(sqlF.candidate_miss_rate ?? 0.6615) * 100).toFixed(1)}%` : "66.2%",
+            fp: `${Number(sqlF?.candidate_false_positives_overall ?? 0)} / 10`,
+            prAuc: "—",
+            highlight: false,
+          },
+          {
+            name: "ATS Booleano OR (110 sinonimi ESCO)",
+            found: boolF ? `${65 - Number(String(boolF.candidates_missed_overall ?? "30 / 65").split("/")[0].trim())} / 65` : "35 / 65",
+            missed: boolF ? `${(Number(boolF.candidate_miss_rate ?? 0.4615) * 100).toFixed(1)}%` : "46.2%",
+            fp: `${Number(boolF?.candidate_false_positives_overall ?? 0)} / 10`,
+            prAuc: "—",
+            highlight: false,
+          },
+          {
+            name: "Tri-Backbone Gated MIL (nostro, livello CV)",
+            found: String(triMil?.candidates_recalled ?? "53 / 65"),
+            missed: triMil ? `${((1 - Number(triMil.candidate_recall_overall ?? 0.8154)) * 100).toFixed(1)}%` : "18.5%",
+            fp: "—",
+            prAuc: triMil ? Number(triMil.mean_pr_auc ?? 0.9339).toFixed(4) : "0.9339",
+            highlight: false,
+          },
+          {
+            name: `Best Small SOTA 110M (F2 cal. p≥${sotaF2.threshold ?? 0.25})`,
+            found: String(sotaF2.candidates_recalled ?? "54 / 65"),
+            missed: sotaF2.candidate_miss_rate !== undefined ? `${(Number(sotaF2.candidate_miss_rate) * 100).toFixed(1)}%` : "16.9%",
+            fp: `${Number(sotaF2.candidate_false_positives_overall ?? 5)} / 10`,
+            prAuc: sotaCand ? Number(sotaCand.mean_per_skill_candidate_pr_auc ?? 0.9822).toFixed(4) : "0.9822",
+            highlight: false,
+          },
+          {
+            name: `Best Small SOTA 110M (soglia dev cos≥${sotaRaw.threshold ?? 0.6})`,
+            found: String(sotaRaw.candidates_recalled ?? "55 / 65"),
+            missed: sotaRaw.candidate_miss_rate !== undefined ? `${(Number(sotaRaw.candidate_miss_rate) * 100).toFixed(1)}%` : "15.4%",
+            fp: `${Number(sotaRaw.candidate_false_positives_overall ?? 4)} / 10`,
+            prAuc: sotaCand ? Number(sotaCand.mean_per_skill_candidate_pr_auc ?? 0.9822).toFixed(4) : "0.9822",
+            highlight: true,
+          },
+        ];
+        return (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">
+                Candidati Trovati vs Persi (25 CV held-out · 65 coppie vere, 10 negative)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Soglie del nostro modello fissate esclusivamente sul dev fold 1 (zero leakage sul test cieco). Leadership: 22/22, Teamwork: 17/20, Problem solving: 16/23.
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-3 font-semibold">Sistema</th>
+                      <th className="py-2 pr-3 font-semibold">Trovati</th>
+                      <th className="py-2 pr-3 font-semibold">Persi</th>
+                      <th className="py-2 pr-3 font-semibold">Falsi Positivi</th>
+                      <th className="py-2 font-semibold">PR-AUC medio CV</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {compRows.map((row) => (
+                      <tr key={row.name} className={`border-b border-slate-100 last:border-0 ${row.highlight ? "bg-indigo-50/50 font-semibold" : ""}`}>
+                        <td className="py-2.5 pr-3 text-slate-900">{row.name}</td>
+                        <td className="py-2.5 pr-3 tabular-nums text-emerald-700 font-bold">{row.found}</td>
+                        <td className="py-2.5 pr-3 tabular-nums text-slate-800">{row.missed}</td>
+                        <td className="py-2.5 pr-3 tabular-nums text-slate-600">{row.fp}</td>
+                        <td className="py-2.5 tabular-nums text-indigo-700 font-bold">{row.prAuc}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">Guida verifica su ATS / HR-AI reali (solo CV sintetici)</h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Harly, Frappe HR e Zoho Recruit non espongono API pubbliche di semantic matching a livello di passaggio; sotto le alternative reali testabili gratis o in sandbox.
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-3 font-semibold">Piattaforma</th>
+                      <th className="py-2 pr-3 font-semibold">Categoria</th>
+                      <th className="py-2 pr-3 font-semibold">Accesso</th>
+                      <th className="py-2 font-semibold">Capacità</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.real_ai_ats_guide.map((g) => (
+                      <tr key={g.platform} className="border-b border-slate-100 last:border-0">
+                        <td className="py-2.5 pr-3 font-bold text-slate-900">{g.platform}</td>
+                        <td className="py-2.5 pr-3 text-slate-600">{g.category}</td>
+                        <td className="py-2.5 pr-3 text-indigo-700">{g.access}</td>
+                        <td className="py-2.5 text-slate-700">{g.capability}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {subTab === "mil_qa" && (
         <div className="grid gap-4 md:grid-cols-2">

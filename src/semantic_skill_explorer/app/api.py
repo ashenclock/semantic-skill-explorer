@@ -67,6 +67,18 @@ REAL_AI_ATS_GUIDE: list[dict[str, str]] = [
         "capability": "Estrazione skill & matching API documentato (usare solo CV sintetici)",
     },
     {
+        "platform": "Eden AI",
+        "category": "AI API Aggregator (Parser + Match)",
+        "access": "Free tier developer sandbox",
+        "capability": "Test multi-provider di resume parsing con una sola API REST",
+    },
+    {
+        "platform": "OpenResume",
+        "category": "Open-Source Parser (client-side)",
+        "access": "Gratis (browser / local)",
+        "capability": "Verifica leggibilità PDF e struttura estrattiva per ATS classici",
+    },
+    {
         "platform": "Textkernel / Sovren",
         "category": "Commercial Semantic Match",
         "access": "Account PoC / sandbox aziendale",

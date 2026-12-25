@@ -20,9 +20,19 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+import numpy as np
+from sklearn.metrics import average_precision_score
+
+from semantic_skill_explorer.app.clustering import load_cached_model_matrices
 from semantic_skill_explorer.config import load_config, resolve_path
 from semantic_skill_explorer.data.annotations import load_annotations_csv
+from semantic_skill_explorer.data.splits import load_split_manifest
 from semantic_skill_explorer.data.taxonomy import load_taxonomy
+from semantic_skill_explorer.evaluation.calibration import (
+    PerSkillCalibrator,
+    select_operating_points_on_dev,
+)
+from semantic_skill_explorer.evaluation.metrics import tune_threshold_on_dev
 from semantic_skill_explorer.schemas import PassageRecord, SkillDefinition
 
 # Canonical IT/EN skill labels reflecting realistic recruiter keyword queries in SQL/LIKE ATS filters
@@ -132,6 +142,156 @@ def _score_filter(
     }
 
 
+def _summarize_candidate_preds(
+    keys: list[tuple[str, str]],
+    y_cand: np.ndarray,
+    preds: np.ndarray,
+    skills: list[SkillDefinition],
+    threshold_value: float,
+) -> dict[str, Any]:
+    tp_c = int(np.sum((preds == 1) & (y_cand == 1)))
+    fn_c = int(np.sum((preds == 0) & (y_cand == 1)))
+    fp_c = int(np.sum((preds == 1) & (y_cand == 0)))
+    tot_pos = tp_c + fn_c
+    rec = tp_c / max(1, tot_pos)
+    prec = tp_c / max(1, tp_c + fp_c)
+    f1 = (2.0 * prec * rec) / max(1e-9, prec + rec)
+    by_skill: dict[str, Any] = {}
+    for sk in skills:
+        ix = [i for i, k in enumerate(keys) if k[1] == sk.skill_id]
+        stp = int(np.sum((preds[ix] == 1) & (y_cand[ix] == 1)))
+        stot = int(np.sum(y_cand[ix] == 1))
+        sfp = int(np.sum((preds[ix] == 1) & (y_cand[ix] == 0)))
+        by_skill[sk.skill_id] = {
+            "candidate_true_positives": stot,
+            "candidate_recalled": stp,
+            "candidate_missed": stot - stp,
+            "candidate_recall": round(stp / max(1, stot), 4),
+            "candidate_false_positives": sfp,
+        }
+    return {
+        "threshold": round(float(threshold_value), 4),
+        "candidates_recalled": f"{tp_c} / {tot_pos}",
+        "candidates_missed": f"{fn_c} / {tot_pos}",
+        "candidate_recall_overall": round(rec, 4),
+        "candidate_miss_rate": round(1.0 - rec, 4),
+        "candidate_false_positives_overall": fp_c,
+        "candidate_precision": round(prec, 4),
+        "candidate_f1": round(f1, 4),
+        "by_skill": by_skill,
+    }
+
+
+def _score_cached_sota_candidate_level(
+    passages: list[PassageRecord],
+    skills: list[SkillDefinition],
+    processed_dir: Any,
+    ann_dir: Any,
+    cfg: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Evaluate cached `best_small_sota` at candidate level using dev-fold-1 thresholds only."""
+    dev_csv = ann_dir / "llm_panel_silver_dev.csv"
+    test_csv = ann_dir / "llm_panel_silver_test.csv"
+    split_path = processed_dir / "splits.json"
+    if not (dev_csv.exists() and test_csv.exists() and split_path.exists()):
+        return None
+    try:
+        p_mat, q_mat, p_src, q_src = load_cached_model_matrices(
+            "best_small_sota", passages, skills, config=cfg
+        )
+    except FileNotFoundError:
+        return None
+
+    manifest = load_split_manifest(split_path)
+    dev_anns = load_annotations_csv(dev_csv)
+    test_anns = load_annotations_csv(test_csv)
+    cal_rids = {rid for rid, fold in manifest.dev_folds.items() if fold == 1}
+    test_rids = set(manifest.test_resume_ids)
+    dev_lookup = {(a.passage_id, a.skill_id): a for a in dev_anns}
+    test_lookup = {(a.passage_id, a.skill_id): a for a in test_anns}
+    pid_to_idx = {p.passage_id: i for i, p in enumerate(passages)}
+    sims = p_mat @ q_mat.T
+
+    cy, cs, csk = [], [], []
+    for p in passages:
+        if p.resume_id not in cal_rids:
+            continue
+        for s_idx, sk in enumerate(skills):
+            ann = dev_lookup.get((p.passage_id, sk.skill_id))
+            if ann is not None:
+                cy.append(int(ann.label))
+                cs.append(float(sims[pid_to_idx[p.passage_id], s_idx]))
+                csk.append(sk.skill_id)
+
+    raw_dev_thr = tune_threshold_on_dev(np.array(cs), np.array(cy))
+    cal = PerSkillCalibrator(method="platt").fit(np.array(cs), np.array(cy), csk)
+    cp = cal.predict_proba(np.array(cs), csk)
+
+    ty, ts, tsk, te, t_pids = [], [], [], [], []
+    for p in passages:
+        if p.resume_id not in test_rids:
+            continue
+        for s_idx, sk in enumerate(skills):
+            ann = test_lookup.get((p.passage_id, sk.skill_id))
+            if ann is not None:
+                ty.append(int(ann.label))
+                ts.append(float(sims[pid_to_idx[p.passage_id], s_idx]))
+                tsk.append(sk.skill_id)
+                te.append(ann.evidence_explicitness)
+                t_pids.append((p.resume_id, p.passage_id, sk.skill_id))
+
+    tp = cal.predict_proba(np.array(ts), tsk)
+    ops = select_operating_points_on_dev(cp, np.array(cy), tp, np.array(ty), eval_explicitness=te)
+
+    by_cand_raw: dict[tuple[str, str], float] = {}
+    by_cand_prob: dict[tuple[str, str], float] = {}
+    by_cand_true: dict[tuple[str, str], int] = {}
+    for (rid, _, sid), y, s, pr in zip(t_pids, ty, ts, tp, strict=True):
+        key = (rid, sid)
+        by_cand_raw[key] = max(by_cand_raw.get(key, -1e9), s)
+        by_cand_prob[key] = max(by_cand_prob.get(key, -1e9), float(pr))
+        by_cand_true[key] = max(by_cand_true.get(key, 0), y)
+
+    keys = sorted(by_cand_true.keys())
+    y_cand = np.array([by_cand_true[k] for k in keys])
+    s_cand = np.array([by_cand_raw[k] for k in keys])
+    p_cand = np.array([by_cand_prob[k] for k in keys])
+
+    per_skill_pr_auc = {
+        sk.skill_id: round(
+            float(
+                average_precision_score(
+                    y_cand[[i for i, k in enumerate(keys) if k[1] == sk.skill_id]],
+                    s_cand[[i for i, k in enumerate(keys) if k[1] == sk.skill_id]],
+                )
+            ),
+            4,
+        )
+        for sk in skills
+    }
+    f2_thr = float(ops["high_recall_f2"]["threshold_prob"])
+
+    return {
+        "level": "candidate_resume_level",
+        "model_name": "best_small_sota",
+        "matrix_source": p_src,
+        "skill_vector_source": q_src,
+        "threshold_source": "dev_fold1_zero_leakage",
+        "total_candidate_skill_pairs": len(keys),
+        "true_positives": int(y_cand.sum()),
+        "true_negatives": int((1 - y_cand).sum()),
+        "pooled_candidate_pr_auc": round(float(average_precision_score(y_cand, s_cand)), 4),
+        "mean_per_skill_candidate_pr_auc": round(float(np.mean(list(per_skill_pr_auc.values()))), 4),
+        "per_skill_pr_auc": per_skill_pr_auc,
+        "raw_dev_threshold": _summarize_candidate_preds(
+            keys, y_cand, (s_cand >= raw_dev_thr).astype(int), skills, float(raw_dev_thr)
+        ),
+        "calibrated_f2_operating_point": _summarize_candidate_preds(
+            keys, y_cand, (p_cand >= f2_thr).astype(int), skills, f2_thr
+        ),
+    }
+
+
 def main() -> None:
     cfg = load_config("configs/default.yaml")
     processed_dir = resolve_path(cfg["dataset"]["processed_dir"])
@@ -205,6 +365,10 @@ def main() -> None:
             if row.get("model_name") in ("finetuned_v2_hardneg", "hybrid_rrf_v2", "hybrid_rrf_v2_rerank", "bge_m3_zeroshot"):
                 semantic_refs[row["model_name"]] = row
 
+    sota_cand = _score_cached_sota_candidate_level(passages, skills, processed_dir, ann_dir, cfg)
+    if sota_cand is not None:
+        semantic_refs["best_small_sota_candidate_level"] = sota_cand
+
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "execution_mode": "lexical_ats_semantics_proxy",
@@ -226,6 +390,8 @@ def main() -> None:
     print(json.dumps(payload["lexical_ats_filters"], indent=2, ensure_ascii=False))
     if "tri_backbone_gated_mil" in semantic_refs:
         print("Semantic ref (tri_backbone_gated_mil):", semantic_refs["tri_backbone_gated_mil"])
+    if "best_small_sota_candidate_level" in semantic_refs:
+        print("Semantic ref (best_small_sota_candidate_level):", json.dumps(semantic_refs["best_small_sota_candidate_level"], indent=2))
     print(f"Saved: {out_path}")
 
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T20:13:32.045711+00:00",
+  "generated_at": "2026-12-25T11:34:44.588224+00:00",
   "execution_mode": "lexical_ats_semantics_proxy",
   "is_live_ats_api_call": false,
   "label_source": "silver_weak",
@@ -217,6 +217,89 @@
       "ndcg@10": 0.5478,
       "p@5": 0.8667,
       "latency_ms": 1199.0
+    },
+    "best_small_sota_candidate_level": {
+      "level": "candidate_resume_level",
+      "model_name": "best_small_sota",
+      "matrix_source": "disk_npz_cache",
+      "skill_vector_source": "sqlite_cache",
+      "threshold_source": "dev_fold1_zero_leakage",
+      "total_candidate_skill_pairs": 75,
+      "true_positives": 65,
+      "true_negatives": 10,
+      "pooled_candidate_pr_auc": 0.9725,
+      "mean_per_skill_candidate_pr_auc": 0.9822,
+      "per_skill_pr_auc": {
+        "leadership": 0.992,
+        "teamwork": 0.9746,
+        "problem_solving": 0.9801
+      },
+      "raw_dev_threshold": {
+        "threshold": 0.5996,
+        "candidates_recalled": "55 / 65",
+        "candidates_missed": "10 / 65",
+        "candidate_recall_overall": 0.8462,
+        "candidate_miss_rate": 0.1538,
+        "candidate_false_positives_overall": 4,
+        "candidate_precision": 0.9322,
+        "candidate_f1": 0.8871,
+        "by_skill": {
+          "leadership": {
+            "candidate_true_positives": 22,
+            "candidate_recalled": 22,
+            "candidate_missed": 0,
+            "candidate_recall": 1.0,
+            "candidate_false_positives": 2
+          },
+          "teamwork": {
+            "candidate_true_positives": 20,
+            "candidate_recalled": 17,
+            "candidate_missed": 3,
+            "candidate_recall": 0.85,
+            "candidate_false_positives": 1
+          },
+          "problem_solving": {
+            "candidate_true_positives": 23,
+            "candidate_recalled": 16,
+            "candidate_missed": 7,
+            "candidate_recall": 0.6957,
+            "candidate_false_positives": 1
+          }
+        }
+      },
+      "calibrated_f2_operating_point": {
+        "threshold": 0.25,
+        "candidates_recalled": "54 / 65",
+        "candidates_missed": "11 / 65",
+        "candidate_recall_overall": 0.8308,
+        "candidate_miss_rate": 0.1692,
+        "candidate_false_positives_overall": 5,
+        "candidate_precision": 0.9153,
+        "candidate_f1": 0.871,
+        "by_skill": {
+          "leadership": {
+            "candidate_true_positives": 22,
+            "candidate_recalled": 22,
+            "candidate_missed": 0,
+            "candidate_recall": 1.0,
+            "candidate_false_positives": 3
+          },
+          "teamwork": {
+            "candidate_true_positives": 20,
+            "candidate_recalled": 18,
+            "candidate_missed": 2,
+            "candidate_recall": 0.9,
+            "candidate_false_positives": 2
+          },
+          "problem_solving": {
+            "candidate_true_positives": 23,
+            "candidate_recalled": 14,
+            "candidate_missed": 9,
+            "candidate_recall": 0.6087,
+            "candidate_false_positives": 0
+          }
+        }
+      }
     }
   }
 }
