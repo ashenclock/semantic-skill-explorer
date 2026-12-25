@@ -87,9 +87,20 @@ def main():
     print(f"[clef] Downloaded snapshot in {perf_counter()-t_dl:.1f}s -> {model_path}", flush=True)
 
     t_ld = perf_counter()
-    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    model, processor = load_release_model(model_path, device="cuda", dtype=dtype)
-    print(f"[clef] Loaded Cloudflare/clef-flash ({dtype}) in {perf_counter()-t_ld:.1f}s", flush=True)
+    vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
+    dtype = torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.is_bf16_supported() and vram_gb >= 22.0) else torch.float16
+    extra_kw = {}
+    if torch.cuda.is_available() and vram_gb < 22.0:
+        from transformers import BitsAndBytesConfig
+        extra_kw["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.float16,
+        )
+        print(f"[clef] VRAM={vram_gb:.1f} GB < 22 GB -> using 4-bit NF4 backbone + fp16 joint head.", flush=True)
+    model, processor = load_release_model(model_path, device="cuda", dtype=dtype, **extra_kw)
+    print(f"[clef] Loaded Cloudflare/clef-flash ({dtype}, vram={vram_gb:.1f}GB, quant={bool(extra_kw)}) in {perf_counter()-t_ld:.1f}s", flush=True)
 
     suite = load_italian_adversarial_suite()
 
@@ -238,7 +249,7 @@ def main() -> None:
     repo_dir = "/content/semantic-skill-explorer"
     if not os.path.exists(repo_dir):
         run(["git", "clone", "--depth", "1", "https://github.com/ashenclock/semantic-skill-explorer.git", repo_dir])
-    run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=5.5.0", "accelerate", "safetensors", "huggingface_hub", "pillow", "pydantic", "pyyaml", "scikit-learn", "pandas", "numpy", "rank-bm25", "gensim", "pymupdf", "umap-learn", "httpx"])
+    run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=5.5.0", "accelerate", "bitsandbytes", "safetensors", "huggingface_hub", "pillow", "pydantic", "pyyaml", "scikit-learn", "pandas", "numpy", "rank-bm25", "gensim", "pymupdf", "umap-learn", "httpx"])
     run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "-e", "."], cwd=repo_dir)
 
     worker = Path("/content/clef_worker.py")
