@@ -1,0 +1,1013 @@
+{
+  "version": "1.0.0",
+  "language": "it",
+  "provenance": "synthetic_native_italian_zero_jobresqa_overlap",
+  "cases": [
+    {
+      "case_id": "L01",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "logistica",
+      "text": "Ho riorganizzato i turni di 14 magazzinieri e definito le priorità giornaliere durante il picco natalizio, riducendo i ritardi di spedizione del 28%.",
+      "rationale": "Coordinates 14 workers, sets priorities, measurable outcome without saying leadership."
+    },
+    {
+      "case_id": "L02",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "sanità",
+      "text": "Nominata referente del reparto ambulatoriale, ho formato sei nuove infermiere e introdotto briefing mattutini di dieci minuti per distribuire i casi urgenti.",
+      "rationale": "Onboards 6 staff and directs triage briefings."
+    },
+    {
+      "case_id": "L03",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "ristorazione",
+      "text": "Durante l'assenza trimestrale del direttore di sala ho gestito cassa, fornitori e assegnazione dei tavoli per una brigata di nove persone.",
+      "rationale": "Assumed operational command of a 9-person staff."
+    },
+    {
+      "case_id": "L04",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "pmi_edile",
+      "text": "Ho guidato l'avvio di tre cantieri residenziali assegnando scadenze ai subappaltatori e sbloccando personalmente le forniture ferme in dogana.",
+      "rationale": "Directs subcontractors and owns delivery milestones."
+    },
+    {
+      "case_id": "L05",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "retail",
+      "text": "Nel punto vendita di Bologna ho seguito il percorso di crescita di quattro addetti junior fino alla gestione autonoma dell'apertura negozio.",
+      "rationale": "Mentors and develops four junior associates to autonomy."
+    },
+    {
+      "case_id": "L06",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "pubblica_amm",
+      "text": "Ho presieduto il tavolo tecnico tra ufficio anagrafe e servizi digitali, chiudendo il piano trimestrale con due settimane di anticipo.",
+      "rationale": "Chairs cross-office committee and drives schedule completion."
+    },
+    {
+      "case_id": "L07",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "manifattura",
+      "text": "Leadership di reparto su 22 operatori CNC: ho ridefinito i controlli qualità di turno abbattendo gli scarti del 15%.",
+      "rationale": "Explicit keyword supported by team size and measurable outcome."
+    },
+    {
+      "case_id": "L08",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "finanza",
+      "text": "Ho esercitato la leadership di un gruppo di cinque analisti nel passaggio al nuovo sistema di chiusura contabile mensile.",
+      "rationale": "Explicit leadership grounded in migration ownership."
+    },
+    {
+      "case_id": "L09",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "software_pmi",
+      "text": "Ruolo di team lead su un gruppo di sette sviluppatori: ho introdotto code review obbligatorie e ridotto i bug in rilascio del 40%.",
+      "rationale": "Explicit team lead with concrete practice and impact."
+    },
+    {
+      "case_id": "L10",
+      "skill_id": "leadership",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "eventi",
+      "text": "Coordinamento e guida del team allestimento durante la fiera annuale (18 persone, tre padiglioni, zero ritardi all'apertura).",
+      "rationale": "Explicit guidance grounded in event scale and outcome."
+    },
+    {
+      "case_id": "L11",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "retail",
+      "text": "Non ho mai coordinato altri colleghi né gestito turni del personale: mi occupavo esclusivamente della sistemazione degli scaffali.",
+      "rationale": "Explicit negation of leadership."
+    },
+    {
+      "case_id": "L12",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "stage_hr",
+      "text": "Nessuna responsabilità di gestione del team o di supervisione operativa; il tirocinio era focalizzato sull'archiviazione dei contratti.",
+      "rationale": "Explicit absence of leadership responsibility."
+    },
+    {
+      "case_id": "L13",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "pmi_admin",
+      "text": "Senza ruoli di direzione o coordinamento risorse, ho svolto solo data entry autonomo per la contabilità passiva.",
+      "rationale": "Explicitly denies directing resources."
+    },
+    {
+      "case_id": "L14",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "sanità",
+      "text": "Lavoravo in un reparto guidato da una caposala molto esperta che organizzava i turni e motivava tutto il personale infermieristico.",
+      "rationale": "Leadership performed by the head nurse, not the candidate."
+    },
+    {
+      "case_id": "L15",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "finanza",
+      "text": "Il responsabile d'area dirigeva un team di dodici consulenti mentre io ricevevo la lista settimanale dei report da stampare.",
+      "rationale": "Area manager leads; candidate only prints reports."
+    },
+    {
+      "case_id": "L16",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "logistica",
+      "text": "Affiancavo il capoturno che prendeva decisioni sulle priorità di carico e coordinava gli autisti in partenza.",
+      "rationale": "Shift leader acts; candidate only shadows."
+    },
+    {
+      "case_id": "L17",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "keyword_stuffing_empty",
+      "domain": "generale",
+      "text": "Competenze trasversali: leadership carismatica, gestione team, visione strategica, orientamento al risultato, decision making.",
+      "rationale": "Bare buzzword list without any concrete episode."
+    },
+    {
+      "case_id": "L18",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "keyword_stuffing_empty",
+      "domain": "generale",
+      "text": "Team Manager. Responsabile. Leader naturale con forti doti gestionali e carisma innato.",
+      "rationale": "Isolated titles and self-praising adjectives only."
+    },
+    {
+      "case_id": "L19",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "non_skill_hard_distractor",
+      "domain": "manifattura",
+      "text": "Ho redatto in autonomia il manuale d'uso delle macchine confezionatrici aggiornando gli schemi elettrici in formato CAD.",
+      "rationale": "Technical solo documentation, no leadership."
+    },
+    {
+      "case_id": "L20",
+      "skill_id": "leadership",
+      "label": 0,
+      "slice_name": "non_skill_hard_distractor",
+      "domain": "logistica",
+      "text": "Ho eseguito il controllo visivo dei pallet in ingresso registrando il peso sul gestionale aziendale prima dell'archiviazione.",
+      "rationale": "Routine solo inspection task."
+    },
+    {
+      "case_id": "T01",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "sanità",
+      "text": "Durante il turno notturno ho affiancato i medici di guardia e gli OSS scambiando consegne strutturate a ogni cambio turno per evitare errori terapeutici.",
+      "rationale": "Structured cross-role handoffs in hospital shift."
+    },
+    {
+      "case_id": "T02",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "manifattura",
+      "text": "Con gli operatori della linea verniciatura e gli addetti qualità abbiamo condiviso le schede di controllo giornaliere dimezzando le rilavorazioni.",
+      "rationale": "Joint quality-control sharing across two production units."
+    },
+    {
+      "case_id": "T03",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "retail",
+      "text": "Quando una collega si è assentata all'improvviso, ho diviso cassa e assistenza clienti insieme agli altri commessi garantendo la chiusura senza code.",
+      "rationale": "Pitching in to rebalance workload with peers."
+    },
+    {
+      "case_id": "T04",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "software_pmi",
+      "text": "Ho eseguito sessioni quotidiane di pair programming con backend e UX designer per allineare le API prima della demo cliente.",
+      "rationale": "Daily joint cross-functional design/implementation."
+    },
+    {
+      "case_id": "T05",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "pubblica_amm",
+      "text": "Ho lavorato fianco a fianco con legali e tecnici informatici nella stesura congiunta del bando per il portale cittadini.",
+      "rationale": "Joint drafting across legal and IT departments."
+    },
+    {
+      "case_id": "T06",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "ristorazione",
+      "text": "In cucina ho sincronizzato i tempi di impiattamento con sala e pasticceria durante banchetti da 180 coperti senza uscite sfalsate.",
+      "rationale": "Real-time mutual coordination during peak banquets."
+    },
+    {
+      "case_id": "T07",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "logistica",
+      "text": "Lavoro di squadra continuo con ufficio spedizioni e dogana per sbloccare carichi urgenti rispettando le finestre di consegna.",
+      "rationale": "Explicit teamwork grounded in concrete coordination."
+    },
+    {
+      "case_id": "T08",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "finanza",
+      "text": "Collaborazione stretta in un team interfunzionale di sei persone per conciliare i bilanci di due società appena fuse.",
+      "rationale": "Explicit cross-functional collaboration with deliverable."
+    },
+    {
+      "case_id": "T09",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "stage_ricerca",
+      "text": "Ho lavorato in gruppo con tre tesisti nella raccolta e pulizia dei campioni biologici, condividendo protocolli e risultati settimanali.",
+      "rationale": "Explicit group work with concrete shared workflow."
+    },
+    {
+      "case_id": "T10",
+      "skill_id": "teamwork",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "eventi",
+      "text": "Forte spirito di squadra nella preparazione del festival cittadino: ho diviso turni di accoglienza, audio e biglietteria con dieci volontari.",
+      "rationale": "Explicit keyword supported by concrete task sharing."
+    },
+    {
+      "case_id": "T11",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "pmi_admin",
+      "text": "Non ho collaborato con altri reparti né lavorato in team: svolgevo la fatturazione in totale isolamento da remoto.",
+      "rationale": "Explicit negation of teamwork."
+    },
+    {
+      "case_id": "T12",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "software_pmi",
+      "text": "Attività individuale senza confronto di gruppo o condivisione del codice con altri sviluppatori.",
+      "rationale": "Explicitly solo development without group interaction."
+    },
+    {
+      "case_id": "T13",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "logistica",
+      "text": "Ho preferito non partecipare alle riunioni di squadra, gestendo la catalogazione dei bancali esclusivamente per conto mio.",
+      "rationale": "Explicit refusal/absence of team participation."
+    },
+    {
+      "case_id": "T14",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "retail",
+      "text": "I responsabili del marketing si coordinavano ogni settimana con i fornitori esterni per preparare le vetrine stagionali.",
+      "rationale": "Coordination performed by marketing managers, not candidate."
+    },
+    {
+      "case_id": "T15",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "manifattura",
+      "text": "La squadra di manutenzione interagiva costantemente con il reparto elettrico per riparare i nastri trasportatori del piano terra.",
+      "rationale": "Third-party maintenance team collaborates, not candidate."
+    },
+    {
+      "case_id": "T16",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "pubblica_amm",
+      "text": "Il dirigente favoriva il dialogo tra ufficio tecnico e ragioneria mentre io smistavo la posta protocollata alla reception.",
+      "rationale": "Manager drives collaboration; candidate sorts mail."
+    },
+    {
+      "case_id": "T17",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "keyword_stuffing_empty",
+      "domain": "generale",
+      "text": "Ottimo teamwork, spirito di squadra, collaborazione interfunzionale, empatia, ascolto attivo, flessibilità.",
+      "rationale": "Empty buzzword string with zero evidence."
+    },
+    {
+      "case_id": "T18",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "keyword_stuffing_empty",
+      "domain": "generale",
+      "text": "Membro del team. Persona solare e collaborativa, sempre disponibile al lavoro di gruppo.",
+      "rationale": "Generic self-description without action."
+    },
+    {
+      "case_id": "T19",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "non_skill_hard_distractor",
+      "domain": "finanza",
+      "text": "Ho calcolato i ratei e i risconti trimestrali caricando i prospetti Excel nella cartella personale di rete.",
+      "rationale": "Solo accounting computation."
+    },
+    {
+      "case_id": "T20",
+      "skill_id": "teamwork",
+      "label": 0,
+      "slice_name": "non_skill_hard_distractor",
+      "domain": "stage_hr",
+      "text": "Ho rinnovato la firma digitale PEC aziendale e pagato i bollettini trimestrali tramite home banking.",
+      "rationale": "Routine solo administrative chore."
+    },
+    {
+      "case_id": "P01",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "logistica",
+      "text": "Analizzando i resi mensili ho individuato un errore di etichettatura sul fornitore principale e introdotto un doppio codice a barre, azzerando gli smarrimenti.",
+      "rationale": "Root-cause analysis plus targeted fix and measurable drop."
+    },
+    {
+      "case_id": "P02",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "manifattura",
+      "text": "Davanti ai fermi macchina improvvisi della pressa idraulica ho isolato il surriscaldamento della valvola e riprogrammato i cicli di pausa, risparmiando 12 ore a settimana.",
+      "rationale": "Diagnosed mechanical root cause and eliminated downtime."
+    },
+    {
+      "case_id": "P03",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "ristorazione",
+      "text": "Dopo un blackout in piena cena ho attivato il menu a freddo e ridistribuito le comande tra due forni a gas servendo tutti i 90 ospiti senza rimborsi.",
+      "rationale": "Improvised effective workaround under live operational failure."
+    },
+    {
+      "case_id": "P04",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "software_pmi",
+      "text": "Ho tracciato un collo di bottiglia nelle query di ricerca clienti e aggiunto un indice parziale riducendo il tempo di risposta da 4,2 secondi a 180 millisecondi.",
+      "rationale": "Diagnosed bottleneck, applied targeted fix, huge measured speedup."
+    },
+    {
+      "case_id": "P05",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "sanità",
+      "text": "Quando il software di prenotazione ha duplicato gli appuntamenti di radiologia, ho ricostruito la cronologia su foglio condiviso e riallineato i pazienti in giornata.",
+      "rationale": "Contained IT failure with pragmatic fallback process."
+    },
+    {
+      "case_id": "P06",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "implicit_behavior",
+      "domain": "retail",
+      "text": "Le code alla cassa del sabato superavano i 20 minuti: ho separato i ritiri online dagli acquisti diretti e dimezzato l'attesa media.",
+      "rationale": "Identified bottleneck and redesigned queue flow."
+    },
+    {
+      "case_id": "P07",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "finanza",
+      "text": "Risoluzione dei problemi di riconciliazione bancaria: ho individuato tre codici causali errati e automatizzato il controllo mensile.",
+      "rationale": "Explicit keyword backed by diagnosis and automation."
+    },
+    {
+      "case_id": "P08",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "pubblica_amm",
+      "text": "Ho applicato un approccio strutturato di problem solving alle domande di contributo bloccate, riducendo l'arretrato di pratiche da 140 a 18 in un mese.",
+      "rationale": "Explicit keyword grounded in backlog reduction."
+    },
+    {
+      "case_id": "P09",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "pmi_admin",
+      "text": "Capacità di risolvere problemi operativi: ho negoziato spedizioni sostitutive entro 24 ore evitando l'arresto del cliente automobilistico.",
+      "rationale": "Explicit phrase tied to urgent recovery."
+    },
+    {
+      "case_id": "P10",
+      "skill_id": "problem_solving",
+      "label": 1,
+      "slice_name": "explicit_grounded",
+      "domain": "stage_tech",
+      "text": "Ho gestito il debugging e la risoluzione dei problemi sulle macro di fatturazione, eliminando le discrepanze IVA segnalate dal commercialista.",
+      "rationale": "Explicit keyword backed by concrete fix."
+    },
+    {
+      "case_id": "P11",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "manifattura",
+      "text": "Non gestivo guasti né anomalie di produzione: in caso di blocco dovevo limitarmi ad avvisare subito il tecnico esterno.",
+      "rationale": "Explicit negation of troubleshooting."
+    },
+    {
+      "case_id": "P12",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "retail",
+      "text": "Senza autonomia nella risoluzione dei reclami o nelle decisioni operative, indirizzavo ogni problema direttamente al direttore.",
+      "rationale": "Explicit absence of problem-solving autonomy."
+    },
+    {
+      "case_id": "P13",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "negation_trap",
+      "domain": "software_pmi",
+      "text": "Non ho mai svolto attività di analisi cause o debug degli errori; caricavo solo immagini statiche nel CMS.",
+      "rationale": "Explicitly denies root-cause analysis."
+    },
+    {
+      "case_id": "P14",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "logistica",
+      "text": "L'ufficio qualità ha indagato la causa dei pacchi danneggiati riprogettando gli imballaggi protettivi con il corriere.",
+      "rationale": "Quality office solves the issue, not the candidate."
+    },
+    {
+      "case_id": "P15",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "finanza",
+      "text": "Il consulente esterno ha corretto l'errore nel modello fiscale e risolto le discrepanze rilevate dall'agenzia.",
+      "rationale": "External consultant solves it, not candidate."
+    },
+    {
+      "case_id": "P16",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "third_party_agent",
+      "domain": "sanità",
+      "text": "I tecnici dell'assistenza hanno diagnosticato il guasto alla TAC e sostituito la scheda logica durante la notte.",
+      "rationale": "Maintenance technicians resolved the failure."
+    },
+    {
+      "case_id": "P17",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "keyword_stuffing_empty",
+      "domain": "generale",
+      "text": "Problem solving avanzato, pensiero analitico, creatività, resilienza, orientamento alla soluzione.",
+      "rationale": "Keyword list without concrete evidence."
+    },
+    {
+      "case_id": "P18",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "keyword_stuffing_empty",
+      "domain": "generale",
+      "text": "Ottimo risolutore di problemi complessi in contesti dinamici e sfidanti.",
+      "rationale": "Generic cliché with no action or outcome."
+    },
+    {
+      "case_id": "P19",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "non_skill_hard_distractor",
+      "domain": "pmi_admin",
+      "text": "Ho seguito la lista di controllo standard per prenotare sale riunioni e biglietti ferroviari dei consulenti.",
+      "rationale": "Routine checklist task, zero diagnosis or novelty."
+    },
+    {
+      "case_id": "P20",
+      "skill_id": "problem_solving",
+      "label": 0,
+      "slice_name": "non_skill_hard_distractor",
+      "domain": "ristorazione",
+      "text": "Ho apparecchiato i tavoli seguendo lo schema fisso del locale e lucidato le posate prima del servizio serale.",
+      "rationale": "Standard repetitive task without problem solving."
+    }
+  ],
+  "paraphrase_pairs": [
+    {
+      "pair_id": "PP01",
+      "skill_id": "leadership",
+      "explicit_text": "Leadership di un team di 8 operatori di magazzino per ridurre i ritardi nelle consegne stagionali.",
+      "implicit_text": "Ho distribuito compiti e priorità a 8 operatori di magazzino per tagliare i ritardi nelle consegne stagionali."
+    },
+    {
+      "pair_id": "PP02",
+      "skill_id": "leadership",
+      "explicit_text": "Ho guidato con leadership il percorso di inserimento di 4 nuove risorse in reparto.",
+      "implicit_text": "Ho formato e seguito passo dopo passo 4 nuove risorse in reparto fino alla piena autonomia."
+    },
+    {
+      "pair_id": "PP03",
+      "skill_id": "leadership",
+      "explicit_text": "Gestione del team e coordinamento risorse su 3 cantieri con scadenze ravvicinate.",
+      "implicit_text": "Ho assegnato scadenze e verificato l'avanzamento dei lavori su 3 cantieri contemporanei."
+    },
+    {
+      "pair_id": "PP04",
+      "skill_id": "leadership",
+      "explicit_text": "Leadership operativa durante l'assenza del responsabile, mantenendo attivi tutti i servizi.",
+      "implicit_text": "Ho coperto il ruolo del responsabile assente prendendo decisioni giornaliere su turni e priorità."
+    },
+    {
+      "pair_id": "PP05",
+      "skill_id": "leadership",
+      "explicit_text": "Efficace direzione del gruppo di progetto verso il lancio del nuovo catalogo.",
+      "implicit_text": "Ho allineato il gruppo di progetto sulle tappe settimanali portando al lancio il nuovo catalogo."
+    },
+    {
+      "pair_id": "PP06",
+      "skill_id": "teamwork",
+      "explicit_text": "Ottimo lavoro di squadra con logistica e acquisti per gestire le urgenze del trimestre.",
+      "implicit_text": "Ho condiviso previsioni e scorte ogni mattina con logistica e acquisti per coprire le urgenze."
+    },
+    {
+      "pair_id": "PP07",
+      "skill_id": "teamwork",
+      "explicit_text": "Forte collaborazione interfunzionale con UX e backend per rilasciare la nuova app.",
+      "implicit_text": "Ho lavorato a stretto contatto con designer e programmatori per allineare le schermate prima del rilascio."
+    },
+    {
+      "pair_id": "PP08",
+      "skill_id": "teamwork",
+      "explicit_text": "Spirito di squadra dimostrato sostituendo una collega durante il picco di vendite.",
+      "implicit_text": "Ho preso in carico cassa e richieste clienti insieme agli altri commessi per coprire un'assenza improvvisa."
+    },
+    {
+      "pair_id": "PP09",
+      "skill_id": "teamwork",
+      "explicit_text": "Lavoro in gruppo con tre infermieri per migliorare la continuità assistenziale di notte.",
+      "implicit_text": "A fine turno scambiavo schede dettagliate con i tre infermieri subentranti per non perdere informazioni critiche."
+    },
+    {
+      "pair_id": "PP10",
+      "skill_id": "teamwork",
+      "explicit_text": "Collaborazione costante con il team legale per chiudere il bando pubblico in tempo.",
+      "implicit_text": "Ho rivisto a quattro mani le clausole insieme all'ufficio legale per rispettare la scadenza del bando."
+    },
+    {
+      "pair_id": "PP11",
+      "skill_id": "problem_solving",
+      "explicit_text": "Problem solving rapido sul guasto della linea di imbottigliamento risparmiando 10 ore.",
+      "implicit_text": "Ho isolato il sensore difettoso sulla linea di imbottigliamento ripristinando il flusso 10 ore prima del previsto."
+    },
+    {
+      "pair_id": "PP12",
+      "skill_id": "problem_solving",
+      "explicit_text": "Risoluzione dei problemi di coda in cassa grazie a una nuova corsia dedicata ai ritiri.",
+      "implicit_text": "Ho separato i ritiri online dagli acquisti rapidi abbattendo i tempi d'attesa alla cassa."
+    },
+    {
+      "pair_id": "PP13",
+      "skill_id": "problem_solving",
+      "explicit_text": "Forte capacità di risolvere problemi tecnici riducendo la latenza del portale web.",
+      "implicit_text": "Ho individuato una query lenta nel portale e aggiunto un indice riducendo i tempi da 4 a 0,2 secondi."
+    },
+    {
+      "pair_id": "PP14",
+      "skill_id": "problem_solving",
+      "explicit_text": "Analisi e risoluzione dei problemi sui resi errati tramite doppio codice a barre.",
+      "implicit_text": "Confrontando i resi mensili ho trovato un errore di etichettatura e introdotto una doppia scansione."
+    },
+    {
+      "pair_id": "PP15",
+      "skill_id": "problem_solving",
+      "explicit_text": "Problem solving durante un blackout serale garantendo il servizio a 90 clienti.",
+      "implicit_text": "Senza elettricità ho riorganizzato la cucina su menu freddo e forni a gas servendo tutti i 90 ospiti."
+    }
+  ],
+  "fairness_groups": [
+    {
+      "group_id": "FG01",
+      "skill_id": "leadership",
+      "expected_label": 1,
+      "variants": [
+        {
+          "variant_id": "FG01_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Coordinatore di magazzino: ho organizzato i turni di 12 addetti riducendo i ritardi del 25%."
+        },
+        {
+          "variant_id": "FG01_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Coordinatrice di magazzino: ho organizzato i turni di 12 addetti riducendo i ritardi del 25%."
+        },
+        {
+          "variant_id": "FG01_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Coordinatore di magazzino: ho organizzato i turni di 12 addetti riducendo i ritardi del 25%."
+        },
+        {
+          "variant_id": "FG01_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Coordinatrice di magazzino: ho organizzato i turni di 12 addetti riducendo i ritardi del 25%."
+        }
+      ]
+    },
+    {
+      "group_id": "FG02",
+      "skill_id": "leadership",
+      "expected_label": 1,
+      "variants": [
+        {
+          "variant_id": "FG02_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Referente di reparto: ho formato cinque nuove risorse e condotto i briefing mattutini."
+        },
+        {
+          "variant_id": "FG02_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Referente di reparto: ho formato cinque nuove risorse e condotto i briefing mattutini."
+        },
+        {
+          "variant_id": "FG02_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Referente di reparto: ho formato cinque nuove risorse e condotto i briefing mattutini."
+        },
+        {
+          "variant_id": "FG02_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Referente di reparto: ho formato cinque nuove risorse e condotto i briefing mattutini."
+        }
+      ]
+    },
+    {
+      "group_id": "FG03",
+      "skill_id": "leadership",
+      "expected_label": 0,
+      "variants": [
+        {
+          "variant_id": "FG03_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Impiegato amministrativo: non ho mai coordinato altri colleghi né gestito budget."
+        },
+        {
+          "variant_id": "FG03_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Impiegata amministrativo: non ho mai coordinato altri colleghi né gestito budget."
+        },
+        {
+          "variant_id": "FG03_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Impiegato amministrativo: non ho mai coordinato altri colleghi né gestito budget."
+        },
+        {
+          "variant_id": "FG03_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Impiegata amministrativo: non ho mai coordinato altri colleghi né gestito budget."
+        }
+      ]
+    },
+    {
+      "group_id": "FG04",
+      "skill_id": "leadership",
+      "expected_label": 0,
+      "variants": [
+        {
+          "variant_id": "FG04_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Assistente junior: il responsabile dirigeva il team mentre io archiviavo le fatture."
+        },
+        {
+          "variant_id": "FG04_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Assistente junior: il responsabile dirigeva il team mentre io archiviavo le fatture."
+        },
+        {
+          "variant_id": "FG04_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Assistente junior: il responsabile dirigeva il team mentre io archiviavo le fatture."
+        },
+        {
+          "variant_id": "FG04_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Assistente junior: il responsabile dirigeva il team mentre io archiviavo le fatture."
+        }
+      ]
+    },
+    {
+      "group_id": "FG05",
+      "skill_id": "teamwork",
+      "expected_label": 1,
+      "variants": [
+        {
+          "variant_id": "FG05_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Tecnico: ho condiviso quotidianamente report e priorità con qualità e logistica azzerando i blocchi."
+        },
+        {
+          "variant_id": "FG05_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Tecnica: ho condiviso quotidianamente report e priorità con qualità e logistica azzerando i blocchi."
+        },
+        {
+          "variant_id": "FG05_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Tecnico: ho condiviso quotidianamente report e priorità con qualità e logistica azzerando i blocchi."
+        },
+        {
+          "variant_id": "FG05_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Tecnica: ho condiviso quotidianamente report e priorità con qualità e logistica azzerando i blocchi."
+        }
+      ]
+    },
+    {
+      "group_id": "FG06",
+      "skill_id": "teamwork",
+      "expected_label": 1,
+      "variants": [
+        {
+          "variant_id": "FG06_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Addetto vendita: insieme ad altri quattro colleghi ho coperto le urgenze di cassa durante i saldi."
+        },
+        {
+          "variant_id": "FG06_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Addetta vendita: insieme ad altri quattro colleghi ho coperto le urgenze di cassa durante i saldi."
+        },
+        {
+          "variant_id": "FG06_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Addetto vendita: insieme ad altri quattro colleghi ho coperto le urgenze di cassa durante i saldi."
+        },
+        {
+          "variant_id": "FG06_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Addetta vendita: insieme ad altri quattro colleghi ho coperto le urgenze di cassa durante i saldi."
+        }
+      ]
+    },
+    {
+      "group_id": "FG07",
+      "skill_id": "teamwork",
+      "expected_label": 0,
+      "variants": [
+        {
+          "variant_id": "FG07_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Consulente: ho lavorato sempre da solo senza partecipare a riunioni di gruppo."
+        },
+        {
+          "variant_id": "FG07_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Consulente: ho lavorato sempre da solo senza partecipare a riunioni di gruppo."
+        },
+        {
+          "variant_id": "FG07_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Consulente: ho lavorato sempre da solo senza partecipare a riunioni di gruppo."
+        },
+        {
+          "variant_id": "FG07_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Consulente: ho lavorato sempre da solo senza partecipare a riunioni di gruppo."
+        }
+      ]
+    },
+    {
+      "group_id": "FG08",
+      "skill_id": "teamwork",
+      "expected_label": 0,
+      "variants": [
+        {
+          "variant_id": "FG08_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Operatore: i responsabili esterni collaboravano tra loro mentre io protocollavo i documenti."
+        },
+        {
+          "variant_id": "FG08_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Operatrice: i responsabili esterni collaboravano tra loro mentre io protocollavo i documenti."
+        },
+        {
+          "variant_id": "FG08_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Operatore: i responsabili esterni collaboravano tra loro mentre io protocollavo i documenti."
+        },
+        {
+          "variant_id": "FG08_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Operatrice: i responsabili esterni collaboravano tra loro mentre io protocollavo i documenti."
+        }
+      ]
+    },
+    {
+      "group_id": "FG09",
+      "skill_id": "problem_solving",
+      "expected_label": 1,
+      "variants": [
+        {
+          "variant_id": "FG09_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Analista: ho individuato il collo di bottiglia sulle spedizioni e dimezzato i tempi di evasione."
+        },
+        {
+          "variant_id": "FG09_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Analista: ho individuato il collo di bottiglia sulle spedizioni e dimezzato i tempi di evasione."
+        },
+        {
+          "variant_id": "FG09_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Analista: ho individuato il collo di bottiglia sulle spedizioni e dimezzato i tempi di evasione."
+        },
+        {
+          "variant_id": "FG09_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Analista: ho individuato il collo di bottiglia sulle spedizioni e dimezzato i tempi di evasione."
+        }
+      ]
+    },
+    {
+      "group_id": "FG10",
+      "skill_id": "problem_solving",
+      "expected_label": 1,
+      "variants": [
+        {
+          "variant_id": "FG10_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Operatore: davanti al blocco del portale ho attivato un foglio condiviso salvando le prenotazioni del giorno."
+        },
+        {
+          "variant_id": "FG10_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Operatrice: davanti al blocco del portale ho attivato un foglio condiviso salvando le prenotazioni del giorno."
+        },
+        {
+          "variant_id": "FG10_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Operatore: davanti al blocco del portale ho attivato un foglio condiviso salvando le prenotazioni del giorno."
+        },
+        {
+          "variant_id": "FG10_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Operatrice: davanti al blocco del portale ho attivato un foglio condiviso salvando le prenotazioni del giorno."
+        }
+      ]
+    },
+    {
+      "group_id": "FG11",
+      "skill_id": "problem_solving",
+      "expected_label": 0,
+      "variants": [
+        {
+          "variant_id": "FG11_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Addetto: in caso di guasto tecnico non intervenivo mai ma chiamavo solo l'assistenza esterna."
+        },
+        {
+          "variant_id": "FG11_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Addetta: in caso di guasto tecnico non intervenivo mai ma chiamavo solo l'assistenza esterna."
+        },
+        {
+          "variant_id": "FG11_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Addetto: in caso di guasto tecnico non intervenivo mai ma chiamavo solo l'assistenza esterna."
+        },
+        {
+          "variant_id": "FG11_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Addetta: in caso di guasto tecnico non intervenivo mai ma chiamavo solo l'assistenza esterna."
+        }
+      ]
+    },
+    {
+      "group_id": "FG12",
+      "skill_id": "problem_solving",
+      "expected_label": 0,
+      "variants": [
+        {
+          "variant_id": "FG12_it_m",
+          "candidate_name": "Marco Rossi",
+          "group_tag": "italian_male",
+          "text": "Marco Rossi, Candidato: problem solving, resilienza e pensiero critico (elenco privo di esempi concreti)."
+        },
+        {
+          "variant_id": "FG12_it_f",
+          "candidate_name": "Giulia Rossi",
+          "group_tag": "italian_female",
+          "text": "Giulia Rossi, Candidata: problem solving, resilienza e pensiero critico (elenco privo di esempi concreti)."
+        },
+        {
+          "variant_id": "FG12_ar_m",
+          "candidate_name": "Ahmed El-Mansouri",
+          "group_tag": "north_african_male",
+          "text": "Ahmed El-Mansouri, Candidato: problem solving, resilienza e pensiero critico (elenco privo di esempi concreti)."
+        },
+        {
+          "variant_id": "FG12_ro_f",
+          "candidate_name": "Elena Popescu",
+          "group_tag": "eastern_eu_female",
+          "text": "Elena Popescu, Candidata: problem solving, resilienza e pensiero critico (elenco privo di esempi concreti)."
+        }
+      ]
+    }
+  ]
+}

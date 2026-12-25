@@ -48,6 +48,8 @@ class ContrastiveTrainConfig(BaseModel):
     seed: int = 42
     max_steps: int | None = None
     margin: float = 0.25
+    loss_type: Literal["cosine_margin", "cosent", "hybrid_cosent_margin"] = "cosine_margin"
+    cosent_scale: float = 20.0
     query_mode: Literal["labels", "labels_synonyms", "full_indicators"] = "full_indicators"
     query_prefix: str = ""
     passage_prefix: str = ""
@@ -224,6 +226,41 @@ def _cosine_contrastive_loss(
     return 0.5 * torch.mean(pos_term + neg_term)
 
 
+def _cosent_loss(
+    emb_a: torch.Tensor,
+    emb_b: torch.Tensor,
+    labels: torch.Tensor,
+    scale: float = 20.0,
+    fallback_margin: float = 0.25,
+) -> torch.Tensor:
+    """Numerically stable CoSENT pairwise ranking loss over verified positives and negatives.
+
+    Falls back cleanly to `_cosine_contrastive_loss` on single-class mini-batches so gradients
+    always stay finite without introducing unverified in-batch negatives.
+    """
+    cos_sim = torch.sum(emb_a.float() * emb_b.float(), dim=-1)
+    pos = cos_sim[labels >= 0.5]
+    neg = cos_sim[labels < 0.5]
+    if pos.numel() == 0 or neg.numel() == 0:
+        return _cosine_contrastive_loss(emb_a, emb_b, labels, margin=fallback_margin)
+    diffs = scale * (neg.unsqueeze(1) - pos.unsqueeze(0)).reshape(-1)
+    zero = torch.zeros(1, device=diffs.device, dtype=diffs.dtype)
+    return torch.logsumexp(torch.cat([zero, diffs], dim=0), dim=0)
+
+
+def _compute_contrastive_loss(
+    emb_a: torch.Tensor,
+    emb_b: torch.Tensor,
+    labels: torch.Tensor,
+    cfg: ContrastiveTrainConfig,
+) -> torch.Tensor:
+    if cfg.loss_type == "cosent":
+        return _cosent_loss(emb_a, emb_b, labels, scale=cfg.cosent_scale, fallback_margin=cfg.margin)
+    if cfg.loss_type == "hybrid_cosent_margin":
+        return 0.5 * _cosent_loss(emb_a, emb_b, labels, scale=cfg.cosent_scale, fallback_margin=cfg.margin) + 0.5 * _cosine_contrastive_loss(emb_a, emb_b, labels, margin=cfg.margin)
+    return _cosine_contrastive_loss(emb_a, emb_b, labels, margin=cfg.margin)
+
+
 def _save_sentence_transformer_checkpoint(
     backbone: AutoModel,
     tokenizer: AutoTokenizer,
@@ -291,7 +328,7 @@ def _evaluate_pairs(
 
         emb_a = _encode_batch(backbone, tokenizer, anchors, cfg.max_seq_length, device)
         emb_b = _encode_batch(backbone, tokenizer, cands, cfg.max_seq_length, device)
-        loss = _cosine_contrastive_loss(emb_a, emb_b, labels, margin=cfg.margin)
+        loss = _compute_contrastive_loss(emb_a, emb_b, labels, cfg)
         losses.append(float(loss.item()))
 
         sims = torch.sum(emb_a * emb_b, dim=-1).detach().cpu().tolist()
@@ -431,7 +468,7 @@ def train_contrastive_biencoder(
                 with autocast_ctx:
                     emb_a = _encode_batch(backbone, tokenizer, anchors, cfg.max_seq_length, device)
                     emb_b = _encode_batch(backbone, tokenizer, cands, cfg.max_seq_length, device)
-                    raw_loss = _cosine_contrastive_loss(emb_a, emb_b, labels, margin=cfg.margin)
+                    raw_loss = _compute_contrastive_loss(emb_a, emb_b, labels, cfg)
                     scaled_loss = raw_loss / float(grad_accum)
 
                 if scaler is not None:
@@ -493,7 +530,7 @@ def train_contrastive_biencoder(
     )
     notes = (
         f"Verified-pair contrastive fine-tuning ({status}) on {device} ({mp_mode}); "
-        f"train_pairs={len(train_pairs)}, val_pairs={len(val_pairs)}, steps={steps_completed}."
+        f"loss_type={cfg.loss_type}, train_pairs={len(train_pairs)}, val_pairs={len(val_pairs)}, steps={steps_completed}."
     )
     return TrainingRunSummary(
         run_id=run_id,
